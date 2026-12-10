@@ -1,0 +1,1 @@
+pos=58 seed=7 hero=Auto lvl=4 xp=105 hp=0/145 potions=0 score=915 streak=0 defeated=6 alive=False surge=9 tookDmg=True slime=L7:44/111:Beady/Smirk/Green/sz2

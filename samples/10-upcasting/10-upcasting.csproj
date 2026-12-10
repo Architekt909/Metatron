@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Metatron.Samples.Upcasting</RootNamespace>
+  </PropertyGroup>
+
+  <!-- Serialization/upcasting is pure core + the testing fixture; no SQLite substrate is needed for this rung. -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Metatron\Metatron.csproj" />
+    <!-- Metatron.Testing: UpcastingFixture (the committed old-payload regression net for event evolution). -->
+    <ProjectReference Include="..\..\src\Metatron.Testing\Metatron.Testing.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The code the repository's scripts share: running a program and relaying its output, parsing a script's
+    arguments, finding the repository root, and each script's pure logic (so a test can reach it). Every job under
+    scripts/ references it with `#:project Metatron.Scripts/Metatron.Scripts.csproj`. It has no package dependencies,
+    so running a script never needs a NuGet source beyond what building the solution already needs.
+  -->
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <RootNamespace>Metatron.Scripts</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Metatron.Scripts.Tests" />
+  </ItemGroup>
+
+</Project>

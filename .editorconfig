@@ -1,0 +1,143 @@
+# Metatron — code style, naming, and analyzer severities. Tuned for net10.0 / C# 14, NRT on.
+# Enforced at build via EnforceCodeStyleInBuild + TreatWarningsAsErrors on the strict projects (the
+# MetatronStrict list in Directory.Build.props, and everything under samples/).
+# LF everywhere (see .gitattributes).
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+[*.{json,jsonc,jsonl,ndjson,yml,yaml}]
+indent_size = 2
+
+[*.{csproj,props,targets,slnx}]
+indent_size = 2
+
+[*.{ps1,sh}]
+indent_size = 4
+
+[*.md]
+trim_trailing_whitespace = false  # trailing double-space is a hard line break in Markdown
+
+# ──────────────────────────────────────────────────────────────────────────────
+# C# language conventions.
+# ──────────────────────────────────────────────────────────────────────────────
+[*.cs]
+# Modern idiom
+csharp_style_namespace_declarations = file_scoped:error
+csharp_using_directive_placement = outside_namespace:warning
+# Team style: a single-line body needs NO braces; braces only when the block spans multiple lines.
+csharp_prefer_braces = when_multiline:suggestion
+csharp_style_var_for_built_in_types = true:suggestion
+csharp_style_var_when_type_is_apparent = true:suggestion
+csharp_style_var_elsewhere = true:suggestion
+csharp_style_expression_bodied_methods = when_on_single_line:suggestion
+csharp_style_expression_bodied_properties = true:suggestion
+csharp_style_expression_bodied_accessors = true:suggestion
+csharp_style_prefer_pattern_matching = true:suggestion
+csharp_style_prefer_switch_expression = true:suggestion
+csharp_style_prefer_primary_constructors = true:suggestion
+csharp_style_prefer_collection_expression = when_types_loosely_match:suggestion
+csharp_style_throw_expression = true:suggestion
+csharp_prefer_simple_using_statement = true:suggestion
+csharp_style_prefer_readonly_struct = true:suggestion
+csharp_style_prefer_readonly_struct_member = true:suggestion
+dotnet_sort_system_directives_first = true
+dotnet_separate_import_directive_groups = false
+
+# Quality / nullability
+dotnet_style_require_accessibility_modifiers = for_non_interface_members:warning
+dotnet_style_readonly_field = true:warning
+dotnet_style_prefer_is_null_check_over_reference_equality_method = true:suggestion
+# Team style: explicit parentheses in math/logic for clarity.
+dotnet_style_parentheses_in_arithmetic_binary_operators = always_for_clarity:suggestion
+dotnet_style_parentheses_in_relational_binary_operators = always_for_clarity:suggestion
+dotnet_style_parentheses_in_other_binary_operators = always_for_clarity:suggestion
+dotnet_code_quality_unused_parameters = all:suggestion
+dotnet_diagnostic.CS1591.severity = warning   # missing XML doc on public member (Metatron promotes to error via doc-gen + warnaserror)
+
+# ── Naming: PascalCase types/members, I-prefixed interfaces, _camelCase private fields ──
+dotnet_naming_style.pascal.capitalization = pascal_case
+dotnet_naming_style.i_pascal.capitalization = pascal_case
+dotnet_naming_style.i_pascal.required_prefix = I
+dotnet_naming_style.underscore_camel.capitalization = camel_case
+dotnet_naming_style.underscore_camel.required_prefix = _
+
+dotnet_naming_symbols.type_symbols.applicable_kinds = class,struct,enum,delegate,namespace
+dotnet_naming_rule.types_pascal.severity = warning
+dotnet_naming_rule.types_pascal.symbols = type_symbols
+dotnet_naming_rule.types_pascal.style = pascal
+
+dotnet_naming_symbols.iface_symbols.applicable_kinds = interface
+dotnet_naming_rule.iface_prefix.severity = warning
+dotnet_naming_rule.iface_prefix.symbols = iface_symbols
+dotnet_naming_rule.iface_prefix.style = i_pascal
+
+dotnet_naming_symbols.private_field_symbols.applicable_kinds = field
+dotnet_naming_symbols.private_field_symbols.applicable_accessibilities = private
+dotnet_naming_rule.private_fields_camel.severity = warning
+dotnet_naming_rule.private_fields_camel.symbols = private_field_symbols
+dotnet_naming_rule.private_fields_camel.style = underscore_camel
+
+dotnet_naming_symbols.const_symbols.applicable_kinds = field
+dotnet_naming_symbols.const_symbols.required_modifiers = const
+dotnet_naming_rule.constants_pascal.severity = warning
+dotnet_naming_rule.constants_pascal.symbols = const_symbols
+dotnet_naming_rule.constants_pascal.style = pascal
+
+# Private static readonly fields use PascalCase (treated like constants), not _camelCase.
+dotnet_naming_symbols.static_readonly_symbols.applicable_kinds = field
+dotnet_naming_symbols.static_readonly_symbols.applicable_accessibilities = private,internal,protected,protected_internal,private_protected
+dotnet_naming_symbols.static_readonly_symbols.required_modifiers = static,readonly
+dotnet_naming_rule.static_readonly_pascal.severity = warning
+dotnet_naming_rule.static_readonly_pascal.symbols = static_readonly_symbols
+dotnet_naming_rule.static_readonly_pascal.style = pascal
+
+# ──────────────────────────────────────────────────────────────────────────────
+# Analyzer severities. NetAnalyzers (CA), Meziantou (MA), Roslynator (RCS).
+# Silence rules that are pure friction for a headless, single-language daemon.
+# Anything not listed keeps its analyzer default.
+# ──────────────────────────────────────────────────────────────────────────────
+dotnet_diagnostic.CA1303.severity = none   # don't require localized exception/log strings
+dotnet_diagnostic.CA1716.severity = none   # member names colliding with VB keywords — C#-only, no cross-language consumers
+dotnet_diagnostic.CA2007.severity = none   # ConfigureAwait — no sync context in the daemon/headless code
+dotnet_diagnostic.MA0004.severity = none   # ConfigureAwait (Meziantou) — same rationale
+dotnet_diagnostic.RCS1090.severity = none  # ConfigureAwait (Roslynator) — same rationale
+dotnet_diagnostic.MA0051.severity = suggestion  # method length — judgment call, not a build break
+dotnet_diagnostic.RCS1037.severity = none  # trailing whitespace — handled by editorconfig/format
+dotnet_diagnostic.MA0048.severity = none   # file name == type name — we intentionally group small related types (e.g. Events.cs)
+dotnet_diagnostic.MA0006.severity = none   # string == is ordinal and idiomatic in C#; prefer it over string.Equals for literals
+dotnet_diagnostic.MA0008.severity = none   # StructLayoutAttribute — micro-interop noise for small value types
+
+# Banned-API analyzer (the Metatron core only, via src/Metatron/BannedSymbols.txt) — hard errors.
+dotnet_diagnostic.RS0030.severity = error  # use of a banned symbol
+dotnet_diagnostic.RS0031.severity = error  # use of a banned type
+
+# ──────────────────────────────────────────────────────────────────────────────
+# Generated code — never style-gate it.
+# ──────────────────────────────────────────────────────────────────────────────
+[**/obj/**.cs]
+generated_code = true
+[*.g.cs]
+generated_code = true
+
+# ──────────────────────────────────────────────────────────────────────────────
+# Tests — relax rules that are hostile to test code (Method_Scenario() naming,
+# magic numbers in assertions, no public-API docs required).
+# ──────────────────────────────────────────────────────────────────────────────
+[tests/**/*.cs]
+dotnet_diagnostic.CS1591.severity = none   # tests aren't public API
+dotnet_diagnostic.CA1822.severity = none   # test methods are instance methods the framework invokes
+dotnet_diagnostic.CA1859.severity = none   # tests deliberately exercise interfaces, not concrete types
+dotnet_diagnostic.CA1707.severity = none   # underscores in test names (Method_Scenario)
+dotnet_diagnostic.CA1861.severity = none   # constant arrays as arguments (assertion data)
+dotnet_diagnostic.CA1515.severity = none   # public types in a test assembly — irrelevant
+dotnet_diagnostic.MA0003.severity = none   # name the parameter — noisy in assertions
+dotnet_diagnostic.MA0002.severity = none   # IEqualityComparer — noisy in tests
+dotnet_diagnostic.RCS1118.severity = none  # mark local as const — noisy in tests
+dotnet_diagnostic.CA1305.severity = none   # IFormatProvider on number formatting — culture irrelevant in tests

@@ -1,0 +1,22 @@
+#!/bin/sh
+# Metatron pre-push hook. Activate it once per clone: git config core.hooksPath .githooks
+#
+# It runs scripts/check.cs (format verify, the build, then the full test suite) and refuses the push if a step fails.
+# A push that only deletes refs sends no code, so it checks nothing: git hands this hook the pushed refs on standard
+# input, and `check --push-plan` reads them and answers "skip" or "run".
+root="$(git rev-parse --show-toplevel)" || exit 1
+
+plan="$(dotnet run --file "$root/scripts/check.cs" -- --push-plan)"
+plan_exit=$?
+if [ "$plan_exit" -ne 0 ]; then
+  printf '%s\n' "$plan" >&2
+  echo "pre-push: refused - scripts/check.cs could not run (exit $plan_exit), so nothing was checked." >&2
+  exit "$plan_exit"
+fi
+
+if [ "$plan" = skip ]; then
+  echo "pre-push: the push only deletes refs - nothing to check."
+  exit 0
+fi
+
+exec dotnet run --file "$root/scripts/check.cs"

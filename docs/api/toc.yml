@@ -1,0 +1,8 @@
+- name: Guides
+  href: guides/
+- name: API reference
+  href: api/
+- name: How it's made
+  href: how-its-made.md
+- name: GitHub
+  href: https://github.com/Architekt909/Metatron

@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Tests for MetatronGameKit. Mirrors tests/DragonSlime.Tests: xUnit + FluentAssertions (7.2.0, the last
+    Apache-2.0 release) + CsCheck (property/fuzz), held to the same strict bar (opted in by name in
+    Directory.Build.props). Rides the existing gate scripts (test*.ps1 / soak.ps1) via
+    [Trait("Category", ...)]. The kit exposes its internals to this assembly (InternalsVisibleTo), so tests
+    drive the RNG, terminal, and CLI primitives directly through honest seams.
+  -->
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+
+    <!--
+      Keep [CallerFilePath] pointing at the REAL on-disk source path so any golden-fixture lookup resolves. A
+      build with ContinuousIntegrationBuild=true turns on DeterministicSourcePaths, which would remap it to
+      "/_/...". Same reasoning as Metatron.Tests; harmless for the kit tests today and correct the moment a
+      golden is added.
+    -->
+    <DeterministicSourcePaths>false</DeterministicSourcePaths>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="6.0.4" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+    <PackageReference Include="FluentAssertions" Version="7.2.0" />
+    <PackageReference Include="CsCheck" Version="4.7.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <Using Include="FluentAssertions" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\samples\MetatronGameKit\MetatronGameKit.csproj" />
+    <ProjectReference Include="..\..\src\Metatron\Metatron.csproj" />
+    <ProjectReference Include="..\..\src\Metatron.Sqlite\Metatron.Sqlite.csproj" />
+    <ProjectReference Include="..\..\src\Metatron.Testing\Metatron.Testing.csproj" />
+  </ItemGroup>
+
+</Project>

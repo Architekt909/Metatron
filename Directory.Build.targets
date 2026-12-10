@@ -1,0 +1,17 @@
+<Project>
+
+  <!--
+    A package stamps no commit. NuGet's pack copies the commit the SDK's git query read (SourceRevisionId) into
+    RepositoryCommit, and so into the commit attribute of the nuspec's <repository> element, in its
+    _InitializeNuspecRepositoryInformationProperties target. That target is a DependsOnTargets of GenerateNuspec,
+    and MSBuild runs a target's DependsOnTargets before any target that names it in BeforeTargets, so this target
+    runs after the copy and before the nuspec is written. With the commit gone, the nuspec does not depend on which
+    commit or clone packed it.
+  -->
+  <Target Name="MetatronStampNoCommit" BeforeTargets="GenerateNuspec">
+    <PropertyGroup>
+      <RepositoryCommit />
+    </PropertyGroup>
+  </Target>
+
+</Project>

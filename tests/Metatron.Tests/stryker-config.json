@@ -1,0 +1,12 @@
+{
+  "stryker-config": {
+    "project": "Metatron.csproj",
+    "mutation-level": "Complete",
+    "reporters": ["html", "json", "cleartext", "progress"],
+    "thresholds": {
+      "high": 95,
+      "low": 85,
+      "break": 85
+    }
+  }
+}

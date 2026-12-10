@@ -1,0 +1,4 @@
+{"Id":"evt-1","Sequence":1,"OccurredAt":"2026-06-01T12:00:00+00:00","StreamId":"s","Kind":"test.n.v1","Payload":"{\"n\":1}","SchemaVersion":1,"CorrelationId":"run-42","CausationId":"evt-0","Metadata":"{\"agent\":\"demo\"}"}
+{"Id":"evt-2","Sequence":2,"OccurredAt":"2026-06-01T12:00:01+00:00","StreamId":"s","Kind":"test.n.v1","Payload":"{\"n\":2}","SchemaVersion":1,"CorrelationId":"run-42"}
+{"Id":"evt-3","Sequence":3,"OccurredAt":"2026-06-01T12:00:02+00:00","StreamId":"s","Kind":"test.n.v1","Payload":"{\"n\":3}","SchemaVersion":1}
+{"Id":"evt-4","Sequence":4,"OccurredAt":"2026-06-01T12:00:03+00:00","StreamId":"s","Kind":"test.n.v1","Payload":"{\"n\":4}","SchemaVersion":1,"Metadata":"{\"note\":\"backfilled\"}"}

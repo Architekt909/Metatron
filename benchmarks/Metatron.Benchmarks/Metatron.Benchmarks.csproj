@@ -1,0 +1,65 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Metatron.Benchmarks — a BenchmarkDotNet harness over the library's hot paths.
+
+    WHAT IT IS: a DEV-ONLY console app that measures append/read/replay/serialize/compress/hash-chain/
+    crypto-shred through the SAME public API a real consumer holds (IEventWriter/IEventLog, Replayer,
+    EventSerializer, ZstdPayloadCodec, ChainHash, SqliteEventStore + its open path). It is NEVER packaged
+    and is NEVER referenced by the test suite — it exists to produce the numbers in docs/benchmarks.md and
+    to be re-run on Linux and macOS machines so the doc's ratios + scaling shapes can
+    be shown to hold across hardware.
+
+    ANALYZER KNOBS: it is on the strict profile (opted in by name in Directory.Build.props), so any warning
+    fails the build. Two adjustments are made for a benchmark harness specifically — each a minimal,
+    project-scoped exception for a NON-SHIPPED project, never a blanket relax:
+      * GenerateDocumentationFile=false — the samples' convention for a non-shipped exe: prose lives in //
+        comments, and with no doc file emitted CS1591 (missing XML doc on public API) never fires. A
+        benchmark harness has no public-API contract to document.
+      * A short, ID-scoped <NoWarn> for the analyzer rule that fundamentally conflicts with BenchmarkDotNet's
+        REQUIRED shape, justified inline below. Any OTHER warning is still a build failure.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <!-- No public-API doc contract for a dev-only harness (see header): off ⇒ CS1591 cannot fire. -->
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <!--
+      The ONLY analyzer rule waived for this harness, and ONLY because it is structurally incompatible with
+      BenchmarkDotNet's lifecycle model — every other strict rule stays in force (warnings are still errors):
+        * CA1001 — "type owns a disposable field but is not IDisposable". A BenchmarkDotNet benchmark class
+          deliberately opens its resources (stores, connections, the notifier) in a [GlobalSetup] method and
+          releases them in a matching [GlobalCleanup] method; BenchmarkDotNet invokes those, NOT IDisposable
+          (it never calls Dispose on a benchmark instance, and making the class IDisposable would NOT get the
+          fields released and would risk a double-release against [GlobalCleanup]). So the disposal IS handled
+          — just through the framework's attributed lifecycle, which CA1001 cannot see. Scoped to this one
+          dev-only project; the shipped libraries are untouched and remain fully strict.
+    -->
+    <NoWarn>$(NoWarn);CA1001</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!--
+      BenchmarkDotNet 0.15.8 (latest stable, published 2025-11-30; verified on nuget.org). It ships
+      net8.0 assets that a net10.0 host consumes forward-compatibly, and 0.15.0+ added explicit .NET 10
+      toolchain support (RuntimeMoniker.Net10 / NativeAot10 / Mono10). Dev-only measurement dependency:
+      it never reaches the shipped packages (IsPackable=false) and is not referenced by any src/ project.
+    -->
+    <PackageReference Include="BenchmarkDotNet" Version="0.15.8" />
+  </ItemGroup>
+
+  <!--
+    Public Metatron packages only — exactly the surface a real consumer references, so the benchmarks
+    measure the public hot paths, not internals:
+      * Metatron         — core ports + Replayer + EventSerializer + ChainHash (CPU-bound surfaces).
+      * Metatron.Sqlite  — the encrypted SQLite store, its open path, and ZstdPayloadCodec (I/O + compression).
+      * Metatron.Testing — ManualClock/MonotonicIdGenerator (deterministic IClock/IIdGenerator) + InMemoryEventLog,
+                           so CPU-bound replay/serialization tiers can be measured without disk in the loop.
+  -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Metatron\Metatron.csproj" />
+    <ProjectReference Include="..\..\src\Metatron.Sqlite\Metatron.Sqlite.csproj" />
+    <ProjectReference Include="..\..\src\Metatron.Testing\Metatron.Testing.csproj" />
+  </ItemGroup>
+
+</Project>

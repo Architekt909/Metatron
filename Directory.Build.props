@@ -1,0 +1,93 @@
+<Project>
+
+  <!--
+    Build defaults for every project in the repository, imported automatically by each project walking up the
+    tree. The first group is safe for every project. The strict profile (warnings-as-errors and the analyzers) is
+    opt-in, so a project that pulls a noisy vendor SDK can be left out without changing the others.
+    samples/Directory.Build.props opts every sample in and then imports this file.
+  -->
+
+  <!-- Shared by every project. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Reproducible builds: the same source and inputs produce byte-identical assemblies. -->
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+
+  <!--
+    Who is strict: every project, unless it opts out by name, so a new project cannot fall out of the strict build by
+    being forgotten. The one opt-out is the trim harness (Metatron.TrimConsumer): its justified IL2026/IL3050
+    suppression at the open-payload seam must not gate the build. samples/Directory.Build.props sets the property
+    itself before importing this file.
+
+    The choice must be made here, or in a Directory.Build.props that sets MetatronStrict before importing this
+    file: the group below reads MetatronStrict during the property pass, before any csproj body is evaluated, so
+    a MetatronStrict set in a csproj arrives too late to turn on warnings-as-errors.
+  -->
+  <PropertyGroup>
+    <MetatronStrict Condition="'$(MetatronStrict)' == '' and '$(MSBuildProjectName)' != 'Metatron.TrimConsumer'">true</MetatronStrict>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(MetatronStrict)' == 'true'">
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <AnalysisLevel>latest-Recommended</AnalysisLevel>
+    <AnalysisMode>Recommended</AnalysisMode>
+    <CodeAnalysisTreatWarningsAsErrors>true</CodeAnalysisTreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <!-- Third-party analyzers for the strict projects only (dev-time; never shipped). -->
+  <ItemGroup Condition="'$(MetatronStrict)' == 'true'">
+    <PackageReference Include="Meziantou.Analyzer" Version="3.0.94" PrivateAssets="all" />
+    <PackageReference Include="Roslynator.Analyzers" Version="4.15.0" PrivateAssets="all" />
+  </ItemGroup>
+
+  <!--
+    NuGet package metadata shared by the four shipped packages. The licence (PackageLicenseFile), Authors,
+    Description, RepositoryUrl and PackageId live in each csproj; Copyright and PackageTags live here so they stay
+    identical across the four. A csproj may still override either in its own body.
+  -->
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'Metatron' or '$(MSBuildProjectName)' == 'Metatron.Sqlite' or '$(MSBuildProjectName)' == 'Metatron.Testing' or '$(MSBuildProjectName)' == 'Metatron.Tool'">
+    <Copyright>Copyright (c) 2026 Jeff Weinstein</Copyright>
+    <PackageTags>event-sourcing;event-store;append-only;sqlite;encrypted;encryption-at-rest;tamper-evident;hash-chain;replay;crypto-shredding;dotnet;net10</PackageTags>
+    <!--
+      The README shown on each package's page: a small, factual PACKAGE.md beside each shipped csproj, packed at
+      the package root (without one, pack warns that the package has no readme). The repository's README.md is
+      deliberately not reused, so the package page stays short and neutral.
+    -->
+    <PackageReadmeFile>PACKAGE.md</PackageReadmeFile>
+    <!--
+      Symbol packages that carry their own source, so a consumer can step into Metatron while debugging. The PDB
+      embeds every compiled source file (EmbedAllSources) and EnableSourceLink=false writes no Source Link map
+      pointing at a repository. IncludeSourceRevisionInInformationalVersion=false keeps the commit out of the
+      assembly's informational version. IncludeSymbols with SymbolPackageFormat=snupkg emits a .snupkg beside the
+      .nupkg (the GitHub Packages feed ignores it; nuget.org serves it). ContinuousIntegrationBuild is not set here: it
+      rewrites source paths to "/_/", which local builds do not want. The release pack passes
+      -p:ContinuousIntegrationBuild=true, so no published package carries the packing machine's paths.
+      GenerateRepositoryUrlAttribute=false keeps RepositoryUrl out of each assembly's metadata.
+    -->
+    <EnableSourceLink>false</EnableSourceLink>
+    <GenerateRepositoryUrlAttribute>false</GenerateRepositoryUrlAttribute>
+    <EmbedAllSources>true</EmbedAllSources>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <DebugType>portable</DebugType>
+    <!--
+      XML documentation for the four shipped packages (ADR-0087). GenerateDocumentationFile does two jobs: it
+      writes <Assembly>.xml beside the dll, which pack puts in lib/net10.0 so consumers see the API docs in their
+      IDE, and it is the switch that makes the compiler report CS1591 (missing XML doc on a public member) at all.
+      Test and sample projects are not matched by this group, so they generate no documentation file.
+    -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <!-- The per-package README packed at the package root; see PackageReadmeFile above. -->
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'Metatron' or '$(MSBuildProjectName)' == 'Metatron.Sqlite' or '$(MSBuildProjectName)' == 'Metatron.Testing' or '$(MSBuildProjectName)' == 'Metatron.Tool'">
+    <None Include="PACKAGE.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+</Project>

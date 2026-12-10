@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Trim/AOT-safety behavioral harness. A REAL consumer of Metatron + Metatron.Sqlite
+    that mirrors a trimmed/NativeAOT single-file consumer binary: it registers its own event kinds, supplies a
+    source-generated JsonSerializerContext for its payloads (the documented trim-safe consumer pattern),
+    appends to an ENCRYPTED SQLite store, replays/folds, verifies the hash chain, reopens to prove
+    decrypt-after-restart, round-trips an UNKNOWN kind to RawUnknownEvent (forward-compat), and CRYPTO-SHREDS a
+    stream (AES-GCM per-stream key destruction + chain still valid). `scripts/verify-trim.*` publishes it
+    TRIMMED + single-file and `scripts/verify-aot.*` publishes it NativeAOT, then runs the binary — a non-zero
+    exit or any IL2xxx/IL3xxx is a regression. Not packaged; not the strict profile (the project name doesn't
+    match), so the deliberate, justified IL2026/IL3050 suppression at the open-payload seam doesn't gate.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <!--
+      Analyze THIS app's own code for trim-unsafety at every normal build (the consumer side of the
+      contract). The third-party native-SQLite trim behavior is exercised only by the real trimmed publish
+      in verify-trim; the analyzer here keeps the consumer pattern (source-gen resolver + justified
+      suppression at the reflective seam) honest.
+    -->
+    <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Metatron\Metatron.csproj" />
+    <ProjectReference Include="..\..\src\Metatron.Sqlite\Metatron.Sqlite.csproj" />
+  </ItemGroup>
+
+</Project>

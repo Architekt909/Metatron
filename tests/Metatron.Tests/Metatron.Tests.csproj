@@ -1,0 +1,68 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Metatron foundation tests (ADR-0011): xUnit + FluentAssertions + CsCheck (property) +
+    NetArchTest.Rules (architecture). Pure POCO tests — no real DB, network, or clock enters a test path.
+    FluentAssertions is pinned to 7.2.0, the last Apache-2.0 release; v8+ requires a paid commercial
+    license, which this project will not take on.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <!-- LibraryImport source-gen (NativeEnv's setenv/unsetenv for the libsecret fail-closed test) emits unsafe marshalling. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!--
+      Keep [CallerFilePath] pointing at the REAL on-disk source path. CI builds with
+      -p:ContinuousIntegrationBuild=true, which enables DeterministicSourcePaths and remaps source paths
+      to "/_/..." — that would make the golden-fixture lookup resolve to a non-existent path so
+      committed goldens read as "missing" and the replay-oracle tests fail in CI only. Test assemblies are
+      never shipped, so opting out of source-path remapping here is safe.
+    -->
+    <DeterministicSourcePaths>false</DeterministicSourcePaths>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="6.0.4" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+    <!-- Assertions: pinned to the last Apache-2.0 (free) release; see note above. -->
+    <PackageReference Include="FluentAssertions" Version="7.2.0" />
+    <!-- Property-based testing: fuzzes invariants over thousands of cases and shrinks failures (ADR-0011). -->
+    <PackageReference Include="CsCheck" Version="4.7.0" />
+    <!-- Architecture guardrails: assert the Metatron/consumer dependency boundaries from code (ADR-0001/0011). -->
+    <PackageReference Include="NetArchTest.Rules" Version="1.3.2" />
+    <!--
+      Runtime-skip support for OS-keystore happy-path tests (ADR-0014). The hand-rolled
+      "$XunitDynamicSkip$" token throw is NOT honoured by the VSTest/dotnet-test adapter under xunit
+      2.9.x — proven on Linux and Mac arm64 where the skip path is hit but the runner records
+      "Failed" instead of "Skipped". Xunit.SkippableFact is the standard, runner-honoured mechanism
+      for v2: it wires a custom ITestCaseRunner that recognises SkipException and records the result
+      as Skipped. Depends on xunit.extensibility.execution >= 2.4.0; our pinned 2.9.3 satisfies that.
+      MS-PL licence; test-only, never shipped (IsPackable=false).
+    -->
+    <PackageReference Include="Xunit.SkippableFact" Version="1.5.61" />
+    <!--
+      Public-API surface approval (ADR-0003): emits the shipped public API as a stable listing so any
+      unintended add/remove/signature change to a packaged library fails a committed golden. The standard
+      tool for this; test-only, never shipped (IsPackable=false).
+    -->
+    <PackageReference Include="PublicApiGenerator" Version="11.5.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <Using Include="FluentAssertions" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Metatron\Metatron.csproj" />
+    <ProjectReference Include="..\..\src\Metatron.Sqlite\Metatron.Sqlite.csproj" />
+    <ProjectReference Include="..\..\src\Metatron.Testing\Metatron.Testing.csproj" />
+    <ProjectReference Include="..\..\src\Metatron.Tool\Metatron.Tool.csproj" />
+  </ItemGroup>
+
+</Project>

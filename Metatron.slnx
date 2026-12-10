@@ -1,0 +1,52 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Metatron/Metatron.csproj" />
+    <Project Path="src/Metatron.Sqlite/Metatron.Sqlite.csproj" />
+    <Project Path="src/Metatron.Testing/Metatron.Testing.csproj" />
+    <Project Path="src/Metatron.Tool/Metatron.Tool.csproj" />
+  </Folder>
+  <Folder Name="/samples/">
+    <Project Path="samples/00-getting-started/00-getting-started.csproj" />
+    <Project Path="samples/01-append-read/01-append-read.csproj" />
+    <Project Path="samples/02-encrypted-at-rest/02-encrypted-at-rest.csproj" />
+    <Project Path="samples/03-projection-fold/03-projection-fold.csproj" />
+    <Project Path="samples/04-time-travel/04-time-travel.csproj" />
+    <Project Path="samples/05-optimistic-concurrency/05-optimistic-concurrency.csproj" />
+    <Project Path="samples/06-catch-up-pump/06-catch-up-pump.csproj" />
+    <Project Path="samples/07-snapshots/07-snapshots.csproj" />
+    <Project Path="samples/08-notifier/08-notifier.csproj" />
+    <Project Path="samples/09-unknown-kind/09-unknown-kind.csproj" />
+    <Project Path="samples/10-upcasting/10-upcasting.csproj" />
+    <Project Path="samples/11-replay-oracle/11-replay-oracle.csproj" />
+    <Project Path="samples/12-hash-chain-verify/12-hash-chain-verify.csproj" />
+    <Project Path="samples/13-crypto-shredding/13-crypto-shredding.csproj" />
+    <Project Path="samples/14-compression/14-compression.csproj" />
+    <Project Path="samples/15-maintenance/15-maintenance.csproj" />
+    <Project Path="samples/16-agent-run/16-agent-run.csproj" />
+    <Project Path="samples/17-verify-without-reading/17-verify-without-reading.csproj" />
+    <Project Path="samples/18-network-filesystem/18-network-filesystem.csproj" />
+    <Project Path="samples/19-delegate-key-provider/19-delegate-key-provider.csproj" />
+    <Project Path="samples/20-durable-replication/20-durable-replication.csproj" />
+    <Project Path="samples/21-transactional-checkpoint/21-transactional-checkpoint.csproj" />
+    <Project Path="samples/22-main-thread-updates/22-main-thread-updates.csproj" />
+    <Project Path="samples/Quickstart/Quickstart.csproj" />
+    <Project Path="samples/DragonSlime/DragonSlime.csproj" />
+    <Project Path="samples/MetatronGameKit/MetatronGameKit.csproj" />
+    <Project Path="samples/InkAndEcho/InkAndEcho.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Metatron.Tests/Metatron.Tests.csproj" />
+    <Project Path="tests/Metatron.ForkRepro/Metatron.ForkRepro.csproj" />
+    <Project Path="tests/Metatron.TrimConsumer/Metatron.TrimConsumer.csproj" />
+    <Project Path="tests/DragonSlime.Tests/DragonSlime.Tests.csproj" />
+    <Project Path="tests/MetatronGameKit.Tests/MetatronGameKit.Tests.csproj" />
+    <Project Path="tests/InkAndEcho.Tests/InkAndEcho.Tests.csproj" />
+    <Project Path="tests/Metatron.Scripts.Tests/Metatron.Scripts.Tests.csproj" />
+  </Folder>
+  <Folder Name="/scripts/">
+    <Project Path="scripts/Metatron.Scripts/Metatron.Scripts.csproj" />
+  </Folder>
+  <Folder Name="/benchmarks/">
+    <Project Path="benchmarks/Metatron.Benchmarks/Metatron.Benchmarks.csproj" />
+  </Folder>
+</Solution>

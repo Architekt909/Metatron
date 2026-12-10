@@ -1,0 +1,518 @@
+namespace Metatron
+{
+    public sealed class ChannelEventSink : Metatron.IEventSink, System.IAsyncDisposable
+    {
+        public const int DefaultCapacity = 65536;
+        public ChannelEventSink(Metatron.IEventWriter writer, System.Action<Metatron.Diagnostics.DegradationOccurred>? onDegradation = null, Metatron.IEventNotifier? notifier = null, int capacity = 65536) { }
+        public void Append(Metatron.EventData data) { }
+        public System.Threading.Tasks.ValueTask DisposeAsync() { }
+    }
+    public sealed class ConcurrencyException : System.InvalidOperationException
+    {
+        public ConcurrencyException(string streamId, long expectedStreamVersion, long actualStreamVersion) { }
+        public long ActualStreamVersion { get; }
+        public long ExpectedStreamVersion { get; }
+        public string StreamId { get; }
+    }
+    public sealed class DurableChannelWriter : Metatron.IAsyncEventWriter, System.IAsyncDisposable
+    {
+        public const int DefaultCapacity = 65536;
+        public DurableChannelWriter(Metatron.IEventWriter writer, Metatron.IEventNotifier? notifier = null, int capacity = 65536) { }
+        public System.Threading.Tasks.Task<Metatron.EventEnvelope> AppendAsync(Metatron.EventData data, System.Threading.CancellationToken cancellationToken = default) { }
+        public System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Metatron.EventEnvelope>> AppendAsync(System.Collections.Generic.IReadOnlyList<Metatron.EventData> batch, System.Threading.CancellationToken cancellationToken = default) { }
+        public System.Threading.Tasks.Task<Metatron.EventEnvelope> AppendAsync(Metatron.EventData data, long expectedStreamVersion, System.Threading.CancellationToken cancellationToken = default) { }
+        public System.Threading.Tasks.ValueTask DisposeAsync() { }
+    }
+    public sealed class EventData : System.IEquatable<Metatron.EventData>
+    {
+        public const int MaxKeyScopeLength = 128;
+        public EventData() { }
+        public string? CausationId { get; init; }
+        public string? CorrelationId { get; init; }
+        public string? IdempotencyKey { get; init; }
+        public string? KeyScope { get; init; }
+        public required string Kind { get; init; }
+        public string? Metadata { get; init; }
+        public required string Payload { get; init; }
+        public required int SchemaVersion { get; init; }
+        public required string StreamId { get; init; }
+        public static void ValidateForAppend(Metatron.EventData data) { }
+        public static void ValidateKeyScope(string keyScope) { }
+        public static void ValidateStreamId(string streamId, [System.Runtime.CompilerServices.CallerArgumentExpression("streamId")] string? paramName = null) { }
+    }
+    public sealed class EventEnvelope : System.IEquatable<Metatron.EventEnvelope>
+    {
+        public EventEnvelope() { }
+        public string? CausationId { get; init; }
+        public string? CorrelationId { get; init; }
+        public required string Id { get; init; }
+        public required string Kind { get; init; }
+        public string? Metadata { get; init; }
+        public required System.DateTimeOffset OccurredAt { get; init; }
+        public required string Payload { get; init; }
+        public required int SchemaVersion { get; init; }
+        public required long Sequence { get; init; }
+        public required string StreamId { get; init; }
+    }
+    public sealed class EventNotifier : Metatron.IEventNotifier, System.IAsyncDisposable
+    {
+        public EventNotifier(System.Action<Metatron.Diagnostics.DegradationOccurred>? onDegradation = null) { }
+        public System.Threading.Tasks.ValueTask DisposeAsync() { }
+        public void NotifyAppended(long headSequence) { }
+        public void Quiesce() { }
+        public System.Threading.Tasks.Task QuiesceAsync(System.Threading.CancellationToken cancellationToken = default) { }
+        public System.IDisposable Subscribe(System.Action<long> onAdvanced) { }
+    }
+    public interface IAsyncEventLog
+    {
+        System.Collections.Generic.IAsyncEnumerable<Metatron.EventEnvelope> ReadByCorrelationAsync(string correlationId, System.Threading.CancellationToken cancellationToken = default);
+        System.Collections.Generic.IAsyncEnumerable<Metatron.EventEnvelope> ReadFromAsync(long afterSequence = 0, System.Threading.CancellationToken cancellationToken = default);
+        System.Collections.Generic.IAsyncEnumerable<Metatron.EventEnvelope> ReadStreamAsync(string streamId, long afterSequence = 0, System.Threading.CancellationToken cancellationToken = default);
+    }
+    public interface IAsyncEventWriter
+    {
+        System.Threading.Tasks.Task<Metatron.EventEnvelope> AppendAsync(Metatron.EventData data, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Metatron.EventEnvelope>> AppendAsync(System.Collections.Generic.IReadOnlyList<Metatron.EventData> batch, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<Metatron.EventEnvelope> AppendAsync(Metatron.EventData data, long expectedStreamVersion, System.Threading.CancellationToken cancellationToken = default);
+    }
+    public interface IClock
+    {
+        System.DateTimeOffset UtcNow { get; }
+    }
+    public interface IConfigStore
+    {
+        void Set(string key, string value);
+        bool TryGet(string key, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out string? value);
+    }
+    public interface IEventLog
+    {
+        long LastSequence { get; }
+        System.Collections.Generic.IReadOnlyList<Metatron.EventEnvelope> ReadByCorrelation(string correlationId);
+        Metatron.EventEnvelope? ReadById(string id);
+        Metatron.EventEnvelope? ReadBySequence(long sequence);
+        System.Collections.Generic.IReadOnlyList<Metatron.EventEnvelope> ReadFrom(long afterSequence = 0);
+        System.Collections.Generic.IReadOnlyList<Metatron.EventEnvelope> ReadFrom(long afterSequence, int limit);
+        System.Collections.Generic.IReadOnlyList<Metatron.EventEnvelope> ReadLatest(int count);
+        System.Collections.Generic.IReadOnlyList<Metatron.EventEnvelope> ReadStream(string streamId, long afterSequence = 0);
+        System.Collections.Generic.IReadOnlyList<Metatron.EventEnvelope> ReadStreamLatest(string streamId, int count);
+        long StreamVersion(string streamId);
+    }
+    public interface IEventNotifier
+    {
+        void NotifyAppended(long headSequence);
+        System.IDisposable Subscribe(System.Action<long> onAdvanced);
+    }
+    public interface IEventSink
+    {
+        void Append(Metatron.EventData data);
+    }
+    public interface IEventWriter
+    {
+        Metatron.EventEnvelope Append(Metatron.EventData data);
+        System.Collections.Generic.IReadOnlyList<Metatron.EventEnvelope> Append(System.Collections.Generic.IReadOnlyList<Metatron.EventData> batch);
+        Metatron.EventEnvelope Append(Metatron.EventData data, long expectedStreamVersion);
+    }
+    public interface IIdGenerator
+    {
+        string NewId();
+    }
+    public interface IKeyLookup : Metatron.IKeyProvider
+    {
+        bool CanLookUp { get; }
+        bool TryGetKey(string name, int sizeInBytes, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out byte[]? key);
+    }
+    public interface IKeyProvider
+    {
+        byte[] GetOrCreateKey(string name, int sizeInBytes = 32);
+    }
+    public interface ILogSink
+    {
+        void Log(Metatron.LogLevel level, string message, System.Exception? exception = null);
+    }
+    public interface IPayloadCodec
+    {
+        byte CodecId { get; }
+        byte[] Decode(System.ReadOnlySpan<byte> encoded);
+        byte[] Encode(System.ReadOnlySpan<byte> plaintext);
+    }
+    public interface IRevocableKeyProvider : Metatron.IKeyProvider
+    {
+        bool CanRevoke { get; }
+        void RevokeKey(string name);
+    }
+    public enum LogLevel
+    {
+        Debug = 0,
+        Info = 1,
+        Warning = 2,
+        Error = 3,
+    }
+    public static class MetatronVersion
+    {
+        public static string Current { get; }
+    }
+    public sealed class RevocationNotSupportedException : System.InvalidOperationException
+    {
+        public RevocationNotSupportedException(string scope, Metatron.RevocationUnavailableReason reason, string message) { }
+        public Metatron.RevocationUnavailableReason Reason { get; }
+        public string Scope { get; }
+    }
+    public enum RevocationUnavailableReason
+    {
+        ProviderNotRevocable = 0,
+        ScopeNotEscrowed = 1,
+    }
+    public sealed class StoreBusyException : System.TimeoutException
+    {
+        public StoreBusyException(string message, System.Exception innerException) { }
+    }
+    public sealed class SynchronizedEventWriter : Metatron.IEventWriter
+    {
+        public SynchronizedEventWriter(Metatron.IEventWriter inner, Metatron.IEventNotifier? notifier = null) { }
+        public Metatron.EventEnvelope Append(Metatron.EventData data) { }
+        public System.Collections.Generic.IReadOnlyList<Metatron.EventEnvelope> Append(System.Collections.Generic.IReadOnlyList<Metatron.EventData> batch) { }
+        public Metatron.EventEnvelope Append(Metatron.EventData data, long expectedStreamVersion) { }
+    }
+}
+namespace Metatron.Diagnostics
+{
+    public sealed class DegradationOccurred : Metatron.Serialization.IEvent, System.IEquatable<Metatron.Diagnostics.DegradationOccurred>
+    {
+        public DegradationOccurred(string Component, string Reason) { }
+        public string Component { get; init; }
+        public string Reason { get; init; }
+    }
+    public sealed class LogRechained : Metatron.Serialization.IEvent, System.IEquatable<Metatron.Diagnostics.LogRechained>
+    {
+        public LogRechained(long ThroughSequence, bool Keyed) { }
+        public bool Keyed { get; init; }
+        public long ThroughSequence { get; init; }
+    }
+    public sealed class LogTruncated : Metatron.Serialization.IEvent, System.IEquatable<Metatron.Diagnostics.LogTruncated>
+    {
+        public LogTruncated(long KeepFromSequence, long RemovedCount) { }
+        public long KeepFromSequence { get; init; }
+        public long RemovedCount { get; init; }
+    }
+    public sealed class PayloadRewritten : Metatron.Serialization.IEvent, System.IEquatable<Metatron.Diagnostics.PayloadRewritten>
+    {
+        public PayloadRewritten(long Sequence, string Reason) { }
+        public string Reason { get; init; }
+        public long Sequence { get; init; }
+    }
+    public sealed class PayloadsRewritten : Metatron.Serialization.IEvent, System.IEquatable<Metatron.Diagnostics.PayloadsRewritten>
+    {
+        public PayloadsRewritten(long FromSequence, long ThroughSequence, long Count, string Reason) { }
+        public long Count { get; init; }
+        public long FromSequence { get; init; }
+        public string Reason { get; init; }
+        public long ThroughSequence { get; init; }
+    }
+    public sealed class SegmentArchived : Metatron.Serialization.IEvent, System.IEquatable<Metatron.Diagnostics.SegmentArchived>
+    {
+        public SegmentArchived(long FromSequence, long ToSequence, string Path) { }
+        public long FromSequence { get; init; }
+        public string Path { get; init; }
+        public long ToSequence { get; init; }
+    }
+    public sealed class SnapshotTaken : Metatron.Serialization.IEvent, System.IEquatable<Metatron.Diagnostics.SnapshotTaken>
+    {
+        public SnapshotTaken(string ProjectionName, long ThroughSequence) { }
+        public string ProjectionName { get; init; }
+        public long ThroughSequence { get; init; }
+    }
+    public sealed class StreamKeyShredded : Metatron.Serialization.IEvent, System.IEquatable<Metatron.Diagnostics.StreamKeyShredded>
+    {
+        public StreamKeyShredded(string Scope) { }
+        public string Scope { get; init; }
+    }
+    public sealed class ValidationRan : Metatron.Serialization.IEvent, System.IEquatable<Metatron.Diagnostics.ValidationRan>
+    {
+        public ValidationRan(string Name, bool Passed) { }
+        public string Name { get; init; }
+        public bool Passed { get; init; }
+    }
+}
+namespace Metatron.Maintenance
+{
+    public sealed class ArchiveResult : System.IEquatable<Metatron.Maintenance.ArchiveResult>
+    {
+        public ArchiveResult(string Path, long FromSequence, long ToSequence, long EventCount, long FileBytes) { }
+        public long EventCount { get; init; }
+        public long FileBytes { get; init; }
+        public long FromSequence { get; init; }
+        public string Path { get; init; }
+        public long ToSequence { get; init; }
+    }
+    public interface ICompactionMaintenance
+    {
+        Metatron.Maintenance.ArchiveResult ArchiveSegment(long fromSequence, long toSequence, bool allowPlaintextExport = false);
+        Metatron.Maintenance.StorageStats GetStorageStats();
+        System.Collections.Generic.IReadOnlyList<Metatron.Maintenance.StreamSize> GetStreamSizes();
+        void RechainLog();
+        void Reclaim();
+        void RevokeKeyScope(string streamId, string keyScope);
+        void RevokeScopeKey(string scope);
+        void RewritePayload(long sequence, string newPayload);
+        Metatron.Maintenance.PayloadRewriteProgress RewritePayloads(System.Collections.Generic.IEnumerable<Metatron.Maintenance.PayloadRewrite> rewrites, Metatron.Maintenance.PayloadRewriteOptions? options = null, System.IProgress<Metatron.Maintenance.PayloadRewriteProgress>? progress = null, System.Threading.CancellationToken cancellationToken = default);
+        void ShredKeyScope(string streamId, string keyScope);
+        void ShredStreamKey(string scope);
+        long TruncateBelow(long keepFromSequence, System.Collections.Generic.IReadOnlyCollection<string> coveredProjections);
+        long TruncateBelow(long keepFromSequence, long coveredThroughSequence);
+    }
+    public sealed class PayloadRewrite : System.IEquatable<Metatron.Maintenance.PayloadRewrite>
+    {
+        public PayloadRewrite(long Sequence, string NewPayload) { }
+        public string NewPayload { get; init; }
+        public long Sequence { get; init; }
+    }
+    public sealed class PayloadRewriteOptions
+    {
+        public PayloadRewriteOptions() { }
+        public int MaxRowsPerTransaction { get; init; }
+        public System.TimeSpan MaxTransactionDuration { get; init; }
+    }
+    public sealed class PayloadRewriteProgress : System.IEquatable<Metatron.Maintenance.PayloadRewriteProgress>
+    {
+        public PayloadRewriteProgress(long RewrittenCount, long CommittedTransactions, long LastRewrittenSequence, long RechainedThroughSequence, bool IsChainComplete) { }
+        public long CommittedTransactions { get; init; }
+        public bool IsChainComplete { get; init; }
+        public long LastRewrittenSequence { get; init; }
+        public long RechainedThroughSequence { get; init; }
+        public long RewrittenCount { get; init; }
+    }
+    public sealed class StorageStats : System.IEquatable<Metatron.Maintenance.StorageStats>
+    {
+        public StorageStats() { }
+        public required long DatabaseFileBytes { get; init; }
+        public required long EventCount { get; init; }
+        public required long HighestSequence { get; init; }
+        public required long LowestSequence { get; init; }
+        public required long WalFileBytes { get; init; }
+    }
+    public sealed class StreamSize : System.IEquatable<Metatron.Maintenance.StreamSize>
+    {
+        public StreamSize(string StreamId, long EventCount, long PayloadBytes) { }
+        public long EventCount { get; init; }
+        public long PayloadBytes { get; init; }
+        public string StreamId { get; init; }
+    }
+}
+namespace Metatron.Projections
+{
+    public sealed class CatchUpPump
+    {
+        public const int DefaultPageSize = 512;
+        public CatchUpPump(Metatron.IEventLog log, Metatron.Projections.ICheckpointStore checkpoints, int pageSize = 512) { }
+        public long RunToHead(Metatron.Projections.IProjection projection, System.Threading.CancellationToken cancellationToken = default) { }
+    }
+    public static class Fold
+    {
+        public static TState Replay<TState>(TState initial, System.Collections.Generic.IEnumerable<Metatron.EventEnvelope> events, System.Func<TState, Metatron.EventEnvelope, TState> apply) { }
+    }
+    public interface ICheckpointStore
+    {
+        long GetPosition(string projectionName);
+        void SetPosition(string projectionName, long position);
+    }
+    public interface IProjection
+    {
+        string Name { get; }
+        long Position { get; }
+        void Apply(Metatron.EventEnvelope @event);
+        void Reset();
+    }
+    public sealed class ProjectionRegistry
+    {
+        public ProjectionRegistry() { }
+        public System.Collections.Generic.IReadOnlyList<Metatron.Projections.IProjection> Projections { get; }
+        public Metatron.Projections.ProjectionRegistry Register(Metatron.Projections.IProjection projection) { }
+    }
+    public sealed class Replayer
+    {
+        public Replayer(Metatron.IEventLog log) { }
+        public void Rebuild(Metatron.Projections.IProjection projection, long throughSequence = 9223372036854775807) { }
+        public void RebuildAll(System.Collections.Generic.IEnumerable<Metatron.Projections.IProjection> projections, long throughSequence = 9223372036854775807) { }
+        public TProjection RebuildEphemeral<TProjection>(System.Func<TProjection> projectionFactory, long throughSequence, Metatron.Snapshots.ISnapshotStore? snapshots = null)
+            where TProjection :  class, Metatron.Projections.IProjection { }
+        public void RebuildFromSnapshot(Metatron.Projections.IProjection projection, Metatron.Snapshots.ISnapshotStore snapshots, long throughSequence = 9223372036854775807) { }
+        public void RebuildTo(Metatron.Projections.IProjection projection, long throughSequence, Metatron.Snapshots.ISnapshotStore? snapshots = null) { }
+    }
+    public sealed class TruncatedHistoryException : System.InvalidOperationException
+    {
+        public TruncatedHistoryException(string projectionName, long requestedSequence, long firstRetainedSequence, string message) { }
+        public long FirstRetainedSequence { get; }
+        public string ProjectionName { get; }
+        public long RequestedSequence { get; }
+    }
+}
+namespace Metatron.Security
+{
+    public sealed class ChainFrame : System.IEquatable<Metatron.Security.ChainFrame>
+    {
+        public ChainFrame() { }
+        public string? CausationId { get; init; }
+        public string? CorrelationId { get; init; }
+        public required string Id { get; init; }
+        public required string Kind { get; init; }
+        public string? Metadata { get; init; }
+        public required string OccurredAtText { get; init; }
+        public required long PayloadCodec { get; init; }
+        public required int SchemaVersion { get; init; }
+        public required long Sequence { get; init; }
+        public required byte[] StoredPayload { get; init; }
+        public required string StreamId { get; init; }
+    }
+    public static class ChainHash
+    {
+        public const int Length = 32;
+        public static byte[] Genesis { get; }
+        public static byte[] Compute(byte[]? key, byte[] previous, Metatron.Security.ChainFrame frame) { }
+        public static byte[] ComputeHeadAnchor(byte[]? key, long headSequence, byte[] headChainHash) { }
+        public static byte[] ComputeRechainMarker(byte[]? key, long breakSequence, byte[] oldPredecessorHash, byte[] newPredecessorHash) { }
+    }
+    public enum HeadIntegrityStatus
+    {
+        Intact = 0,
+        Empty = 1,
+        TailTruncated = 2,
+        AnchorMismatch = 3,
+        NoAnchor = 4,
+    }
+    public sealed class HeadVerification : System.IEquatable<Metatron.Security.HeadVerification>
+    {
+        public HeadVerification() { }
+        public string? Failure { get; init; }
+        public byte[]? HeadChainHash { get; init; }
+        public required long HeadSequence { get; init; }
+        public bool IsIntact { get; }
+        public required Metatron.Security.HeadIntegrityStatus Status { get; init; }
+    }
+    public static class Hmac
+    {
+        public static byte[] Compute(byte[] key, byte[] data) { }
+        public static string ComputeHex(byte[] key, byte[] data) { }
+    }
+    public sealed class IntegrityReport : System.IEquatable<Metatron.Security.IntegrityReport>
+    {
+        public IntegrityReport() { }
+        public required long CheckedCount { get; init; }
+        public string? Failure { get; init; }
+        public long? FirstDivergenceSequence { get; init; }
+        public required bool IsValid { get; init; }
+        public required long PreChainCount { get; init; }
+    }
+    public static class KeyNameScope
+    {
+        public static string Resolve(string scope, string name) { }
+    }
+    public static class ShreddedPayload
+    {
+        public const string Json = "{\"metatron.shredded\":true}";
+        public static bool IsShredded(string payload) { }
+    }
+}
+namespace Metatron.Serialization
+{
+    public sealed class EventKindRegistry
+    {
+        public EventKindRegistry() { }
+        public Metatron.Serialization.IEventSerializer Freeze(System.Text.Json.JsonSerializerOptions? options = null) { }
+        public Metatron.Serialization.IEventSerializer Freeze(System.Text.Json.Serialization.JsonSerializerContext context) { }
+        public Metatron.Serialization.EventKindRegistry Register<TEvent>(string kind)
+            where TEvent : Metatron.Serialization.IEvent { }
+        public Metatron.Serialization.EventKindRegistry RegisterCurrent<TEvent>(string kind)
+            where TEvent : Metatron.Serialization.IEvent { }
+        public Metatron.Serialization.EventKindRegistry RegisterRevision<TEvent>(string kind)
+            where TEvent : Metatron.Serialization.IEvent { }
+        public Metatron.Serialization.EventKindRegistry RegisterUpcaster<TFrom, TTo>(System.Func<TFrom, TTo> upcaster)
+            where TFrom : Metatron.Serialization.IEvent
+            where TTo : Metatron.Serialization.IEvent { }
+        public bool TryGetKind(System.Type type, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out string? kind) { }
+        public bool TryGetType(string kind, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out System.Type? type) { }
+        public void Validate() { }
+    }
+    public sealed class EventSerializer : Metatron.Serialization.IEventSerializer
+    {
+        public EventSerializer(Metatron.Serialization.EventKindRegistry registry, System.Text.Json.JsonSerializerOptions? options = null) { }
+        [System.Diagnostics.CodeAnalysis.RequiresDynamicCode(@"Event payload (de)serialization reflects over consumer event types registered at runtime in EventKindRegistry. For trimmed or AOT consumers, build the serializer with EventSerializer.SourceGenerated(registry, MyJsonContext.Default) (or registry.Freeze(MyJsonContext.Default)): a source-generated JsonSerializerContext covering every registered event type, validated at construction.")]
+        [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(@"Event payload (de)serialization reflects over consumer event types registered at runtime in EventKindRegistry. For trimmed or AOT consumers, build the serializer with EventSerializer.SourceGenerated(registry, MyJsonContext.Default) (or registry.Freeze(MyJsonContext.Default)): a source-generated JsonSerializerContext covering every registered event type, validated at construction.")]
+        public Metatron.Serialization.IEvent DeserializePayload(string kind, string payloadJson) { }
+        public string KindOf(Metatron.Serialization.IEvent @event) { }
+        [System.Diagnostics.CodeAnalysis.RequiresDynamicCode(@"Event payload (de)serialization reflects over consumer event types registered at runtime in EventKindRegistry. For trimmed or AOT consumers, build the serializer with EventSerializer.SourceGenerated(registry, MyJsonContext.Default) (or registry.Freeze(MyJsonContext.Default)): a source-generated JsonSerializerContext covering every registered event type, validated at construction.")]
+        [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(@"Event payload (de)serialization reflects over consumer event types registered at runtime in EventKindRegistry. For trimmed or AOT consumers, build the serializer with EventSerializer.SourceGenerated(registry, MyJsonContext.Default) (or registry.Freeze(MyJsonContext.Default)): a source-generated JsonSerializerContext covering every registered event type, validated at construction.")]
+        public string SerializePayload(Metatron.Serialization.IEvent @event) { }
+        public static Metatron.Serialization.IEventSerializer SourceGenerated(Metatron.Serialization.EventKindRegistry registry, System.Text.Json.Serialization.JsonSerializerContext context) { }
+    }
+    public interface IEvent { }
+    public interface IEventSerializer
+    {
+        [System.Diagnostics.CodeAnalysis.RequiresDynamicCode(@"Event payload (de)serialization reflects over consumer event types registered at runtime in EventKindRegistry. For trimmed or AOT consumers, build the serializer with EventSerializer.SourceGenerated(registry, MyJsonContext.Default) (or registry.Freeze(MyJsonContext.Default)): a source-generated JsonSerializerContext covering every registered event type, validated at construction.")]
+        [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(@"Event payload (de)serialization reflects over consumer event types registered at runtime in EventKindRegistry. For trimmed or AOT consumers, build the serializer with EventSerializer.SourceGenerated(registry, MyJsonContext.Default) (or registry.Freeze(MyJsonContext.Default)): a source-generated JsonSerializerContext covering every registered event type, validated at construction.")]
+        Metatron.Serialization.IEvent DeserializePayload(string kind, string payloadJson);
+        string KindOf(Metatron.Serialization.IEvent @event);
+        [System.Diagnostics.CodeAnalysis.RequiresDynamicCode(@"Event payload (de)serialization reflects over consumer event types registered at runtime in EventKindRegistry. For trimmed or AOT consumers, build the serializer with EventSerializer.SourceGenerated(registry, MyJsonContext.Default) (or registry.Freeze(MyJsonContext.Default)): a source-generated JsonSerializerContext covering every registered event type, validated at construction.")]
+        [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(@"Event payload (de)serialization reflects over consumer event types registered at runtime in EventKindRegistry. For trimmed or AOT consumers, build the serializer with EventSerializer.SourceGenerated(registry, MyJsonContext.Default) (or registry.Freeze(MyJsonContext.Default)): a source-generated JsonSerializerContext covering every registered event type, validated at construction.")]
+        string SerializePayload(Metatron.Serialization.IEvent @event);
+    }
+    public sealed class RawUnknownEvent : Metatron.Serialization.IEvent, System.IEquatable<Metatron.Serialization.RawUnknownEvent>
+    {
+        public RawUnknownEvent(string Kind, string RawJson) { }
+        public string Kind { get; init; }
+        public string RawJson { get; init; }
+    }
+}
+namespace Metatron.Snapshots
+{
+    public interface ISnapshotStore
+    {
+        void Delete(string projectionName, long throughSequence);
+        System.Collections.Generic.IReadOnlyList<Metatron.Snapshots.Snapshot> List(string projectionName);
+        System.Collections.Generic.IReadOnlyList<Metatron.Snapshots.SnapshotInfo> ListInfo(string projectionName);
+        void Save(Metatron.Snapshots.Snapshot snapshot);
+        Metatron.Snapshots.Snapshot? TryLoad(string projectionName, long throughSequence);
+        Metatron.Snapshots.Snapshot? TryLoadLatest(string projectionName);
+        Metatron.Snapshots.Snapshot? TryLoadLatestBefore(string projectionName, long throughSequence);
+    }
+    public interface ISnapshotable
+    {
+        int StateVersion { get; }
+        byte[] CaptureState();
+        void RestoreState(byte[] state);
+    }
+    public sealed class Snapshot : System.IEquatable<Metatron.Snapshots.Snapshot>
+    {
+        public Snapshot() { }
+        public required System.DateTimeOffset CreatedAt { get; init; }
+        public required string ProjectionName { get; init; }
+        public required byte[] State { get; init; }
+        public int StateVersion { get; init; }
+        public required long ThroughSequence { get; init; }
+    }
+    public sealed class SnapshotInfo : System.IEquatable<Metatron.Snapshots.SnapshotInfo>
+    {
+        public SnapshotInfo() { }
+        public required System.DateTimeOffset CreatedAt { get; init; }
+        public required string ProjectionName { get; init; }
+        public required long StateLength { get; init; }
+        public int StateVersion { get; init; }
+        public required long ThroughSequence { get; init; }
+    }
+    public sealed class SnapshotStateVersionMismatchException : System.InvalidOperationException
+    {
+        public SnapshotStateVersionMismatchException(string projectionName, int storedStateVersion, int currentStateVersion) { }
+        public int CurrentStateVersion { get; }
+        public string ProjectionName { get; }
+        public int StoredStateVersion { get; }
+    }
+}
+namespace Metatron.Trace
+{
+    public static class NdjsonEventFormat
+    {
+        public static Metatron.EventEnvelope FromLine(string line) { }
+        public static System.Collections.Generic.IReadOnlyList<Metatron.EventEnvelope> ReadAll(System.IO.TextReader reader) { }
+        public static string ToLine(Metatron.EventEnvelope @event) { }
+        public static void WriteAll(System.IO.TextWriter writer, System.Collections.Generic.IEnumerable<Metatron.EventEnvelope> events) { }
+    }
+}

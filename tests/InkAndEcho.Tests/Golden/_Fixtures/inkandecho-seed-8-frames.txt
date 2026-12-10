@@ -1,0 +1,966 @@
+--- frame 1 of 42 (seq 3) ---
+###############################  +- INK & ECHO  1/6 --------+
+#*      #       #             #  | OBJECTIVE                |
+# ##### # ##### # ##### ##### #  |   Find the key  k        |
+#   #_  #       # #   #       #  |                          |
+# # # ### ### ### # # ####### #  |   Scribe                 |
+# # #k#     #       #   #     #  |   turn 0                 |
+# # ####### ########### # # # #  |                          |
+# #     #   #           # # # #  | THE ECHO                 |
+# ##### # ### ###       # # # #  |   still sleeping         |
+#   #*  #   #   #       # #   #  |   wakes in 13 turns      |
+# # # ### ##### # # ### # # ###  |                          |
+#*#   #>  #           #       #  | INK                      |
+# ######### ###       #     # #  |   * ink 0                |
+#*  #       #         #       #  |   habit lens at 10       |
+### # ####### #       #     # #  |                          |
+#   #     #           #     # #  | LEGEND                   |
+# ####### # ###       # # # # #  |   @ you  > exit k key    |
+# #     # # #         # #   # #  |   + door / ajar _ plate  |
+# #=# # # # ### # ### # # ### #  |   o down = gate * ink    |
+#@+ #     #     #       #     #  |   E Echo E far  e lost   |
+###############################  +--------------------------+
+move  arrows or hjkl    space wait    s shred   a atlas   ? help   q quit
+--- frame 2 of 42 (seq 4) ---
+###############################  +- INK & ECHO  1/6 --------+
+#*      #       #             #  | OBJECTIVE                |
+# ##### # ##### # ##### ##### #  |   Find the key  k        |
+#   #_  #       # #   #       #  |                          |
+# # # ### ### ### # # ####### #  |   Scribe                 |
+# # #k#     #       #   #     #  |   turn 1                 |
+# # ####### ########### # # # #  |                          |
+# #     #   #           # # # #  | THE ECHO                 |
+# ##### # ### ###       # # # #  |   still sleeping         |
+#   #*  #   #   #       # #   #  |   wakes in 12 turns      |
+# # # ### ##### # # ### # # ###  |                          |
+#*#   #>  #           #       #  | INK                      |
+# ######### ###       #     # #  |   * ink 0                |
+#*  #       #         #       #  |   habit lens at 10       |
+### # ####### #       #     # #  |                          |
+#   #     #           #     # #  | LEGEND                   |
+# ####### # ###       # # # # #  |   @ you  > exit k key    |
+# #     # # #         # #   # #  |   + door / ajar _ plate  |
+#@#=# # # # ### # ### # # ### #  |   o down = gate * ink    |
+# + #     #     #       #     #  |   E Echo E far  e lost   |
+###############################  +--------------------------+
+move  arrows or hjkl    space wait    s shred   a atlas   ? help   q quit
+--- frame 3 of 42 (seq 5) ---
+###############################  +- INK & ECHO  1/6 --------+
+#*      #       #             #  | OBJECTIVE                |
+# ##### # ##### # ##### ##### #  |   Find the key  k        |
+#   #_  #       # #   #       #  |                          |
+# # # ### ### ### # # ####### #  |   Scribe                 |
+# # #k#     #       #   #     #  |   turn 2                 |
+# # ####### ########### # # # #  |                          |
+# #     #   #           # # # #  | THE ECHO                 |
+# ##### # ### ###       # # # #  |   still sleeping         |
+#   #*  #   #   #       # #   #  |   wakes in 11 turns      |
+# # # ### ##### # # ### # # ###  |                          |
+#*#   #>  #           #       #  | INK                      |
+# ######### ###       #     # #  |   * ink 0                |
+#*  #       #         #       #  |   habit lens at 10       |
+### # ####### #       #     # #  |                          |
+#   #     #           #     # #  | LEGEND                   |
+# ####### # ###       # # # # #  |   @ you  > exit k key    |
+#@#     # # #         # #   # #  |   + door / ajar _ plate  |
+#.#=# # # # ### # ### # # ### #  |   o down = gate * ink    |
+# + #     #     #       #     #  |   E Echo E far  e lost   |
+###############################  +--------------------------+
+move  arrows or hjkl    space wait    s shred   a atlas   ? help   q quit
+--- frame 4 of 42 (seq 6) ---
+###############################  +- INK & ECHO  1/6 --------+
+#*      #       #             #  | OBJECTIVE                |
+# ##### # ##### # ##### ##### #  |   Find the key  k        |
+#   #_  #       # #   #       #  |                          |
+# # # ### ### ### # # ####### #  |   Scribe                 |
+# # #k#     #       #   #     #  |   turn 3                 |
+# # ####### ########### # # # #  |                          |
+# #     #   #           # # # #  | THE ECHO                 |
+# ##### # ### ###       # # # #  |   still sleeping         |
+#   #*  #   #   #       # #   #  |   wakes in 10 turns      |
+# # # ### ##### # # ### # # ###  |                          |
+#*#   #>  #           #       #  | INK                      |
+# ######### ###       #     # #  |   * ink 0                |
+#*  #       #         #       #  |   habit lens at 10       |
+### # ####### #       #     # #  |                          |
+#   #     #           #     # #  | LEGEND                   |
+#@####### # ###       # # # # #  |   @ you  > exit k key    |
+#.#     # # #         # #   # #  |   + door / ajar _ plate  |
+#.#=# # # # ### # ### # # ### #  |   o down = gate * ink    |
+# + #     #     #       #     #  |   E Echo E far  e lost   |
+###############################  +--------------------------+
+move  arrows or hjkl    space wait    s shred   a atlas   ? help   q quit
+--- frame 5 of 42 (seq 7) ---
+###############################  +- INK & ECHO  1/6 --------+
+#*      #       #             #  | OBJECTIVE                |
+# ##### # ##### # ##### ##### #  |   Find the key  k        |
+#   #_  #       # #   #       #  |                          |
+# # # ### ### ### # # ####### #  |   Scribe                 |
+# # #k#     #       #   #     #  |   turn 4                 |
+# # ####### ########### # # # #  |                          |
+# #     #   #           # # # #  | THE ECHO                 |
+# ##### # ### ###       # # # #  |   still sleeping         |
+#   #*  #   #   #       # #   #  |   wakes in 9 turns       |
+# # # ### ##### # # ### # # ###  |                          |
+#*#   #>  #           #       #  | INK                      |
+# ######### ###       #     # #  |   * ink 0                |
+#*  #       #         #       #  |   habit lens at 10       |
+### # ####### #       #     # #  |                          |
+#@  #     #           #     # #  | LEGEND                   |
+#.####### # ###       # # # # #  |   @ you  > exit k key    |
+#.#     # # #         # #   # #  |   + door / ajar _ plate  |
+#.#=# # # # ### # ### # # ### #  |   o down = gate * ink    |
+# + #     #     #       #     #  |   E Echo E far  e lost   |
+###############################  +--------------------------+
+move  arrows or hjkl    space wait    s shred   a atlas   ? help   q quit
+--- frame 6 of 42 (seq 8) ---
+###############################  +- INK & ECHO  1/6 --------+
+#*      #       #             #  | OBJECTIVE                |
+# ##### # ##### # ##### ##### #  |   Find the key  k        |
+#   #_  #       # #   #       #  |                          |
+# # # ### ### ### # # ####### #  |   Scribe                 |
+# # #k#     #       #   #     #  |   turn 5                 |
+# # ####### ########### # # # #  |                          |
+# #     #   #           # # # #  | THE ECHO                 |
+# ##### # ### ###       # # # #  |   still sleeping         |
+#   #*  #   #   #       # #   #  |   wakes in 8 turns       |
+# # # ### ##### # # ### # # ###  |                          |
+#*#   #>  #           #       #  | INK                      |
+# ######### ###       #     # #  |   * ink 0                |
+#*  #       #         #       #  |   habit lens at 10       |
+### # ####### #       #     # #  |                          |
+#.@ #     #           #     # #  | LEGEND                   |
+#.####### # ###       # # # # #  |   @ you  > exit k key    |
+#.#     # # #         # #   # #  |   + door / ajar _ plate  |
+#.#=# # # # ### # ### # # ### #  |   o down = gate * ink    |
+# + #     #     #       #     #  |   E Echo E far  e lost   |
+###############################  +--------------------------+
+move  arrows or hjkl    space wait    s shred   a atlas   ? help   q quit
+--- frame 7 of 42 (seq 9) ---
+###############################  +- INK & ECHO  1/6 --------+
+#*      #       #             #  | OBJECTIVE                |
+# ##### # ##### # ##### ##### #  |   Find the key  k        |
+#   #_  #       # #   #       #  |                          |
+# # # ### ### ### # # ####### #  |   Scribe                 |
+# # #k#     #       #   #     #  |   turn 6                 |
+# # ####### ########### # # # #  |                          |
+# #     #   #           # # # #  | THE ECHO                 |
+# ##### # ### ###       # # # #  |   still sleeping         |
+#   #*  #   #   #       # #   #  |   wakes in 7 turns       |
+# # # ### ##### # # ### # # ###  |                          |
+#*#   #>  #           #       #  | INK                      |
+# ######### ###       #     # #  |   * ink 0                |
+#*  #       #         #       #  |   habit lens at 10       |
+### # ####### #       #     # #  |                          |
+#..@#     #           #     # #  | LEGEND                   |
+#.####### # ###       # # # # #  |   @ you  > exit k key    |
+#.#     # # #         # #   # #  |   + door / ajar _ plate  |
+#.#=# # # # ### # ### # # ### #  |   o down = gate * ink    |
+# + #     #     #       #     #  |   E Echo E far  e lost   |
+###############################  +--------------------------+
+move  arrows or hjkl    space wait    s shred   a atlas   ? help   q quit
+--- frame 8 of 42 (seq 10) ---
+###############################  +- INK & ECHO  1/6 --------+
+#*      #       #             #  | OBJECTIVE                |
+# ##### # ##### # ##### ##### #  |   Find the key  k        |
+#   #_  #       # #   #       #  |                          |
+# # # ### ### ### # # ####### #  |   Scribe                 |
+# # #k#     #       #   #     #  |   turn 7                 |
+# # ####### ########### # # # #  |                          |
+# #     #   #           # # # #  | THE ECHO                 |
+# ##### # ### ###       # # # #  |   still sleeping         |
+#   #*  #   #   #       # #   #  |   wakes in 6 turns       |
+# # # ### ##### # # ### # # ###  |                          |
+#*#   #>  #           #       #  | INK                      |
+# ######### ###       #     # #  |   * ink 0                |
+#*  #       #         #       #  |   habit lens at 10       |
+###@# ####### #       #     # #  |                          |
+#...#     #           #     # #  | LEGEND                   |
+#.####### # ###       # # # # #  |   @ you  > exit k key    |
+#.#     # # #         # #   # #  |   + door / ajar _ plate  |
+#.#=# # # # ### # ### # # ### #  |   o down = gate * ink    |
+# + #     #     #       #     #  |   E Echo E far  e lost   |
+###############################  +--------------------------+
+move  arrows or hjkl    space wait    s shred   a atlas   ? help   q quit
+--- frame 9 of 42 (seq 11) ---
+###############################  +- INK & ECHO  1/6 --------+
+#*      #       #             #  | OBJECTIVE                |
+# ##### # ##### # ##### ##### #  |   Find the key  k        |
+#   #_  #       # #   #       #  |                          |
+# # # ### ### ### # # ####### #  |   Scribe                 |
+# # #k#     #       #   #     #  |   turn 8                 |
+# # ####### ########### # # # #  |                          |
+# #     #   #           # # # #  | THE ECHO                 |
+# ##### # ### ###       # # # #  |   still sleeping         |
+#   #*  #   #   #       # #   #  |   wakes in 5 turns       |
+# # # ### ##### # # ### # # ###  |                          |
+#*#   #>  #           #       #  | INK                      |
+# ######### ###       #     # #  |   * ink 0                |
+#* @#       #         #       #  |   habit lens at 10       |
+###.# ####### #       #     # #  |                          |
+#...#     #           #     # #  | LEGEND                   |
+#.####### # ###       # # # # #  |   @ you  > exit k key    |
+#.#     # # #         # #   # #  |   + door / ajar _ plate  |
+#.#=# # # # ### # ### # # ### #  |   o down = gate * ink    |
+# + #     #     #       #     #  |   E Echo E far  e lost   |
+###############################  +--------------------------+
+move  arrows or hjkl    space wait    s shred   a atlas   ? help   q quit
+--- frame 10 of 42 (seq 12) ---
+###############################  +- INK & ECHO  1/6 --------+
+#*      #       #             #  | OBJECTIVE                |
+# ##### # ##### # ##### ##### #  |   Find the key  k        |
+#   #_  #       # #   #       #  |                          |
+# # # ### ### ### # # ####### #  |   Scribe                 |
+# # #k#     #       #   #     #  |   turn 9                 |
+# # ####### ########### # # # #  |                          |
+# #     #   #           # # # #  | THE ECHO                 |
+# ##### # ### ###       # # # #  |   still sleeping         |
+#   #*  #   #   #       # #   #  |   wakes in 4 turns       |
+# # # ### ##### # # ### # # ###  |                          |
+#*#   #>  #           #       #  | INK                      |
+# ######### ###       #     # #  |   * ink 0                |
+#*@.#       #         #       #  |   habit lens at 10       |
+###.# ####### #       #     # #  |                          |
+#...#     #           #     # #  | LEGEND                   |
+#.####### # ###       # # # # #  |   @ you  > exit k key    |
+#.#     # # #         # #   # #  |   + door / ajar _ plate  |
+#.#=# # # # ### # ### # # ### #  |   o down = gate * ink    |
+# + #     #     #       #     #  |   E Echo E far  e lost   |
+###############################  +--------------------------+
+move  arrows or hjkl    space wait    s shred   a atlas   ? help   q quit
+--- frame 11 of 42 (seq 14) ---
+###############################  +- INK & ECHO  1/6 --------+
+#*      #       #             #  | OBJECTIVE                |
+# ##### # ##### # ##### ##### #  |   Find the key  k        |
+#   #_  #       # #   #       #  |                          |
+# # # ### ### ### # # ####### #  |   Scribe                 |
+# # #k#     #       #   #     #  |   turn 10                |
+# # ####### ########### # # # #  |                          |
+# #     #   #           # # # #  | THE ECHO                 |
+# ##### # ### ###       # # # #  |   still sleeping         |
+#   #*  #   #   #       # #   #  |   wakes in 3 turns       |
+# # # ### ##### # # ### # # ###  |                          |
+#*#   #>  #           #       #  | INK                      |
+# ######### ###       #     # #  |   * ink 5                |
+#@..#       #         #       #  |   habit lens at 10       |
+###.# ####### #       #     # #  |                          |
+#...#     #           #     # #  | LEGEND                   |
+#.####### # ###       # # # # #  |   @ you  > exit k key    |
+#.#     # # #         # #   # #  |   + door / ajar _ plate  |
+#.#=# # # # ### # ### # # ### #  |   o down = gate * ink    |
+# + #     #     #       #     #  |   E Echo E far  e lost   |
+###############################  +--------------------------+
+move  arrows or hjkl    space wait    s shred   a atlas   ? help   q quit
+--- frame 12 of 42 (seq 15) ---
+###############################  +- INK & ECHO  1/6 --------+
+#*      #       #             #  | OBJECTIVE                |
+# ##### # ##### # ##### ##### #  |   Find the key  k        |
+#   #_  #       # #   #       #  |                          |
+# # # ### ### ### # # ####### #  |   Scribe                 |
+# # #k#     #       #   #     #  |   turn 11                |
+# # ####### ########### # # # #  |                          |
+# #     #   #           # # # #  | THE ECHO                 |
+# ##### # ### ###       # # # #  |   still sleeping         |
+#   #*  #   #   #       # #   #  |   wakes in 2 turns       |
+# # # ### ##### # # ### # # ###  |                          |
+#*#   #>  #           #       #  | INK                      |
+#@######### ###       #     # #  |   * ink 5                |
+#...#       #         #       #  |   habit lens at 10       |
+###.# ####### #       #     # #  |                          |
+#...#     #           #     # #  | LEGEND                   |
+#.####### # ###       # # # # #  |   @ you  > exit k key    |
+#.#     # # #         # #   # #  |   + door / ajar _ plate  |
+#.#=# # # # ### # ### # # ### #  |   o down = gate * ink    |
+# + #     #     #       #     #  |   E Echo E far  e lost   |
+###############################  +--------------------------+
+move  arrows or hjkl    space wait    s shred   a atlas   ? help   q quit
+--- frame 13 of 42 (seq 18) ---
+###############################  +- INK & ECHO  1/6 --------+
+#*      #       #             #  | OBJECTIVE                |
+# ##### # ##### # ##### ##### #  |   Find the key  k        |
+#   #_  #       # #   #       #  |                          |
+# # # ### ### ### # # ####### #  |   Scribe                 |
+# # #k#     #       #   #     #  |   turn 12                |
+# # ####### ########### # # # #  |                          |
+# #     #   #           # # # #  | THE ECHO                 |
+# ##### # ### ###       # # # #  |   still sleeping         |
+#   #*  #   #   #       # #   #  |   wakes in 1 turns       |
+# # # ### ##### # # ### # # ###  |                          |
+#@#   #>  #           #       #  | INK                      |
+#:######### ###       #     # #  |   * ink 10               |
+#:::#       #         #       #  |   : where the Echo steps |
+###:# ####### #       #     # #  |                          |
+#:::#     #           #     # #  | LEGEND                   |
+#:####### # ###       # # # # #  |   @ you  > exit k key    |
+#:#     # # #         # #   # #  |   + door / ajar _ plate  |
+#:#=# # # # ### # ### # # ### #  |   o down = gate * ink    |
+# + #     #     #       #     #  |   E Echo E far  e lost   |
+###############################  +--------------------------+
+move  arrows or hjkl    space wait    s shred   a atlas   ? help   q quit
+--- frame 14 of 42 (seq 20) ---
+###############################  +- INK & ECHO  1/6 --------+
+#*      #       #             #  | OBJECTIVE                |
+# ##### # ##### # ##### ##### #  |   Find the key  k        |
+#   #_  #       # #   #       #  |                          |
+# # # ### ### ### # # ####### #  |   Scribe                 |
+# # #k#     #       #   #     #  |   turn 13                |
+# # ####### ########### # # # #  |                          |
+# #     #   #           # # # #  | THE ECHO                 |
+# ##### # ### ###       # # # #  |   hunting you            |
+#   #*  #   #   #       # #   #  |   8 away, 12 behind      |
+#@# # ### ##### # # ### # # ###  |                          |
+#:#   #>  #           #       #  | INK                      |
+#:######### ###       #     # #  |   * ink 10               |
+#:::#       #         #       #  |   : where the Echo steps |
+###:# ####### #       #     # #  |                          |
+#:::#     #           #     # #  | LEGEND                   |
+#:####### # ###       # # # # #  |   @ you  > exit k key    |
+#:#     # # #         # #   # #  |   + door / ajar _ plate  |
+#E#=# # # # ### # ### # # ### #  |   o down = gate * ink    |
+# + #     #     #       #     #  |   E Echo E far  e lost   |
+###############################  +--------------------------+
+move  arrows or hjkl    space wait    s shred   a atlas   ? help   q quit
+--- frame 15 of 42 (seq 22) ---
+###############################  +- INK & ECHO  1/6 --------+
+#*      #       #             #  | OBJECTIVE                |
+# ##### # ##### # ##### ##### #  |   Find the key  k        |
+#   #_  #       # #   #       #  |                          |
+# # # ### ### ### # # ####### #  |   Scribe                 |
+# # #k#     #       #   #     #  |   turn 14                |
+# # ####### ########### # # # #  |                          |
+# #     #   #           # # # #  | THE ECHO                 |
+# ##### # ### ###       # # # #  |   hunting you            |
+#@  #*  #   #   #       # #   #  |   8 away, 12 behind      |
+#:# # ### ##### # # ### # # ###  |                          |
+#:#   #>  #           #       #  | INK                      |
+#:######### ###       #     # #  |   * ink 10               |
+#:::#       #         #       #  |   : where the Echo steps |
+###:# ####### #       #     # #  |                          |
+#:::#     #           #     # #  | LEGEND                   |
+#:####### # ###       # # # # #  |   @ you  > exit k key    |
+#E#     # # #         # #   # #  |   + door / ajar _ plate  |
+# #=# # # # ### # ### # # ### #  |   o down = gate * ink    |
+# + #     #     #       #     #  |   E Echo E far  e lost   |
+###############################  +--------------------------+
+move  arrows or hjkl    space wait    s shred   a atlas   ? help   q quit
+--- frame 16 of 42 (seq 24) ---
+###############################  +- INK & ECHO  1/6 --------+
+#*      #       #             #  | OBJECTIVE                |
+# ##### # ##### # ##### ##### #  |   Find the key  k        |
+#   #_  #       # #   #       #  |                          |
+# # # ### ### ### # # ####### #  |   Scribe                 |
+# # #k#     #       #   #     #  |   turn 15                |
+# # ####### ########### # # # #  |                          |
+# #     #   #           # # # #  | THE ECHO                 |
+#@##### # ### ###       # # # #  |   hunting you            |
+#:  #*  #   #   #       # #   #  |   8 away, 12 behind      |
+#:# # ### ##### # # ### # # ###  |                          |
+#:#   #>  #           #       #  | INK                      |
+#:######### ###       #     # #  |   * ink 10               |
+#:::#       #         #       #  |   : where the Echo steps |
+###:# ####### #       #     # #  |                          |
+#:::#     #           #     # #  | LEGEND                   |
+#E####### # ###       # # # # #  |   @ you  > exit k key    |
+# #     # # #         # #   # #  |   + door / ajar _ plate  |
+# #=# # # # ### # ### # # ### #  |   o down = gate * ink    |
+# + #     #     #       #     #  |   E Echo E far  e lost   |
+###############################  +--------------------------+
+move  arrows or hjkl    space wait    s shred   a atlas   ? help   q quit
+--- frame 17 of 42 (seq 26) ---
+###############################  +- INK & ECHO  1/6 --------+
+#*      #       #             #  | OBJECTIVE                |
+# ##### # ##### # ##### ##### #  |   Find the key  k        |
+#   #_  #       # #   #       #  |                          |
+# # # ### ### ### # # ####### #  |   Scribe                 |
+# # #k#     #       #   #     #  |   turn 16                |
+# # ####### ########### # # # #  |                          |
+#@#     #   #           # # # #  | THE ECHO                 |
+#:##### # ### ###       # # # #  |   hunting you            |
+#:  #*  #   #   #       # #   #  |   8 away, 12 behind      |
+#:# # ### ##### # # ### # # ###  |                          |
+#:#   #>  #           #       #  | INK                      |
+#:######### ###       #     # #  |   * ink 10               |
+#:::#       #         #       #  |   : where the Echo steps |
+###:# ####### #       #     # #  |                          |
+#E::#     #           #     # #  | LEGEND                   |
+# ####### # ###       # # # # #  |   @ you  > exit k key    |
+# #     # # #         # #   # #  |   + door / ajar _ plate  |
+# #=# # # # ### # ### # # ### #  |   o down = gate * ink    |
+# + #     #     #       #     #  |   E Echo E far  e lost   |
+###############################  +--------------------------+
+move  arrows or hjkl    space wait    s shred   a atlas   ? help   q quit
+--- frame 18 of 42 (seq 28) ---
+###############################  +- INK & ECHO  1/6 --------+
+#*      #       #             #  | OBJECTIVE                |
+# ##### # ##### # ##### ##### #  |   Find the key  k        |
+#   #_  #       # #   #       #  |                          |
+# # # ### ### ### # # ####### #  |   Scribe                 |
+# # #k#     #       #   #     #  |   turn 17                |
+#@# ####### ########### # # # #  |                          |
+#:#     #   #           # # # #  | THE ECHO                 |
+#:##### # ### ###       # # # #  |   hunting you            |
+#:  #*  #   #   #       # #   #  |   10 away, 12 behind     |
+#:# # ### ##### # # ### # # ###  |                          |
+#:#   #>  #           #       #  | INK                      |
+#:######### ###       #     # #  |   * ink 10               |
+#:::#       #         #       #  |   : where the Echo steps |
+###:# ####### #       #     # #  |                          |
+# E:#     #           #     # #  | LEGEND                   |
+# ####### # ###       # # # # #  |   @ you  > exit k key    |
+# #     # # #         # #   # #  |   + door / ajar _ plate  |
+# #=# # # # ### # ### # # ### #  |   o down = gate * ink    |
+# + #     #     #       #     #  |   E Echo E far  e lost   |
+###############################  +--------------------------+
+move  arrows or hjkl    space wait    s shred   a atlas   ? help   q quit
+--- frame 19 of 42 (seq 30) ---
+###############################  +- INK & ECHO  1/6 --------+
+#*      #       #             #  | OBJECTIVE                |
+# ##### # ##### # ##### ##### #  |   Find the key  k        |
+#   #_  #       # #   #       #  |                          |
+# # # ### ### ### # # ####### #  |   Scribe                 |
+#@# #k#     #       #   #     #  |   turn 18                |
+#:# ####### ########### # # # #  |                          |
+#:#     #   #           # # # #  | THE ECHO                 |
+#:##### # ### ###       # # # #  |   hunting you            |
+#:  #*  #   #   #       # #   #  |   12 away, 12 behind     |
+#:# # ### ##### # # ### # # ###  |                          |
+#:#   #>  #           #       #  | INK                      |
+#:######### ###       #     # #  |   * ink 10               |
+#:::#       #         #       #  |   : where the Echo steps |
+###:# ####### #       #     # #  |                          |
+#  E#     #           #     # #  | LEGEND                   |
+# ####### # ###       # # # # #  |   @ you  > exit k key    |
+# #     # # #         # #   # #  |   + door / ajar _ plate  |
+# #=# # # # ### # ### # # ### #  |   o down = gate * ink    |
+# + #     #     #       #     #  |   E Echo E far  e lost   |
+###############################  +--------------------------+
+move  arrows or hjkl    space wait    s shred   a atlas   ? help   q quit
+--- frame 20 of 42 (seq 32) ---
+###############################  +- INK & ECHO  1/6 --------+
+#*      #       #             #  | OBJECTIVE                |
+# ##### # ##### # ##### ##### #  |   Find the key  k        |
+#   #_  #       # #   #       #  |                          |
+#@# # ### ### ### # # ####### #  |   Scribe                 |
+#:# #k#     #       #   #     #  |   turn 19                |
+#:# ####### ########### # # # #  |                          |
+#:#     #   #           # # # #  | THE ECHO                 |
+#:##### # ### ###       # # # #  |   hunting you            |
+#:  #*  #   #   #       # #   #  |   12 away, 12 behind     |
+#:# # ### ##### # # ### # # ###  |                          |
+#:#   #>  #           #       #  | INK                      |
+#:######### ###       #     # #  |   * ink 10               |
+#:::#       #         #       #  |   : where the Echo steps |
+###E# ####### #       #     # #  |                          |
+#   #     #           #     # #  | LEGEND                   |
+# ####### # ###       # # # # #  |   @ you  > exit k key    |
+# #     # # #         # #   # #  |   + door / ajar _ plate  |
+# #=# # # # ### # ### # # ### #  |   o down = gate * ink    |
+# + #     #     #       #     #  |   E Echo E far  e lost   |
+###############################  +--------------------------+
+move  arrows or hjkl    space wait    s shred   a atlas   ? help   q quit
+--- frame 21 of 42 (seq 34) ---
+###############################  +- INK & ECHO  1/6 --------+
+#*      #       #             #  | OBJECTIVE                |
+# ##### # ##### # ##### ##### #  |   Find the key  k        |
+#@  #_  #       # #   #       #  |                          |
+#:# # ### ### ### # # ####### #  |   Scribe                 |
+#:# #k#     #       #   #     #  |   turn 20                |
+#:# ####### ########### # # # #  |                          |
+#:#     #   #           # # # #  | THE ECHO                 |
+#:##### # ### ###       # # # #  |   hunting you            |
+#:  #*  #   #   #       # #   #  |   12 away, 12 behind     |
+#:# # ### ##### # # ### # # ###  |                          |
+#:#   #>  #           #       #  | INK                      |
+#:######### ###       #     # #  |   * ink 10               |
+#::E#       #         #       #  |   : where the Echo steps |
+### # ####### #       #     # #  |                          |
+#   #     #           #     # #  | LEGEND                   |
+# ####### # ###       # # # # #  |   @ you  > exit k key    |
+# #     # # #         # #   # #  |   + door / ajar _ plate  |
+# #=# # # # ### # ### # # ### #  |   o down = gate * ink    |
+# + #     #     #       #     #  |   E Echo E far  e lost   |
+###############################  +--------------------------+
+move  arrows or hjkl    space wait    s shred   a atlas   ? help   q quit
+--- frame 22 of 42 (seq 36) ---
+###############################  +- INK & ECHO  1/6 --------+
+#*      #       #             #  | OBJECTIVE                |
+#@##### # ##### # ##### ##### #  |   Find the key  k        |
+#:  #_  #       # #   #       #  |                          |
+#:# # ### ### ### # # ####### #  |   Scribe                 |
+#:# #k#     #       #   #     #  |   turn 21                |
+#:# ####### ########### # # # #  |                          |
+#:#     #   #           # # # #  | THE ECHO                 |
+#:##### # ### ###       # # # #  |   hunting you            |
+#:  #*  #   #   #       # #   #  |   12 away, 12 behind     |
+#:# # ### ##### # # ### # # ###  |                          |
+#:#   #>  #           #       #  | INK                      |
+#:######### ###       #     # #  |   * ink 10               |
+#:E #       #         #       #  |   : where the Echo steps |
+### # ####### #       #     # #  |                          |
+#   #     #           #     # #  | LEGEND                   |
+# ####### # ###       # # # # #  |   @ you  > exit k key    |
+# #     # # #         # #   # #  |   + door / ajar _ plate  |
+# #=# # # # ### # ### # # ### #  |   o down = gate * ink    |
+# + #     #     #       #     #  |   E Echo E far  e lost   |
+###############################  +--------------------------+
+move  arrows or hjkl    space wait    s shred   a atlas   ? help   q quit
+--- frame 23 of 42 (seq 40) ---
+###############################  +- INK & ECHO  1/6 --------+
+#@      #       #             #  | OBJECTIVE                |
+#:##### # ##### # ##### ##### #  |   Find the key  k        |
+#:  #_  #       # #   #       #  |                          |
+#:# # ### ### ### # # ####### #  |   Scribe                 |
+#:# #k#     #       #   #     #  |   turn 22                |
+#:# ####### ########### # # # #  |                          |
+#:#     #   #           # # # #  | THE ECHO                 |
+#:##### # ### ###       # # # #  |   hunting you            |
+#:  #*  #   #   #       # #   #  |   12 away, 12 behind     |
+#:# # ### ##### # # ### # # ###  |                          |
+#:#   #>  #           #       #  | INK                      |
+#:######### ###       #     # #  |   * ink 15   a atlas     |
+#E  #       #         #       #  |   : where the Echo steps |
+### # ####### #       #     # #  |                          |
+#   #     #           #     # #  | LEGEND                   |
+# ####### # ###       # # # # #  |   @ you  > exit k key    |
+# #     # # #         # #   # #  |   + door / ajar _ plate  |
+# #=# # # # ### # ### # # ### #  |   o down = gate * ink    |
+# + #     #     #       #     #  |   E Echo E far  e lost   |
+###############################  +--------------------------+
+move  arrows or hjkl    space wait    s shred   a atlas   ? help   q quit
+--- frame 24 of 42 (seq 42) ---
+###############################  +- INK & ECHO  1/6 --------+
+#:@     #       #             #  | OBJECTIVE                |
+#:##### # ##### # ##### ##### #  |   Find the key  k        |
+#:  #_  #       # #   #       #  |                          |
+#:# # ### ### ### # # ####### #  |   Scribe                 |
+#:# #k#     #       #   #     #  |   turn 23                |
+#:# ####### ########### # # # #  |                          |
+#:#     #   #           # # # #  | THE ECHO                 |
+#:##### # ### ###       # # # #  |   hunting you            |
+#:  #*  #   #   #       # #   #  |   12 away, 12 behind     |
+#:# # ### ##### # # ### # # ###  |                          |
+#:#   #>  #           #       #  | INK                      |
+#E######### ###       #     # #  |   * ink 15   a atlas     |
+#   #       #         #       #  |   : where the Echo steps |
+### # ####### #       #     # #  |                          |
+#   #     #           #     # #  | LEGEND                   |
+# ####### # ###       # # # # #  |   @ you  > exit k key    |
+# #     # # #         # #   # #  |   + door / ajar _ plate  |
+# #=# # # # ### # ### # # ### #  |   o down = gate * ink    |
+# + #     #     #       #     #  |   E Echo E far  e lost   |
+###############################  +--------------------------+
+move  arrows or hjkl    space wait    s shred   a atlas   ? help   q quit
+--- frame 25 of 42 (seq 44) ---
+###############################  +- INK & ECHO  1/6 --------+
+#::@    #       #             #  | OBJECTIVE                |
+#:##### # ##### # ##### ##### #  |   Find the key  k        |
+#:  #_  #       # #   #       #  |                          |
+#:# # ### ### ### # # ####### #  |   Scribe                 |
+#:# #k#     #       #   #     #  |   turn 24                |
+#:# ####### ########### # # # #  |                          |
+#:#     #   #           # # # #  | THE ECHO                 |
+#:##### # ### ###       # # # #  |   hunting you            |
+#:  #*  #   #   #       # #   #  |   12 away, 12 behind     |
+#:# # ### ##### # # ### # # ###  |                          |
+#E#   #>  #           #       #  | INK                      |
+# ######### ###       #     # #  |   * ink 15   a atlas     |
+#   #       #         #       #  |   : where the Echo steps |
+### # ####### #       #     # #  |                          |
+#   #     #           #     # #  | LEGEND                   |
+# ####### # ###       # # # # #  |   @ you  > exit k key    |
+# #     # # #         # #   # #  |   + door / ajar _ plate  |
+# #=# # # # ### # ### # # ### #  |   o down = gate * ink    |
+# + #     #     #       #     #  |   E Echo E far  e lost   |
+###############################  +--------------------------+
+move  arrows or hjkl    space wait    s shred   a atlas   ? help   q quit
+--- frame 26 of 42 (seq 46) ---
+###############################  +- INK & ECHO  1/6 --------+
+#:::@   #       #             #  | OBJECTIVE                |
+#:##### # ##### # ##### ##### #  |   Find the key  k        |
+#:  #_  #       # #   #       #  |                          |
+#:# # ### ### ### # # ####### #  |   Scribe                 |
+#:# #k#     #       #   #     #  |   turn 25                |
+#:# ####### ########### # # # #  |                          |
+#:#     #   #           # # # #  | THE ECHO                 |
+#:##### # ### ###       # # # #  |   hunting you x2         |
+#:  #*  #   #   #       # #   #  |   12 away, 12 behind     |
+#E# # ### ##### # # ### # # ###  |                          |
+# #   #>  #           #       #  | INK                      |
+# ######### ###       #     # #  |   * ink 15   a atlas     |
+#   #       #         #       #  |   : where the Echo steps |
+### # ####### #       #     # #  |                          |
+#   #     #           #     # #  | LEGEND                   |
+# ####### # ###       # # # # #  |   @ you  > exit k key    |
+# #     # # #         # #   # #  |   + door / ajar _ plate  |
+#E#=# # # # ### # ### # # ### #  |   o down = gate * ink    |
+# + #     #     #       #     #  |   E Echo E far  e lost   |
+###############################  +--------------------------+
+move  arrows or hjkl    space wait    s shred   a atlas   ? help   q quit
+--- frame 27 of 42 (seq 48) ---
+###############################  +- INK & ECHO  1/6 --------+
+#::::@  #       #             #  | OBJECTIVE                |
+#:##### # ##### # ##### ##### #  |   Find the key  k        |
+#:  #_  #       # #   #       #  |                          |
+#:# # ### ### ### # # ####### #  |   Scribe                 |
+#:# #k#     #       #   #     #  |   turn 26                |
+#:# ####### ########### # # # #  |                          |
+#:#     #   #           # # # #  | THE ECHO                 |
+#:##### # ### ###       # # # #  |   hunting you x2         |
+#E  #*  #   #   #       # #   #  |   12 away, 12 behind     |
+# # # ### ##### # # ### # # ###  |                          |
+# #   #>  #           #       #  | INK                      |
+# ######### ###       #     # #  |   * ink 15   a atlas     |
+#   #       #         #       #  |   : where the Echo steps |
+### # ####### #       #     # #  |                          |
+#   #     #           #     # #  | LEGEND                   |
+# ####### # ###       # # # # #  |   @ you  > exit k key    |
+#E#     # # #         # #   # #  |   + door / ajar _ plate  |
+# #=# # # # ### # ### # # ### #  |   o down = gate * ink    |
+# + #     #     #       #     #  |   E Echo E far  e lost   |
+###############################  +--------------------------+
+move  arrows or hjkl    space wait    s shred   a atlas   ? help   q quit
+--- frame 28 of 42 (seq 50) ---
+###############################  +- INK & ECHO  1/6 --------+
+#:::::@ #       #             #  | OBJECTIVE                |
+#:##### # ##### # ##### ##### #  |   Find the key  k        |
+#:  #_  #       # #   #       #  |                          |
+#:# # ### ### ### # # ####### #  |   Scribe                 |
+#:# #k#     #       #   #     #  |   turn 27                |
+#:# ####### ########### # # # #  |                          |
+#:#     #   #           # # # #  | THE ECHO                 |
+#E##### # ### ###       # # # #  |   hunting you x2         |
+#   #*  #   #   #       # #   #  |   12 away, 12 behind     |
+# # # ### ##### # # ### # # ###  |                          |
+# #   #>  #           #       #  | INK                      |
+# ######### ###       #     # #  |   * ink 15   a atlas     |
+#   #       #         #       #  |   : where the Echo steps |
+### # ####### #       #     # #  |                          |
+#   #     #           #     # #  | LEGEND                   |
+#E####### # ###       # # # # #  |   @ you  > exit k key    |
+# #     # # #         # #   # #  |   + door / ajar _ plate  |
+# #=# # # # ### # ### # # ### #  |   o down = gate * ink    |
+# + #     #     #       #     #  |   E Echo E far  e lost   |
+###############################  +--------------------------+
+move  arrows or hjkl    space wait    s shred   a atlas   ? help   q quit
+--- frame 29 of 42 (seq 52) ---
+###############################  +- INK & ECHO  1/6 --------+
+#::::::@#       #             #  | OBJECTIVE                |
+#:##### # ##### # ##### ##### #  |   Find the key  k        |
+#:  #_  #       # #   #       #  |                          |
+#:# # ### ### ### # # ####### #  |   Scribe                 |
+#:# #k#     #       #   #     #  |   turn 28                |
+#:# ####### ########### # # # #  |                          |
+#E#     #   #           # # # #  | THE ECHO                 |
+# ##### # ### ###       # # # #  |   hunting you x2         |
+#   #*  #   #   #       # #   #  |   12 away, 12 behind     |
+# # # ### ##### # # ### # # ###  |                          |
+# #   #>  #           #       #  | INK                      |
+# ######### ###       #     # #  |   * ink 15   a atlas     |
+#   #       #         #       #  |   : where the Echo steps |
+### # ####### #       #     # #  |                          |
+#E  #     #           #     # #  | LEGEND                   |
+# ####### # ###       # # # # #  |   @ you  > exit k key    |
+# #     # # #         # #   # #  |   + door / ajar _ plate  |
+# #=# # # # ### # ### # # ### #  |   o down = gate * ink    |
+# + #     #     #       #     #  |   E Echo E far  e lost   |
+###############################  +--------------------------+
+move  arrows or hjkl    space wait    s shred   a atlas   ? help   q quit
+--- frame 30 of 42 (seq 54) ---
+###############################  +- INK & ECHO  1/6 --------+
+#:::::::#       #             #  | OBJECTIVE                |
+#:#####@# ##### # ##### ##### #  |   Find the key  k        |
+#:  #_  #       # #   #       #  |                          |
+#:# # ### ### ### # # ####### #  |   Scribe                 |
+#:# #k#     #       #   #     #  |   turn 29                |
+#E# ####### ########### # # # #  |                          |
+# #     #   #           # # # #  | THE ECHO                 |
+# ##### # ### ###       # # # #  |   hunting you x2         |
+#   #*  #   #   #       # #   #  |   10 away, 12 behind     |
+# # # ### ##### # # ### # # ###  |                          |
+# #   #>  #           #       #  | INK                      |
+# ######### ###       #     # #  |   * ink 15   a atlas     |
+#   #       #         #       #  |   : where the Echo steps |
+### # ####### #       #     # #  |                          |
+# E #     #           #     # #  | LEGEND                   |
+# ####### # ###       # # # # #  |   @ you  > exit k key    |
+# #     # # #         # #   # #  |   + door / ajar _ plate  |
+# #=# # # # ### # ### # # ### #  |   o down = gate * ink    |
+# + #     #     #       #     #  |   E Echo E far  e lost   |
+###############################  +--------------------------+
+move  arrows or hjkl    space wait    s shred   a atlas   ? help   q quit
+--- frame 31 of 42 (seq 56) ---
+###############################  +- INK & ECHO  1/6 --------+
+#:::::::#       #             #  | OBJECTIVE                |
+#:#####:# ##### # ##### ##### #  |   Find the key  k        |
+#:  #_ @#       # #   #       #  |                          |
+#:# # ### ### ### # # ####### #  |   Scribe                 |
+#E# #k#     #       #   #     #  |   turn 30                |
+# # ####### ########### # # # #  |                          |
+# #     #   #           # # # #  | THE ECHO                 |
+# ##### # ### ###       # # # #  |   hunting you x2         |
+#   #*  #   #   #       # #   #  |   8 away, 12 behind      |
+# # # ### ##### # # ### # # ###  |                          |
+# #   #>  #           #       #  | INK                      |
+# ######### ###       #     # #  |   * ink 15   a atlas     |
+#   #       #         #       #  |   : where the Echo steps |
+### # ####### #       #     # #  |                          |
+#  E#     #           #     # #  | LEGEND                   |
+# ####### # ###       # # # # #  |   @ you  > exit k key    |
+# #     # # #         # #   # #  |   + door / ajar _ plate  |
+# #=# # # # ### # ### # # ### #  |   o down = gate * ink    |
+# + #     #     #       #     #  |   E Echo E far  e lost   |
+###############################  +--------------------------+
+move  arrows or hjkl    space wait    s shred   a atlas   ? help   q quit
+--- frame 32 of 42 (seq 58) ---
+###############################  +- INK & ECHO  1/6 --------+
+#:::::::#       #             #  | OBJECTIVE                |
+#:#####:# ##### # ##### ##### #  |   Find the key  k        |
+#:  #_@:#       # #   #       #  |                          |
+#E# # ### ### ### # # ####### #  |   Scribe                 |
+# # #k#     #       #   #     #  |   turn 31                |
+# # ####### ########### # # # #  |                          |
+# #     #   #           # # # #  | THE ECHO                 |
+# ##### # ### ###       # # # #  |   hunting you x2         |
+#   #*  #   #   #       # #   #  |   6 away, 12 behind      |
+# # # ### ##### # # ### # # ###  |                          |
+# #   #>  #           #       #  | INK                      |
+# ######### ###       #     # #  |   * ink 15   a atlas     |
+#   #       #         #       #  |   : where the Echo steps |
+###E# ####### #       #     # #  |                          |
+#   #     #           #     # #  | LEGEND                   |
+# ####### # ###       # # # # #  |   @ you  > exit k key    |
+# #     # # #         # #   # #  |   + door / ajar _ plate  |
+# #=# # # # ### # ### # # ### #  |   o down = gate * ink    |
+# + #     #     #       #     #  |   E Echo E far  e lost   |
+###############################  +--------------------------+
+move  arrows or hjkl    space wait    s shred   a atlas   ? help   q quit
+--- frame 33 of 42 (seq 63) ---
+###############################  +- INK & ECHO  1/6 --------+
+#:::::::#       #             #  | OBJECTIVE                |
+#:#####:# ##### # ##### ##### #  |   Find the key  k        |
+#E  #@::#       # #   #       #  |                          |
+# # # ### ### ### # # ####### #  |   Scribe                 |
+# # #k#     #       #   #     #  |   turn 32                |
+# # ####### ########### # # # #  |                          |
+# #     #   #           # # # #  | THE ECHO                 |
+# ##### # ### ###       # # # #  |   hunting you x2         |
+#   #*  #   #   #       # #   #  |   4 away, 12 behind      |
+# # # ### ##### # # ### # # ###  |                          |
+# #   #>  #           #       #  | INK                      |
+# ######### ###       #     # #  |   * ink 15   a atlas     |
+#  E#       #         #       #  |   : where the Echo steps |
+### # ####### #       #     # #  |                          |
+#   #     #           #     # #  | LEGEND                   |
+# ####### # ###       # # # # #  |   @ you  > exit k key    |
+# #     # # #         # #   # #  |   + door / ajar _ plate  |
+# # # # # # ### # ### # # ### #  |   o down = gate * ink    |
+# + #     #     #       #     #  |   E Echo E far  e lost   |
+###############################  +--------------------------+
+move  arrows or hjkl    space wait    s shred   a atlas   ? help   q quit
+--- frame 34 of 42 (seq 65) ---
+###############################  +- INK & ECHO  1/6 --------+
+#:::::::#       #             #  | OBJECTIVE                |
+#E#####:# ##### # ##### ##### #  |   Find the key  k        |
+#   #o::#       # #   #       #  |                          |
+# # #@### ### ### # # ####### #  |   Scribe                 |
+# # #k#     #       #   #     #  |   turn 33                |
+# # ####### ########### # # # #  |                          |
+# #     #   #           # # # #  | THE ECHO                 |
+# ##### # ### ###       # # # #  |   hunting you x2         |
+#   #*  #   #   #       # #   #  |   6 away, 12 behind      |
+# # # ### ##### # # ### # # ###  |                          |
+# #   #>  #           #       #  | INK                      |
+# ######### ###       #     # #  |   * ink 15   a atlas     |
+# E #       #         #       #  |   : where the Echo steps |
+### # ####### #       #     # #  |                          |
+#   #     #           #     # #  | LEGEND                   |
+# ####### # ###       # # # # #  |   @ you  > exit k key    |
+# #     # # #         # #   # #  |   + door / ajar _ plate  |
+# # # # # # ### # ### # # ### #  |   o down = gate * ink    |
+# + #     #     #       #     #  |   E Echo E far  e lost   |
+###############################  +--------------------------+
+move  arrows or hjkl    space wait    s shred   a atlas   ? help   q quit
+--- frame 35 of 42 (seq 68) ---
+###############################  +- INK & ECHO  1/6 --------+
+#E::::::#       #             #  | OBJECTIVE                |
+# #####:# ##### # ##### ##### #  |   Open the door  +       |
+#   #o::#       # #   #       #  |                          |
+# # #:### ### ### # # ####### #  |   Scribe                 |
+# # #@#     #       #   #     #  |   turn 34                |
+# # ####### ########### # # # #  |                          |
+# #     #   #           # # # #  | THE ECHO                 |
+# ##### # ### ###       # # # #  |   hunting you x2         |
+#   #*  #   #   #       # #   #  |   8 away, 12 behind      |
+# # # ### ##### # # ### # # ###  |                          |
+# #   #>  #           #       #  | INK                      |
+# ######### ###       #     # #  |   * ink 15   a atlas     |
+#E  #       #         #       #  |   : where the Echo steps |
+### # ####### #       #     # #  |                          |
+#   #     #           #     # #  | LEGEND                   |
+# ####### # ###       # # # # #  |   @ you  > exit k key    |
+# #     # # #         # #   # #  |   + door / ajar _ plate  |
+# # # # # # ### # ### # # ### #  |   o down = gate * ink    |
+# + #     #     #       #     #  |   E Echo E far  e lost   |
+###############################  +--------------------------+
+move  arrows or hjkl    space wait    s shred   a atlas   ? help   q quit
+--- frame 36 of 42 (seq 70) ---
+###############################  +- INK & ECHO  1/6 --------+
+# E:::::#       #             #  | OBJECTIVE                |
+# #####:# ##### # ##### ##### #  |   Open the door  +       |
+#   #o::#       # #   #       #  |                          |
+# # #@### ### ### # # ####### #  |   Scribe                 |
+# # #:#     #       #   #     #  |   turn 35                |
+# # ####### ########### # # # #  |                          |
+# #     #   #           # # # #  | THE ECHO                 |
+# ##### # ### ###       # # # #  |   hunting you x2         |
+#   #*  #   #   #       # #   #  |   6 away, 12 behind      |
+# # # ### ##### # # ### # # ###  |                          |
+# #   #>  #           #       #  | INK                      |
+#E######### ###       #     # #  |   * ink 15   a atlas     |
+#   #       #         #       #  |   : where the Echo steps |
+### # ####### #       #     # #  |                          |
+#   #     #           #     # #  | LEGEND                   |
+# ####### # ###       # # # # #  |   @ you  > exit k key    |
+# #     # # #         # #   # #  |   + door / ajar _ plate  |
+# # # # # # ### # ### # # ### #  |   o down = gate * ink    |
+# + #     #     #       #     #  |   E Echo E far  e lost   |
+###############################  +--------------------------+
+move  arrows or hjkl    space wait    s shred   a atlas   ? help   q quit
+--- frame 37 of 42 (seq 72) ---
+###############################  +- INK & ECHO  1/6 --------+
+#  E::::#       #             #  | OBJECTIVE                |
+# #####:# ##### # ##### ##### #  |   Open the door  +       |
+#   #@::#       # #   #       #  |                          |
+# # #:### ### ### # # ####### #  |   Scribe                 |
+# # #:#     #       #   #     #  |   turn 36                |
+# # ####### ########### # # # #  |                          |
+# #     #   #           # # # #  | THE ECHO                 |
+# ##### # ### ###       # # # #  |   hunting you x2         |
+#   #*  #   #   #       # #   #  |   4 away, 12 behind      |
+# # # ### ##### # # ### # # ###  |                          |
+#E#   #>  #           #       #  | INK                      |
+# ######### ###       #     # #  |   * ink 15   a atlas     |
+#   #       #         #       #  |   : where the Echo steps |
+### # ####### #       #     # #  |                          |
+#   #     #           #     # #  | LEGEND                   |
+# ####### # ###       # # # # #  |   @ you  > exit k key    |
+# #     # # #         # #   # #  |   + door / ajar _ plate  |
+# # # # # # ### # ### # # ### #  |   o down = gate * ink    |
+# + #     #     #       #     #  |   E Echo E far  e lost   |
+###############################  +--------------------------+
+move  arrows or hjkl    space wait    s shred   a atlas   ? help   q quit
+--- frame 38 of 42 (seq 74) ---
+###############################  +- INK & ECHO  1/6 --------+
+#   E:::#       #             #  | OBJECTIVE                |
+# #####:# ##### # ##### ##### #  |   Open the door  +       |
+#   #o@:#       # #   #       #  |                          |
+# # #:### ### ### # # ####### #  |   Scribe                 |
+# # #:#     #       #   #     #  |   turn 37                |
+# # ####### ########### # # # #  |                          |
+# #     #   #           # # # #  | THE ECHO                 |
+# ##### # ### ###       # # # #  |   hunting you x2         |
+#   #*  #   #   #       # #   #  |   4 away, 12 behind      |
+#E# # ### ##### # # ### # # ###  |                          |
+# #   #>  #           #       #  | INK                      |
+# ######### ###       #     # #  |   * ink 15   a atlas     |
+#   #       #         #       #  |   : where the Echo steps |
+### # ####### #       #     # #  |                          |
+#   #     #           #     # #  | LEGEND                   |
+# ####### # ###       # # # # #  |   @ you  > exit k key    |
+# #     # # #         # #   # #  |   + door / ajar _ plate  |
+# # # # # # ### # ### # # ### #  |   o down = gate * ink    |
+# + #     #     #       #     #  |   E Echo E far  e lost   |
+###############################  +--------------------------+
+move  arrows or hjkl    space wait    s shred   a atlas   ? help   q quit
+--- frame 39 of 42 (seq 76) ---
+###############################  +- INK & ECHO  1/6 --------+
+#    E::#       #             #  | OBJECTIVE                |
+# #####:# ##### # ##### ##### #  |   Open the door  +       |
+#   #o:@#       # #   #       #  |                          |
+# # #:### ### ### # # ####### #  |   Scribe                 |
+# # #:#     #       #   #     #  |   turn 38                |
+# # ####### ########### # # # #  |                          |
+# #     #   #           # # # #  | THE ECHO                 |
+# ##### # ### ###       # # # #  |   hunting you x2         |
+#E  #*  #   #   #       # #   #  |   4 away, 12 behind      |
+# # # ### ##### # # ### # # ###  |                          |
+# #   #>  #           #       #  | INK                      |
+# ######### ###       #     # #  |   * ink 15   a atlas     |
+#   #       #         #       #  |   : where the Echo steps |
+### # ####### #       #     # #  |                          |
+#   #     #           #     # #  | LEGEND                   |
+# ####### # ###       # # # # #  |   @ you  > exit k key    |
+# #     # # #         # #   # #  |   + door / ajar _ plate  |
+# # # # # # ### # ### # # ### #  |   o down = gate * ink    |
+# + #     #     #       #     #  |   E Echo E far  e lost   |
+###############################  +--------------------------+
+move  arrows or hjkl    space wait    s shred   a atlas   ? help   q quit
+--- frame 40 of 42 (seq 78) ---
+###############################  +- INK & ECHO  1/6 --------+
+#     E:#       #             #  | OBJECTIVE                |
+# #####@# ##### # ##### ##### #  |   Open the door  +       |
+#   #o::#       # #   #       #  |                          |
+# # #:### ### ### # # ####### #  |   Scribe                 |
+# # #:#     #       #   #     #  |   turn 39                |
+# # ####### ########### # # # #  |                          |
+# #     #   #           # # # #  | THE ECHO                 |
+#E##### # ### ###       # # # #  |   HUNTING, CLOSE! x2     |
+#   #*  #   #   #       # #   #  |   2 away, 12 behind      |
+# # # ### ##### # # ### # # ###  |                          |
+# #   #>  #           #       #  | INK                      |
+# ######### ###       #     # #  |   * ink 15   a atlas     |
+#   #       #         #       #  |   : where the Echo steps |
+### # ####### #       #     # #  |                          |
+#   #     #           #     # #  | LEGEND                   |
+# ####### # ###       # # # # #  |   @ you  > exit k key    |
+# #     # # #         # #   # #  |   + door / ajar _ plate  |
+# # # # # # ### # ### # # ### #  |   o down = gate * ink    |
+# + #     #     #       #     #  |   E Echo E far  e lost   |
+###############################  +--------------------------+
+move  arrows or hjkl    space wait    s shred   a atlas   ? help   q quit
+--- frame 41 of 42 (seq 80) ---
+###############################  +- INK & ECHO  1/6 --------+
+#      E#       #             #  | OBJECTIVE                |
+# #####:# ##### # ##### ##### #  |   Open the door  +       |
+#   #o::#       # #   #       #  |                          |
+# # #:### ### ### # # ####### #  |   Scribe                 |
+# # #:#     #       #   #     #  |   turn 40                |
+# # ####### ########### # # # #  |                          |
+#E#     #   #           # # # #  | THE ECHO                 |
+# ##### # ### ###       # # # #  |   HUNTING, CLOSE! x2     |
+#   #*  #   #   #       # #   #  |   0 away, 12 behind      |
+# # # ### ##### # # ### # # ###  |                          |
+# #   #>  #           #       #  | INK                      |
+# ######### ###       #     # #  |   * ink 15   a atlas     |
+#   #       #         #       #  |   : where the Echo steps |
+### # ####### #       #     # #  |                          |
+#   #     #           #     # #  | LEGEND                   |
+# ####### # ###       # # # # #  |   @ you  > exit k key    |
+# #     # # #         # #   # #  |   + door / ajar _ plate  |
+# # # # # # ### # ### # # ### #  |   o down = gate * ink    |
+# + #     #     #       #     #  |   E Echo E far  e lost   |
+###############################  +--------------------------+
+move  arrows or hjkl    space wait    s shred   a atlas   ? help   q quit
+--- frame 42 of 42 (seq 81) ---
+###############################  +- INK & ECHO  1/6 --------+
+#      E#       #             #  | OBJECTIVE                |
+# #####:# ##### # ##### ##### #  |   Open the door  +       |
+#   #o::#       # #   #       #  |                          |
+# # #:### ### ### # # ####### #  |   Scribe                 |
+# # #:#     #       #   #     #  |   turn 40                |
+# # ####### ########### # # # #  |                          |
+#E#     #   #           # # # #  | THE ECHO                 |
+# ##### # ### ###       # # # #  |   HUNTING, CLOSE! x2     |
+#   #*  #   #   #       # #   #  |   0 away, 12 behind      |
+# # # ### ##### # # ### # # ###  |                          |
+# #   #>  #           #       #  | INK                      |
+# ######### ###       #     # #  |   * ink 15   a atlas     |
+#   #       #         #       #  |   : where the Echo steps |
+### # ####### #       #     # #  |                          |
+#   #     #           #     # #  | LEGEND                   |
+# ####### # ###       # # # # #  |   @ you  > exit k key    |
+# #     # # #         # #   # #  |   + door / ajar _ plate  |
+# # # # # # ### # ### # # ### #  |   o down = gate * ink    |
+# + #     #     #       #     #  |   E Echo E far  e lost   |
+###############################  +--------------------------+
+move  arrows or hjkl    space wait    s shred   a atlas   ? help   q quit

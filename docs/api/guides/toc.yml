@@ -1,0 +1,24 @@
+- name: Getting started
+  href: getting-started.md
+- name: Essentials
+  items:
+    - name: Keys and where they live
+      href: essentials/keys.md
+    - name: Opening and closing a store
+      href: essentials/open-and-close.md
+    - name: Event kinds are forever
+      href: essentials/event-kinds.md
+    - name: Folding state with projections
+      href: essentials/projections.md
+    - name: Two writers, one stream
+      href: essentials/concurrency.md
+    - name: Errors and what to do
+      href: essentials/errors.md
+    - name: Backups that restore
+      href: essentials/backups.md
+- name: Scenarios
+  href: scenarios/
+- name: Concepts
+  href: concepts.md
+- name: A guide to the samples
+  href: samples.md

@@ -1,0 +1,351 @@
+/* Metatron theme for the DocFX modern template: the lockgroove.dev palette (ink, gold, cyan), larger type. */
+
+:root {
+  --mt-mono: ui-monospace, "Cascadia Code", "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  --bs-font-monospace: var(--mt-mono);
+  --bs-body-line-height: 1.65;
+}
+
+/* A percentage keeps the reader's own browser font setting in play, and every rem-based size and gap grows with it.
+   112.5% of the usual 16px is 18px body text. */
+html {
+  font-size: 112.5%;
+}
+
+:root,
+[data-bs-theme=light] {
+  --mt-accent: #6b5000;
+  --mt-accent-hi: #4f3b00;
+  --mt-mark: #d0a72e;
+  --mt-surface: #d8d5cc;
+  --mt-header-bg: #dddad2;
+  --mt-panel-bg: #e2dfd7;
+  --bs-body-bg: #e8e5de;
+  --bs-body-bg-rgb: 232, 229, 222;
+  --bs-body-color: #33312d;
+  --bs-body-color-rgb: 51, 49, 45;
+  --bs-emphasis-color: #1f1d1a;
+  --bs-emphasis-color-rgb: 31, 29, 26;
+  --bs-heading-color: #1f1d1a;
+  --bs-secondary-color: #5a5750;
+  --bs-secondary-color-rgb: 90, 87, 80;
+  --bs-tertiary-color: #5a5750;
+  --bs-secondary-bg: #dddad2;
+  --bs-secondary-bg-rgb: 221, 218, 210;
+  --bs-tertiary-bg: #d8d5cc;
+  --bs-tertiary-bg-rgb: 216, 213, 204;
+  --bs-border-color: #c9c5bb;
+  --bs-border-color-translucent: rgba(31, 29, 26, .14);
+  --bs-link-color: #6b5000;
+  --bs-link-color-rgb: 107, 80, 0;
+  --bs-link-hover-color: #4f3b00;
+  --bs-link-hover-color-rgb: 79, 59, 0;
+  --bs-code-color: #0a6159;
+  --bs-highlight-bg: #e9d79a;
+  --bs-highlight-color: #1f1d1a;
+  --bs-primary: #6b5000;
+  --bs-primary-rgb: 107, 80, 0;
+  --bs-focus-ring-color: rgba(107, 80, 0, .3);
+  --mt-selection-bg: #e6d290;
+  --mt-selection-fg: #1f1d1a;
+  --mt-hl-text: #33312d;
+  --mt-hl-keyword: #7e2a95;
+  --mt-hl-type: #0a6159;
+  --mt-hl-string: #215f37;
+  --mt-hl-number: #6b5000;
+  --mt-hl-comment: #57544e;
+  --mt-hl-meta: #5a5750;
+}
+
+[data-bs-theme=dark] {
+  --mt-accent: #d0a72e;
+  --mt-accent-hi: #f2cf60;
+  --mt-mark: #d0a72e;
+  --mt-surface: #15151c;
+  --bs-body-bg: #0b0b10;
+  --bs-body-bg-rgb: 11, 11, 16;
+  --bs-body-color: #d4d4dc;
+  --bs-body-color-rgb: 212, 212, 220;
+  --bs-emphasis-color: #f0f0f4;
+  --bs-emphasis-color-rgb: 240, 240, 244;
+  --bs-heading-color: #f0f0f4;
+  --bs-secondary-color: #9d9da9;
+  --bs-secondary-color-rgb: 157, 157, 169;
+  --bs-tertiary-color: #9d9da9;
+  --bs-secondary-bg: #1b1b23;
+  --bs-secondary-bg-rgb: 27, 27, 35;
+  --bs-tertiary-bg: #15151c;
+  --bs-tertiary-bg-rgb: 21, 21, 28;
+  --bs-border-color: #2a2a35;
+  --bs-border-color-translucent: rgba(240, 240, 244, .12);
+  --bs-link-color: #d0a72e;
+  --bs-link-color-rgb: 208, 167, 46;
+  --bs-link-hover-color: #f2cf60;
+  --bs-link-hover-color-rgb: 242, 207, 96;
+  --bs-code-color: #46e2d4;
+  --bs-highlight-bg: #3a3214;
+  --bs-highlight-color: #f2cf60;
+  --bs-primary: #d0a72e;
+  --bs-primary-rgb: 208, 167, 46;
+  --bs-focus-ring-color: rgba(208, 167, 46, .35);
+  --mt-selection-bg: #26261c;
+  --mt-selection-fg: #f2cf60;
+  --mt-hl-text: #d4d4dc;
+  --mt-hl-keyword: #d38ae6;
+  --mt-hl-type: #46e2d4;
+  --mt-hl-string: #5fd08e;
+  --mt-hl-number: #f2cf60;
+  --mt-hl-comment: #8e8e9b;
+  --mt-hl-meta: #9d9da9;
+}
+
+::selection {
+  background: var(--mt-selection-bg);
+  color: var(--mt-selection-fg);
+}
+
+@media (min-width: 1400px) {
+  .container-xxl {
+    max-width: 1440px;
+  }
+}
+
+/* Header: the brand's gold hairline and its spaced-out monospace wordmark. */
+body > header {
+  border-top: 2px solid var(--mt-mark);
+}
+
+.navbar .navbar-brand {
+  font-family: var(--mt-mono);
+  font-size: .95rem;
+  font-weight: 500;
+  letter-spacing: .3em;
+  text-transform: uppercase;
+  color: var(--mt-accent);
+}
+
+.navbar .navbar-brand:hover,
+.navbar .navbar-brand:focus {
+  color: var(--mt-accent-hi);
+}
+
+/* Light mode only: the header and the side menus each sit on their own paper tone, a step off the page. */
+[data-bs-theme=light] body > header {
+  background-color: var(--mt-header-bg) !important;
+}
+
+@media (min-width: 768px) {
+  [data-bs-theme=light] .toc,
+  [data-bs-theme=light] .affix #affix {
+    padding: .75rem .9rem;
+    border-radius: .5rem;
+    background: var(--mt-panel-bg);
+  }
+}
+
+#logo {
+  height: 26px;
+  width: auto;
+  margin-right: .8rem;
+}
+
+/* DocFX puts a <wbr> break hint inside a menu name at each capital letter, which Chromium honours even under nowrap;
+   a squeezed header then split "GitHub" and "API reference" over two lines. */
+.navbar .navbar-nav a {
+  white-space: nowrap;
+}
+
+.navbar .navbar-nav wbr {
+  display: none;
+}
+
+.navbar .nav-link.active {
+  color: var(--mt-accent);
+}
+
+.form-control:focus {
+  border-color: var(--mt-accent);
+  box-shadow: 0 0 0 .2rem var(--bs-focus-ring-color);
+}
+
+/* Headings: a tighter scale than Bootstrap's, since an API page stacks many h3 member headings. */
+h1, .h1 { font-size: 2.1rem; font-weight: 600; }
+h2, .h2 { font-size: 1.6rem; font-weight: 600; }
+h3, .h3 { font-size: 1.3rem; }
+h4, .h4 { font-size: 1.12rem; }
+h5, .h5 { font-size: 1rem; }
+h6, .h6 { font-size: .95rem; }
+
+h1, h2, h3, h4, h5, h6 {
+  line-height: 1.3;
+  letter-spacing: -.005em;
+}
+
+article h1 {
+  margin-bottom: 1.2rem;
+}
+
+article h2 {
+  margin-top: 2.4rem;
+  padding-bottom: .3rem;
+  border-bottom: 1px solid var(--bs-border-color);
+}
+
+article p,
+article ul,
+article ol,
+article dl {
+  margin-bottom: 1.1rem;
+}
+
+article a {
+  text-underline-offset: .18em;
+  text-decoration-thickness: from-font;
+}
+
+/* DocFX fixes these at 14px, which stays small whatever the body size; rem lets them grow with it. */
+.toc ul,
+.affix,
+.affix h5,
+.affix h6,
+.breadcrumb,
+.next-article > div > span,
+body > footer,
+body[data-yaml-mime=ManagedReference] article div.facts,
+body[data-yaml-mime=ApiPage] article div.facts {
+  font-size: .9rem;
+}
+
+.toc li > a,
+.affix ul li a {
+  color: var(--bs-body-color);
+}
+
+.toc li > a:hover,
+.toc li > a:focus,
+.affix ul li a:hover,
+.affix ul li a:focus,
+.toc li.active > a {
+  color: var(--mt-accent);
+}
+
+.toc li.active > a {
+  font-weight: 600;
+}
+
+.affix h5 {
+  font-family: var(--mt-mono);
+  font-weight: 500;
+  letter-spacing: .18em;
+  color: var(--bs-secondary-color);
+}
+
+.toc > .no-result,
+#search-results > .search-list,
+#search-results > .sr-items .sr-item > .item-href {
+  color: var(--bs-secondary-color);
+}
+
+/* Code: a touch smaller than the body (about 16px), on the surface colour. */
+code {
+  font-size: .9em;
+}
+
+pre {
+  font-size: .9em;
+  line-height: 1.55;
+  border: 1px solid var(--bs-border-color);
+  border-radius: .4rem;
+}
+
+pre code.hljs {
+  border-radius: inherit;
+}
+
+:not(pre) > code {
+  padding: .1em .35em;
+  border-radius: .25rem;
+  background: var(--bs-tertiary-bg);
+}
+
+blockquote,
+[data-bs-theme=dark] blockquote {
+  border-color: var(--mt-mark);
+}
+
+/* Syntax colours. The :root prefix outranks DocFX's unscoped light rules and its dark rules alike, and still applies
+   when no theme attribute is set (DocFX sets none when site storage is blocked). */
+:root .hljs {
+  background: var(--mt-surface);
+  color: var(--mt-hl-text);
+}
+
+:root .hljs-keyword,
+:root .hljs-literal,
+:root .hljs-selector-tag,
+:root .hljs-name,
+:root .hljs-tag,
+:root .hljs-section {
+  color: var(--mt-hl-keyword);
+}
+
+:root .hljs-type,
+:root .hljs-built_in,
+:root .hljs-class,
+:root .hljs-title,
+:root .hljs-symbol,
+:root .hljs-link {
+  color: var(--mt-hl-type);
+}
+
+:root .hljs-string,
+:root .hljs-meta .hljs-string,
+:root .hljs-regexp,
+:root .hljs-template-tag,
+:root .hljs-addition {
+  color: var(--mt-hl-string);
+}
+
+:root .hljs-number,
+:root .hljs-attr,
+:root .hljs-attribute,
+:root .hljs-bullet,
+:root .hljs-variable,
+:root .hljs-template-variable,
+:root .hljs-selector-id,
+:root .hljs-selector-class,
+:root .hljs-selector-attr,
+:root .hljs-selector-pseudo {
+  color: var(--mt-hl-number);
+}
+
+:root .hljs-comment,
+:root .hljs-quote,
+:root .hljs-doctag {
+  color: var(--mt-hl-comment);
+  font-style: italic;
+}
+
+:root .hljs-meta,
+:root .hljs-meta .hljs-keyword,
+:root .hljs-deletion {
+  color: var(--mt-hl-meta);
+}
+
+:root .hljs-function,
+:root .hljs-params,
+:root .hljs-subst,
+:root .hljs-formula {
+  color: var(--mt-hl-text);
+}
+
+/* "Dark (colour-blind safe)": Okabe-Ito hues, lightened where needed for AA on the dark code background. Only the
+   syntax colours change; links, inline code and the active menu entry also differ by underline, background or weight. */
+[data-bs-theme=dark][data-mt-palette=cb] {
+  --mt-hl-keyword: #56b4e9;
+  --mt-hl-type: #e69f00;
+  --mt-hl-string: #f0e442;
+  --mt-hl-number: #e07fb4;
+  --mt-hl-comment: #85858f;
+  --mt-hl-meta: #85858f;
+}

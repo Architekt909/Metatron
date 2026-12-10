@@ -1,0 +1,12 @@
+{
+  "solution": {
+    "path": "Metatron.slnx",
+    "projects": [
+      "src\\Metatron\\Metatron.csproj",
+      "src\\Metatron.Sqlite\\Metatron.Sqlite.csproj",
+      "src\\Metatron.Testing\\Metatron.Testing.csproj",
+      "src\\Metatron.Tool\\Metatron.Tool.csproj",
+      "tests\\Metatron.Tests\\Metatron.Tests.csproj"
+    ]
+  }
+}

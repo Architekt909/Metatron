@@ -1,0 +1,44 @@
+# gitleaks configuration for Metatron (consul #3 release-hygiene #4 — git secret scan).
+#
+# Starts from gitleaks' bundled default ruleset and allowlists the verified false positives so the
+# scan runs clean and is ready to wire into the future public CI.
+#
+# Re-run:
+#   gitleaks detect --source . --redact            # full git history
+#   gitleaks detect --source . --no-git --redact   # working tree (includes gitignored files)
+#
+# Triage (2026-06-20, gitleaks 8.30.1): full history (243 commits) + working tree scanned;
+# ZERO real secrets found.
+#
+# RE-SCANNED 2026-09-28 at commit 7ab4178, re-derivable: `gitleaks git . --log-opts=HEAD --redact` at that commit
+# reports "454 commits scanned" and "no leaks found". gitleaks counts non-merge commits; `git rev-list --count
+# 7ab4178` gives 514. The two counts below named no commit, so they cannot be re-derived; this one can.
+#
+# RE-SCANNED 2026-09-27 before the public export (ADR-0091): 405 commits, 7.58 MB, "no leaks found" - so the
+# 162 commits added since the triage above introduced nothing. Re-dated rather than left to be trusted, because
+# a dated clean bill of health that has drifted 162 commits is exactly the kind of claim this repo gates
+# elsewhere. Independently, a recursive scan of all 740 tracked files for GitHub token shapes (ghp_, github_pat_,
+# gho_, ghs_ plus 20 or more characters) returned zero files. Every hit was a verified false positive:
+#   - native library-name string constants ("libsecret-1.so.0", "libglib-2.0.so.0") in the
+#     libsecret key provider (and its pre-rename Chronicle.Sqlite ancestor),
+#   - a legacy-compatibility TEST fixture passphrase in CipherPinTests,
+#   - binary byte-coincidences inside an untracked crash .dmp and audit review logs, all under the
+#     gitignored artifacts/ tree (never committed, never shipped).
+# The publish PAT (METATRON_NUGET_PAT) is read from the environment and is never committed.
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Verified non-secrets — see the triage note above"
+paths = [
+  '''artifacts/''',                  # gitignored build / audit / crash-dump outputs; never shipped
+  '''.*LibsecretKeyProvider\.cs''',  # native shared-library NAME constants, not secrets
+  '''tests/.*CipherPinTests\.cs''',  # legacy-compat test fixture passphrase (throwaway test data)
+  '''tests/.*Fixtures/.*''',         # throwaway test fixtures (e.g. LegacyDatabases)
+]
+regexes = [
+  '''libsecret-1\.so\.0''',
+  '''libglib-2\.0\.so\.0''',
+  '''legacy-compat-passphrase[-.0-9]*''',
+]

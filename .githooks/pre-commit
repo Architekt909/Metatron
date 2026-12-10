@@ -1,0 +1,6 @@
+#!/bin/sh
+# Metatron pre-commit hook. Activate it once per clone: git config core.hooksPath .githooks
+# It runs scripts/pre-commit.cs: format verify, the build, a compile of the script jobs the commit touches, then only
+# the tests the staged change can reach. It needs only the .NET SDK the build already needs.
+root="$(git rev-parse --show-toplevel)" || exit 1
+exec dotnet run --file "$root/scripts/pre-commit.cs"

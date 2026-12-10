@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    In-memory implementations of every Metatron port (Metatron ADR-0001): a shippable test/dev support
+    library so a consumer can stand up an event-sourced store from the ports alone — no real adapters, no
+    SQLite. Pure and deterministic. Its own project and package, so a consumer's production code never takes
+    a dependency on test doubles.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- AOT-authored: pure in-memory doubles + the replay oracle, no vendor deps. -->
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+
+  <!--
+    NuGet package metadata (Metatron ADR-0003). The ProjectReference to Metatron below packs as a
+    package dependency on Metatron at this same version (default dotnet pack behavior; all four
+    packages bump in lockstep).
+  -->
+  <PropertyGroup>
+    <PackageId>Metatron.Testing</PackageId>
+    <Version>0.63.2</Version>
+    <Authors>Jeff Weinstein</Authors>
+    <Company>Jeff Weinstein</Company>
+    <Description>Metatron's test kit: in-memory doubles for the main ports (clock, id generator, event log, key provider, config store, log sink, snapshot store, checkpoint store), the public replay oracle (commit a golden NDJSON trace; CI fails if replay drifts — with volatility masking), and the upcasting fixture verifier.</Description>
+    <RepositoryUrl>https://github.com/Architekt909/Metatron</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageProjectUrl>https://github.com/Architekt909/Metatron</PackageProjectUrl>
+    <PackageLicenseFile>LICENSE.txt</PackageLicenseFile>
+  </PropertyGroup>
+
+  <!-- Pack the MIT license at the package root (PackageLicenseFile points here). -->
+  <ItemGroup>
+    <None Include="..\..\LICENSE.txt" Pack="true" PackagePath="" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Metatron\Metatron.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,1 @@
+pos=76 seed=1 hero=Auto lvl=5 xp=140 hp=0/160 potions=0 score=1405 streak=0 defeated=7 alive=False surge=3 tookDmg=True slime=L8:68/136:Angry/Smirk/Blue/sz2

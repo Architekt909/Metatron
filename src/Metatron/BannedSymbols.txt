@@ -1,0 +1,25 @@
+// Banned APIs for Metatron — the pure event-sourcing foundation (Metatron project only; wired via
+// AdditionalFiles in Metatron.csproj). Encodes the determinism + purity laws (Metatron ADR-0001/0002)
+// as build errors. Persistence and OS coupling live in adapters (Metatron.Sqlite),
+// which do NOT wire this analyzer. Vendor-dependency isolation (Microsoft.Data.Sqlite, SQLitePCLRaw) is
+// enforced separately by the architecture tests. Format: {DocID}[;message]. Prefixes: T:type M:method P:property.
+
+// ── Determinism: ids enter via IIdGenerator; the core never mints them non-deterministically. ──
+M:System.Guid.NewGuid;Inject ids via IIdGenerator. Guid.NewGuid is non-deterministic and breaks the replay oracle. Metatron ADR-0001/0002.
+T:System.Random;Non-deterministic and version-unstable across .NET releases. Determinism is required for replay. Metatron ADR-0002.
+
+// ── Wall-clock time enters ONLY via IClock (scoring/folds read occurred_at, or the injected clock). ──
+P:System.DateTime.Now;Use IClock. Wall-clock breaks replay determinism. Metatron ADR-0001/0002.
+P:System.DateTime.UtcNow;Use IClock. Metatron ADR-0001/0002.
+P:System.DateTimeOffset.Now;Use IClock. Metatron ADR-0001/0002.
+P:System.DateTimeOffset.UtcNow;Use IClock. Metatron ADR-0001/0002.
+T:System.Diagnostics.Stopwatch;Timing is diagnostic-only and enters via a port, never the deterministic core. Metatron ADR-0002.
+
+// ── I/O and OS coupling enter only through adapters / ports, never the pure foundation. ──
+T:System.IO.File;The foundation never touches the filesystem; persistence is Metatron.Sqlite's job. Metatron ADR-0001.
+T:System.IO.Directory;Filesystem access lives in adapters. Metatron ADR-0001.
+T:System.IO.FileStream;Filesystem access lives in adapters. Metatron ADR-0001.
+T:System.Net.Http.HttpClient;The foundation makes no network calls. Metatron ADR-0001.
+T:System.Diagnostics.Process;No process spawning in the foundation. Metatron ADR-0001.
+T:System.Console;No console I/O in the foundation; diagnostics go through ILogSink. Metatron ADR-0001.
+T:System.Environment;OS/environment access goes through ports, not the core. Metatron ADR-0001.

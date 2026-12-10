@@ -1,0 +1,47 @@
+{
+  "$schema": "https://raw.githubusercontent.com/dotnet/docfx/main/schemas/docfx.schema.json",
+  "metadata": [
+    {
+      "src": [
+        {
+          "src": "../../src",
+          "files": [
+            "Metatron/Metatron.csproj",
+            "Metatron.Sqlite/Metatron.Sqlite.csproj",
+            "Metatron.Testing/Metatron.Testing.csproj",
+            "Metatron.Tool/Metatron.Tool.csproj"
+          ]
+        }
+      ],
+      "dest": "api",
+      "disableGitFeatures": true
+    }
+  ],
+  "build": {
+    "content": [
+      {
+        "files": [
+          "index.md",
+          "how-its-made.md",
+          "toc.yml",
+          "api/*.yml",
+          "guides/**/*.md",
+          "guides/**/toc.yml"
+        ]
+      }
+    ],
+    "output": "../../artifacts/api-docs/site",
+    "template": [
+      "default",
+      "modern",
+      "template"
+    ],
+    "globalMetadata": {
+      "_appTitle": "Metatron",
+      "_appName": "Metatron",
+      "_enableSearch": true,
+      "_appFooter": "<span>Metatron · <a href=\"https://opensource.org/license/mit\">MIT License</a> · <a href=\"https://github.com/Architekt909/Metatron\">GitHub</a> · made by <a href=\"https://jeffweinstein.net\">Jeff Weinstein</a> · <a href=\"https://lockgroove.dev\">lockgroove.dev</a> · <a href=\"https://imaginationcompiler.com\">imaginationcompiler.com</a></span>"
+    },
+    "disableGitFeatures": true
+  }
+}

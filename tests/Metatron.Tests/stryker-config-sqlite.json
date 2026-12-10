@@ -1,0 +1,21 @@
+{
+  "stryker-config": {
+    "project": "Metatron.Sqlite.csproj",
+    "mutate": [
+      "**/SqliteEventStore.Append.cs",
+      "**/SqliteEventStore.Integrity.cs",
+      "**/SqliteEventStore.RollingRechain.cs",
+      "**/SqliteEventStore.PayloadKeys.cs",
+      "**/SqliteEventStore.PayloadEncoding.cs",
+      "**/PayloadCrypto.cs",
+      "**/KeyMaterial.cs"
+    ],
+    "mutation-level": "Complete",
+    "reporters": ["html", "json", "cleartext", "progress"],
+    "thresholds": {
+      "high": 95,
+      "low": 85,
+      "break": 0
+    }
+  }
+}

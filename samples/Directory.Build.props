@@ -1,0 +1,32 @@
+<Project>
+
+  <!--
+    Build settings for every project under samples/: the tour samples 01-22, the Quickstart, the two games and
+    the game kit. MSBuild imports only the nearest Directory.Build.props, so this file imports the root one
+    itself.
+
+    MetatronStrict is set BEFORE that import on purpose. The root props turns the strict profile
+    (warnings-as-errors and the analyzers) on during the property pass, which runs before any csproj body, so a
+    MetatronStrict set in a csproj would arrive too late to trip it. Set here, every sample is held to the same
+    bar as the library: any compiler or analyzer warning fails the build.
+  -->
+  <PropertyGroup>
+    <MetatronStrict>true</MetatronStrict>
+  </PropertyGroup>
+
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+
+  <!--
+    Samples are never packaged. Their prose lives in // and /* */ comments and the Markdown guides rather than
+    /// XML, so no documentation file is generated (and CS1591, missing XML doc, has nothing to check).
+
+    Naming: each project folder, csproj and assembly share one name. A numbered tour folder such as
+    01-append-read is not a valid C# namespace, so each tour csproj sets RootNamespace to
+    Metatron.Samples.<Topic>.
+  -->
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+
+</Project>

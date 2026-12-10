@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    DragonSlime — "Slime & Sequence": a game-developer sample for Metatron (ADR-0023).
+
+    It teaches, in one runnable program, that an event log is three things at once:
+      1. a state machine  — game state is a fold over events (an IProjection)
+      2. a save system    — the log is the save file; relaunch folds it back to the exact state
+      3. a replay debugger — `replay` re-runs a session; `inspect <db> <sequence>` time-travels to any past turn
+
+    ...and it proves its own correctness: a deterministic auto-player + a single seeded `PRNG` make every
+    session reproducible from one integer, so we fuzz many seeds and replay each for byte-identical parity.
+
+    Like every sample it is in Metatron.slnx and builds under the strict profile (samples/Directory.Build.props),
+    so it compiles clean on every build — living documentation that can't rot.
+
+    Zero third-party dependencies: the TUI is raw ANSI escape codes (no Spectre.Console). The sample
+    deliberately holds itself to the kernel's no-dependency ethos even though a sample is allowed a TUI dep.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <!--
+    The engine types are `internal` (a sample exe has no public API contract). The test project drives them
+    directly through honest seams; this attribute opens just that door.
+  -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="DragonSlime.Tests" />
+  </ItemGroup>
+
+  <!--
+    Public Metatron packages only — exactly what a real consumer references.
+      * Metatron         — the core ports (IEventWriter/IEventLog/IProjection/Replayer).
+      * Metatron.Sqlite  — the encrypted SQLite event store + key providers (play/replay persistence).
+      * Metatron.Testing — InMemoryEventLog + ReplayOracle + ManualClock/MonotonicIdGenerator. The
+                           `selfcheck` mode is a real verification harness: it replays each seed against a
+                           fresh in-memory store and diffs with the oracle, so it legitimately uses the same
+                           doubles the tests do. (A game dev who only wants play/replay can drop this ref.)
+  -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Metatron\Metatron.csproj" />
+    <ProjectReference Include="..\..\src\Metatron.Sqlite\Metatron.Sqlite.csproj" />
+    <ProjectReference Include="..\..\src\Metatron.Testing\Metatron.Testing.csproj" />
+  </ItemGroup>
+
+</Project>

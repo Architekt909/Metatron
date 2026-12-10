@@ -1,0 +1,36 @@
+- name: Overview
+  href: index.md
+- name: Build features
+  items:
+  - name: React to new events
+    href: react-to-new-events.md
+  - name: Save a game
+    href: save-a-game.md
+  - name: Look at the past
+    href: time-travel.md
+  - name: Record an AI agent's run
+    href: record-an-agent-run.md
+  - name: Change an event's shape
+    href: change-an-event-shape.md
+- name: Trust and privacy
+  items:
+  - name: An audit log someone can trust
+    href: audit-log.md
+  - name: Forget a user's data
+    href: forget-a-users-data.md
+- name: Run it in production
+  items:
+  - name: Keep the database small
+    href: keep-the-database-small.md
+  - name: Replicate and restore
+    href: replicate-and-restore.md
+  - name: A database on a network share
+    href: network-share.md
+  - name: Use your own key source
+    href: your-own-key-source.md
+- name: Tools and tests
+  items:
+  - name: Test code that uses Metatron
+    href: test-your-code.md
+  - name: Inspect a database
+    href: inspect-a-database.md

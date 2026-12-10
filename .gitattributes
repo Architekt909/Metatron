@@ -1,0 +1,39 @@
+# Metatron — line-ending & diff normalization.
+# Windows-primary dev + Linux and macOS test runs: standardize on LF in the repo AND working tree so
+# `dotnet format --verify-no-changes` produces identical results on both (no CRLF churn).
+# .editorconfig sets end_of_line = lf to match.
+
+* text=auto eol=lf
+
+# Explicitly text (LF) — source, configs, docs, scripts, and the replay-oracle NDJSON fixtures.
+*.cs           text eol=lf
+*.csproj       text eol=lf
+*.props        text eol=lf
+*.targets      text eol=lf
+*.slnx         text eol=lf
+*.json         text eol=lf
+*.jsonc        text eol=lf
+*.jsonl        text eol=lf
+*.ndjson       text eol=lf
+*.md           text eol=lf
+*.txt          text eol=lf
+*.yml          text eol=lf
+*.yaml         text eol=lf
+*.editorconfig text eol=lf
+*.ps1          text eol=lf
+*.sh           text eol=lf
+
+# Windows batch launchers are the one CRLF exception: cmd.exe mishandles LF in some multi-line
+# constructs. These are double-clickable wrappers around the LF .ps1 scripts; dotnet format never sees them.
+*.cmd          text eol=crlf
+*.bat          text eol=crlf
+
+# Binary assets — never normalize or diff. (ONNX embedder artifacts, SQLite DBs, images.)
+*.onnx         binary
+*.db           binary
+*.sqlite       binary
+*.sqlite3      binary
+*.png          binary
+*.jpg          binary
+*.ico          binary
+*.dll          binary

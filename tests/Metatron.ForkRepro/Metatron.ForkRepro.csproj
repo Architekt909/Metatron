@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The out-of-process worker for CrossProcessChainTests, the only cross-process test of the hash chain (ADR-0017).
+    The test builds this project by path and launches three copies against one encrypted WAL file. A separate
+    executable is required: threads in one process are serialized by the in-process write gate, and only separate OS
+    processes race SQLite's own write lock. It is in Metatron.slnx and on the MetatronStrict profile (opted in by name
+    in Directory.Build.props), so every build compiles it to the same bar as the test that drives it. Never packaged.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Metatron.Sqlite\Metatron.Sqlite.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,355 @@
+namespace Metatron.Sqlite
+{
+    public sealed class CachingKeyProvider : Metatron.IKeyLookup, Metatron.IKeyProvider, Metatron.IRevocableKeyProvider, System.IDisposable
+    {
+        public CachingKeyProvider(Metatron.IKeyProvider inner) { }
+        public bool CanLookUp { get; }
+        public bool CanRevoke { get; }
+        public void Dispose() { }
+        public byte[] GetOrCreateKey(string name, int sizeInBytes = 32) { }
+        public void RevokeKey(string name) { }
+        public bool TryGetKey(string name, int sizeInBytes, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out byte[]? key) { }
+    }
+    public sealed class DelegateKeyProvider : Metatron.IKeyLookup, Metatron.IKeyProvider, Metatron.IRevocableKeyProvider
+    {
+        public DelegateKeyProvider(System.Func<string, int, byte[]> resolve) { }
+        public DelegateKeyProvider(System.Func<string, int, byte[]> resolve, System.Action<string>? destroy) { }
+        public DelegateKeyProvider(System.Func<string, int, byte[]> resolve, System.Action<string>? destroy, System.Func<string, int, byte[]?>? lookup) { }
+        public bool CanLookUp { get; }
+        public bool CanRevoke { get; }
+        public byte[] GetOrCreateKey(string name, int sizeInBytes = 32) { }
+        public void RevokeKey(string name) { }
+        public bool TryGetKey(string name, int sizeInBytes, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out byte[]? key) { }
+    }
+    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
+    public sealed class DpapiKeyProvider : Metatron.IKeyLookup, Metatron.IKeyProvider, Metatron.IRevocableKeyProvider
+    {
+        public DpapiKeyProvider(string directory) { }
+        public bool CanLookUp { get; }
+        public bool CanRevoke { get; }
+        public byte[] GetOrCreateKey(string name, int sizeInBytes = 32) { }
+        public void RevokeKey(string name) { }
+        public bool TryGetKey(string name, int sizeInBytes, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out byte[]? key) { }
+    }
+    public sealed class FileSystemReplicationSink : Metatron.Sqlite.IDurableReplicationSink
+    {
+        public FileSystemReplicationSink(string root) { }
+        public System.Threading.Tasks.Task AppendFramesAsync(string generation, System.ReadOnlyMemory<byte> frames, System.Threading.CancellationToken cancellationToken = default) { }
+        public System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<string>> ListGenerationsAsync(System.Threading.CancellationToken cancellationToken = default) { }
+        public System.Threading.Tasks.Task<System.IO.Stream?> OpenBaseAsync(string generation, System.Threading.CancellationToken cancellationToken = default) { }
+        public System.Threading.Tasks.Task PutBaseAsync(string generation, System.IO.Stream snapshot, System.Threading.CancellationToken cancellationToken = default) { }
+        public System.Threading.Tasks.Task PutManifestAsync(string generation, Metatron.Sqlite.ReplicationManifest manifest, System.Threading.CancellationToken cancellationToken = default) { }
+        public System.Threading.Tasks.Task<byte[]> ReadFramesAsync(string generation, System.Threading.CancellationToken cancellationToken = default) { }
+        public System.Threading.Tasks.Task<Metatron.Sqlite.ReplicationManifest?> ReadManifestAsync(string generation, System.Threading.CancellationToken cancellationToken = default) { }
+    }
+    public sealed class GuidIdGenerator : Metatron.IIdGenerator
+    {
+        public GuidIdGenerator() { }
+        public string NewId() { }
+    }
+    public interface IDurableReplicationSink
+    {
+        System.Threading.Tasks.Task AppendFramesAsync(string generation, System.ReadOnlyMemory<byte> frames, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<string>> ListGenerationsAsync(System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<System.IO.Stream?> OpenBaseAsync(string generation, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task PutBaseAsync(string generation, System.IO.Stream snapshot, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task PutManifestAsync(string generation, Metatron.Sqlite.ReplicationManifest manifest, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<byte[]> ReadFramesAsync(string generation, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<Metatron.Sqlite.ReplicationManifest?> ReadManifestAsync(string generation, System.Threading.CancellationToken cancellationToken = default);
+    }
+    public sealed class IncompleteRestoreException : System.InvalidOperationException
+    {
+        public IncompleteRestoreException(string message) { }
+    }
+    public static class KeyProviderSelector
+    {
+        public const string UnprotectedPosture = "unprotected";
+        public static string Describe(Metatron.Sqlite.KeyProviderSelectorOptions options) { }
+        public static Metatron.IKeyProvider Select(Metatron.Sqlite.KeyProviderSelectorOptions options) { }
+    }
+    public sealed class KeyProviderSelectorOptions
+    {
+        public KeyProviderSelectorOptions() { }
+        public required string KeyDirectory { get; init; }
+        public string? LinuxSecretSchema { get; init; }
+        public Metatron.ILogSink? LogSink { get; init; }
+        public string? MacKeychainService { get; init; }
+        public string? Posture { get; init; }
+    }
+    public sealed class LedgerRekeyAbortedException : System.InvalidOperationException
+    {
+        public LedgerRekeyAbortedException(Metatron.Sqlite.RekeyAbortReason reason, string message, long? firstDivergenceSequence = default, System.Exception? innerException = null) { }
+        public long? FirstDivergenceSequence { get; }
+        public Metatron.Sqlite.RekeyAbortReason Reason { get; }
+    }
+    [System.Runtime.Versioning.SupportedOSPlatform("linux")]
+    public sealed class LibsecretKeyProvider : Metatron.IKeyLookup, Metatron.IKeyProvider, Metatron.IRevocableKeyProvider, System.IDisposable
+    {
+        public const string DefaultSchemaName = "org.metatron.keys";
+        public LibsecretKeyProvider(string schemaName = "org.metatron.keys") { }
+        public bool CanLookUp { get; }
+        public bool CanRevoke { get; }
+        public void Dispose() { }
+        public byte[] GetOrCreateKey(string name, int sizeInBytes = 32) { }
+        public void RevokeKey(string name) { }
+        public bool TryGetKey(string name, int sizeInBytes, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out byte[]? key) { }
+    }
+    [System.Runtime.Versioning.SupportedOSPlatform("macos")]
+    public sealed class MacKeychainKeyProvider : Metatron.IKeyLookup, Metatron.IKeyProvider, Metatron.IRevocableKeyProvider
+    {
+        public const string DefaultService = "Metatron";
+        public MacKeychainKeyProvider(string service = "Metatron") { }
+        public bool CanLookUp { get; }
+        public bool CanRevoke { get; }
+        public byte[] GetOrCreateKey(string name, int sizeInBytes = 32) { }
+        public void RevokeKey(string name) { }
+        public bool TryGetKey(string name, int sizeInBytes, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out byte[]? key) { }
+    }
+    public enum RekeyAbortReason
+    {
+        SourceUnopenable = 0,
+        SourceIntegrityFailed = 1,
+        TargetVerificationFailed = 2,
+    }
+    public sealed class ReplicationManifest : System.IEquatable<Metatron.Sqlite.ReplicationManifest>
+    {
+        public ReplicationManifest() { }
+        public long? CommittedWalBytes { get; init; }
+        public required long HeadSequence { get; init; }
+    }
+    public sealed class ReplicationStatus : System.IEquatable<Metatron.Sqlite.ReplicationStatus>
+    {
+        public ReplicationStatus() { }
+        public required long DurableSequence { get; init; }
+        public string? FaultMessage { get; init; }
+        public bool IsCaughtUp { get; }
+        public required bool IsFaulted { get; init; }
+        public long Lag { get; }
+        public required long LastSequence { get; init; }
+    }
+    public sealed class ScopedKeyProvider : Metatron.IKeyLookup, Metatron.IKeyProvider, Metatron.IRevocableKeyProvider
+    {
+        public ScopedKeyProvider(Metatron.IKeyProvider inner, string scope) { }
+        public bool CanLookUp { get; }
+        public bool CanRevoke { get; }
+        public byte[] GetOrCreateKey(string name, int sizeInBytes = 32) { }
+        public void RevokeKey(string name) { }
+        public bool TryGetKey(string name, int sizeInBytes, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out byte[]? key) { }
+    }
+    public static class SegmentArchive
+    {
+        public const int MaxSegmentLength = 1000000000;
+        public static System.Collections.Generic.IReadOnlyList<Metatron.EventEnvelope> Read(string path) { }
+    }
+    public sealed class SqliteCheckpointStore : Metatron.Projections.ICheckpointStore
+    {
+        public SqliteCheckpointStore(Metatron.Sqlite.SqliteEventStore store) { }
+        public long GetPosition(string projectionName) { }
+        public void SetPosition(string projectionName, long position) { }
+    }
+    public sealed class SqliteConnectionFactory
+    {
+        public SqliteConnectionFactory(Metatron.Sqlite.SqliteDatabaseOptions options) { }
+        public string DataSource { get; }
+        public Microsoft.Data.Sqlite.SqliteConnection Open() { }
+        public void ZeroRawKey() { }
+    }
+    public static class SqliteDatabaseKey
+    {
+        public static string GetExistingPassword(Metatron.IKeyProvider keyProvider, string keyName, string databasePath, int sizeInBytes = 32) { }
+    }
+    public sealed class SqliteDatabaseOptions
+    {
+        public SqliteDatabaseOptions() { }
+        public bool AllowUnencryptedAtRest { get; init; }
+        public bool AllowWalOnNetworkFilesystem { get; init; }
+        public int BusyTimeoutMs { get; init; }
+        public int DataKeyCacheCapacity { get; init; }
+        public required string DataSource { get; init; }
+        public bool FailClosedOnNetworkProbeError { get; init; }
+        public bool FullFsync { get; init; }
+        public Metatron.Sqlite.SqliteJournalMode JournalMode { get; init; }
+        public Metatron.Sqlite.SqliteLockingMode LockingMode { get; init; }
+        public Metatron.ILogSink? LogSink { get; init; }
+        public long? MmapSize { get; init; }
+        public bool NeverMintKeys { get; init; }
+        public System.Action<Microsoft.Data.Sqlite.SqliteConnection>? OnConnectionOpened { get; init; }
+        public string? Password { get; init; }
+        public bool Pooling { get; init; }
+        public System.ReadOnlyMemory<byte>? RawKey { get; init; }
+        public bool ReadOnly { get; init; }
+        public long ReplicationCheckpointThresholdBytes { get; init; }
+        public Metatron.Sqlite.IDurableReplicationSink? ReplicationSink { get; init; }
+        public Metatron.Sqlite.SqliteSynchronous Synchronous { get; init; }
+    }
+    public sealed class SqliteEventStore : Metatron.IAsyncEventLog, Metatron.IAsyncEventWriter, Metatron.IEventLog, Metatron.IEventWriter, System.IAsyncDisposable, System.IDisposable
+    {
+        public const string ChainKeyName = "metatron-chain";
+        public SqliteEventStore(Metatron.Sqlite.SqliteConnectionFactory factory, Metatron.IClock clock, Metatron.IIdGenerator ids, Metatron.IPayloadCodec? payloadCodec = null, int compressionMinBytes = 256, Metatron.IEventNotifier? notifier = null, Metatron.IKeyProvider? chainKeyProvider = null, Metatron.IKeyProvider? payloadKeyProvider = null) { }
+        public long LastSequence { get; }
+        public Metatron.Maintenance.ICompactionMaintenance Maintenance { get; }
+        public Metatron.EventEnvelope Append(Metatron.EventData data) { }
+        public System.Collections.Generic.IReadOnlyList<Metatron.EventEnvelope> Append(System.Collections.Generic.IReadOnlyList<Metatron.EventData> batch) { }
+        public Metatron.EventEnvelope Append(Metatron.EventData data, long expectedStreamVersion) { }
+        public System.Threading.Tasks.Task<Metatron.EventEnvelope> AppendAsync(Metatron.EventData data, System.Threading.CancellationToken cancellationToken = default) { }
+        public System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Metatron.EventEnvelope>> AppendAsync(System.Collections.Generic.IReadOnlyList<Metatron.EventData> batch, System.Threading.CancellationToken cancellationToken = default) { }
+        public System.Threading.Tasks.Task<Metatron.EventEnvelope> AppendAsync(Metatron.EventData data, long expectedStreamVersion, System.Threading.CancellationToken cancellationToken = default) { }
+        public byte[]? ChainHashAt(long sequence) { }
+        public void Dispose() { }
+        public System.Threading.Tasks.ValueTask DisposeAsync() { }
+        public Metatron.Sqlite.ReplicationStatus? GetReplicationStatus() { }
+        public System.Collections.Generic.IReadOnlyList<Metatron.EventEnvelope> ReadByCorrelation(string correlationId) { }
+        public System.Collections.Generic.IAsyncEnumerable<Metatron.EventEnvelope> ReadByCorrelationAsync(string correlationId, System.Threading.CancellationToken cancellationToken = default) { }
+        public Metatron.EventEnvelope? ReadById(string id) { }
+        public Metatron.EventEnvelope? ReadBySequence(long sequence) { }
+        public System.Collections.Generic.IReadOnlyList<Metatron.EventEnvelope> ReadFrom(long afterSequence = 0) { }
+        public System.Collections.Generic.IReadOnlyList<Metatron.EventEnvelope> ReadFrom(long afterSequence, int limit) { }
+        public System.Collections.Generic.IAsyncEnumerable<Metatron.EventEnvelope> ReadFromAsync(long afterSequence = 0, System.Threading.CancellationToken cancellationToken = default) { }
+        public System.Collections.Generic.IReadOnlyList<Metatron.EventEnvelope> ReadLatest(int count) { }
+        public System.Collections.Generic.IReadOnlyList<Metatron.EventEnvelope> ReadStream(string streamId, long afterSequence = 0) { }
+        public System.Collections.Generic.IAsyncEnumerable<Metatron.EventEnvelope> ReadStreamAsync(string streamId, long afterSequence = 0, System.Threading.CancellationToken cancellationToken = default) { }
+        public System.Collections.Generic.IReadOnlyList<Metatron.EventEnvelope> ReadStreamLatest(string streamId, int count) { }
+        public long StreamVersion(string streamId) { }
+        public Metatron.Security.HeadVerification VerifyHead() { }
+        public Metatron.Security.IntegrityReport VerifyIntegrity(long fromSequence = 1, long toSequence = 9223372036854775807) { }
+        public Metatron.Security.IntegrityReport VerifyIntegrity(long fromSequence, long toSequence, System.Threading.CancellationToken cancellationToken) { }
+        public static System.Threading.Tasks.Task<Metatron.Sqlite.SqliteRekeyResult> MigrateToRawKeyAsync(Metatron.Sqlite.SqliteDatabaseOptions source, System.ReadOnlyMemory<byte> rawKey, System.Threading.CancellationToken cancellationToken = default) { }
+        public static System.Threading.Tasks.Task<Metatron.Sqlite.SqliteRekeyResult> RekeyAsync(Metatron.Sqlite.SqliteRekeyRequest request, Metatron.IClock clock, Metatron.IIdGenerator ids, System.Threading.CancellationToken cancellationToken = default) { }
+        public static System.Threading.Tasks.Task<bool> RestoreFromArchiveAsync(Metatron.Sqlite.SqliteDatabaseOptions options, System.Threading.CancellationToken cancellationToken = default) { }
+    }
+    public enum SqliteJournalMode
+    {
+        Wal = 0,
+        Delete = 1,
+        Truncate = 2,
+        Memory = 3,
+    }
+    public enum SqliteLockingMode
+    {
+        Normal = 0,
+        Exclusive = 1,
+    }
+    public static class SqliteMigrator
+    {
+        public static void Migrate(Microsoft.Data.Sqlite.SqliteConnection connection, System.Collections.Generic.IReadOnlyList<string> migrations) { }
+    }
+    public sealed class SqliteProjectionContext
+    {
+        public Microsoft.Data.Sqlite.SqliteCommand Command() { }
+    }
+    public sealed class SqliteRekeyRequest : System.IEquatable<Metatron.Sqlite.SqliteRekeyRequest>
+    {
+        public SqliteRekeyRequest() { }
+        public bool AllowUnkeyedChain { get; init; }
+        public Metatron.IKeyProvider? CurrentChainKeyProvider { get; init; }
+        public Metatron.IKeyProvider? CurrentPayloadKeyProvider { get; init; }
+        public Metatron.IKeyProvider? NewChainKeyProvider { get; init; }
+        public string? NewKeyVersion { get; init; }
+        public Metatron.IKeyProvider? NewPayloadKeyProvider { get; init; }
+        public Metatron.IPayloadCodec? PayloadCodec { get; init; }
+        public string? PriorKeyVersion { get; init; }
+        public required Metatron.Sqlite.SqliteDatabaseOptions Source { get; init; }
+        public required Metatron.Sqlite.SqliteDatabaseOptions Target { get; init; }
+    }
+    public sealed class SqliteRekeyResult : System.IEquatable<Metatron.Sqlite.SqliteRekeyResult>
+    {
+        public SqliteRekeyResult() { }
+        public required long EventCount { get; init; }
+        public required long HeadSequence { get; init; }
+        public string? NewKeyVersion { get; init; }
+        public required bool Performed { get; init; }
+        public string? PriorKeyVersion { get; init; }
+        public required long StreamKeysRewrapped { get; init; }
+    }
+    public sealed class SqliteSnapshotStore : Metatron.Snapshots.ISnapshotStore
+    {
+        public SqliteSnapshotStore(Metatron.Sqlite.SqliteEventStore store) { }
+        public void Delete(string projectionName, long throughSequence) { }
+        public System.Collections.Generic.IReadOnlyList<Metatron.Snapshots.Snapshot> List(string projectionName) { }
+        public System.Collections.Generic.IReadOnlyList<Metatron.Snapshots.SnapshotInfo> ListInfo(string projectionName) { }
+        public void Save(Metatron.Snapshots.Snapshot snapshot) { }
+        public Metatron.Snapshots.Snapshot? TryLoad(string projectionName, long throughSequence) { }
+        public Metatron.Snapshots.Snapshot? TryLoadLatest(string projectionName) { }
+        public Metatron.Snapshots.Snapshot? TryLoadLatestBefore(string projectionName, long throughSequence) { }
+    }
+    public enum SqliteSynchronous
+    {
+        Off = 0,
+        Normal = 1,
+        Full = 2,
+        Extra = 3,
+    }
+    public sealed class SqliteTransactionalProjectionPump
+    {
+        public SqliteTransactionalProjectionPump(Metatron.Sqlite.SqliteEventStore store, Metatron.Sqlite.SqliteCheckpointStore checkpoints, int pageSize = 512) { }
+        public long RunToHead(string projectionName, System.Action<Metatron.EventEnvelope, Metatron.Sqlite.SqliteProjectionContext> apply, System.Threading.CancellationToken cancellationToken = default) { }
+    }
+    public sealed class StoreChainMismatchException : System.InvalidOperationException
+    {
+        public long NewestSequence { get; }
+        public string StorePath { get; }
+    }
+    public enum StoreFileAccessCause
+    {
+        NotDetermined = 0,
+        Locked = 1,
+        PermissionDenied = 2,
+    }
+    public sealed class StoreFileAccessException : System.IO.IOException
+    {
+        public StoreFileAccessException(Metatron.Sqlite.StoreFileAccessCause cause, string message, System.Exception? innerException) { }
+        public Metatron.Sqlite.StoreFileAccessCause Cause { get; }
+    }
+    public sealed class StoreKeyMissingException : System.Security.Cryptography.CryptographicException
+    {
+        public StoreKeyMissingException(string keyName, string storePath) { }
+        public string KeyName { get; }
+        public string StorePath { get; }
+    }
+    public sealed class StoreOpenException : System.InvalidOperationException
+    {
+        public StoreOpenException(Metatron.Sqlite.StoreOpenFailure failure, string message, System.Exception? innerException) { }
+        public StoreOpenException(Metatron.Sqlite.StoreOpenFailure failure, Metatron.Sqlite.StoreFileAccessCause fileAccessCause, string message, System.Exception? innerException) { }
+        public Metatron.Sqlite.StoreOpenFailure Failure { get; }
+        public Metatron.Sqlite.StoreFileAccessCause FileAccessCause { get; }
+    }
+    public enum StoreOpenFailure
+    {
+        NotADatabaseOrWrongKey = 0,
+        CannotOpen = 1,
+        NetworkFilesystem = 2,
+        RecoveryRequired = 3,
+    }
+    public sealed class StoreReadOnlyException : System.InvalidOperationException
+    {
+        public StoreReadOnlyException(string storePath) { }
+        public string StorePath { get; }
+    }
+    public sealed class StoreSchemaVersionException : System.InvalidOperationException
+    {
+        public StoreSchemaVersionException(string storePath, int foundVersion, int supportedVersion) { }
+        public int FoundVersion { get; }
+        public string StorePath { get; }
+        public int SupportedVersion { get; }
+    }
+    public sealed class SystemClock : Metatron.IClock
+    {
+        public SystemClock() { }
+        public System.DateTimeOffset UtcNow { get; }
+    }
+    public sealed class UnprotectedFileKeyProvider : Metatron.IKeyLookup, Metatron.IKeyProvider
+    {
+        public UnprotectedFileKeyProvider(string directory, Metatron.ILogSink? logSink = null) { }
+        public bool CanLookUp { get; }
+        public byte[] GetOrCreateKey(string name, int sizeInBytes = 32) { }
+        public bool TryGetKey(string name, int sizeInBytes, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out byte[]? key) { }
+    }
+    public sealed class ZstdPayloadCodec : Metatron.IPayloadCodec
+    {
+        public const int MaxPayloadLength = 1000000000;
+        public ZstdPayloadCodec(int compressionLevel = 3) { }
+        public byte CodecId { get; }
+        public byte[] Decode(System.ReadOnlySpan<byte> encoded) { }
+        public byte[] Encode(System.ReadOnlySpan<byte> plaintext) { }
+    }
+}

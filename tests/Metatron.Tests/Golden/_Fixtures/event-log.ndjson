@@ -1,0 +1,6 @@
+{"Id":"evt-1","Sequence":1,"OccurredAt":"2026-06-01T12:00:00+00:00","StreamId":"s","Kind":"test.n.v1","Payload":"{\"n\":3}","SchemaVersion":1}
+{"Id":"evt-2","Sequence":2,"OccurredAt":"2026-06-01T12:00:01+00:00","StreamId":"s","Kind":"test.n.v1","Payload":"{\"n\":5}","SchemaVersion":1}
+{"Id":"evt-3","Sequence":3,"OccurredAt":"2026-06-01T12:00:02+00:00","StreamId":"s","Kind":"test.n.v1","Payload":"{\"n\":7}","SchemaVersion":1}
+{"Id":"evt-4","Sequence":4,"OccurredAt":"2026-06-01T12:00:03+00:00","StreamId":"s","Kind":"test.n.v1","Payload":"{\"n\":11}","SchemaVersion":1}
+{"Id":"evt-5","Sequence":5,"OccurredAt":"2026-06-01T12:00:04+00:00","StreamId":"s","Kind":"test.n.v1","Payload":"{\"n\":13}","SchemaVersion":1}
+{"Id":"evt-6","Sequence":6,"OccurredAt":"2026-06-01T12:00:05+00:00","StreamId":"s","Kind":"test.n.v1","Payload":"{\"n\":17}","SchemaVersion":1}

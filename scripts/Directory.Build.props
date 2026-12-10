@@ -1,0 +1,29 @@
+<Project>
+
+  <!--
+    Build settings for the repository's scripts: every file-based app under scripts/ (run with
+    dotnet run with the file option) and the shared Metatron.Scripts library they reference. MSBuild imports only
+    the nearest Directory.Build.props, so this file imports the root one itself.
+
+    MetatronStrict is set before that import for the same reason samples/Directory.Build.props sets it: the root props
+    reads it during the property pass. The scripts are held to the library's bar, so a compiler or analyzer warning in
+    a script fails its run.
+  -->
+  <PropertyGroup>
+    <MetatronStrict>true</MetatronStrict>
+  </PropertyGroup>
+
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+
+  <!--
+    A file-based app defaults to native AOT publishing and to packing as a .NET tool. The scripts are only ever run,
+    so both are off: AOT would also turn on the AOT analyzers, which have nothing to say about a build script.
+  -->
+  <PropertyGroup>
+    <PublishAot>false</PublishAot>
+    <PackAsTool>false</PackAsTool>
+    <IsPackable>false</IsPackable>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+
+</Project>

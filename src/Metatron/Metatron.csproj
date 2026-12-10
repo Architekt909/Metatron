@@ -1,0 +1,69 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Metatron — the domain-agnostic event-sourcing foundation: pure C# POCOs + ports (event envelope,
+    IEventLog/IEventSink/IProjection, the stable-kind serialization registry, fold/replay). Knows nothing
+    about any consumer's domain. NO persistence/vendor types here — those live in Metatron.Sqlite. Banned-API enforcement
+    below encodes the determinism + purity laws as build errors. Metatron ADR-0001 / ADR-0002.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!--
+      Trim-safety. The core is audited trim-clean. IsTrimmable marks the assembly so a
+      consumer's linker keeps it, and turns on the trim analyzer (IL2xxx) at build time — which, under the
+      strict TreatWarningsAsErrors profile, fails the build on any un-annotated reflection. The only reflective
+      seam is the serializers' payload path (consumer event types are runtime-open — ADR-0001), annotated
+      [RequiresUnreferencedCode]/[RequiresDynamicCode]; the framework's own JSON (EventEnvelope) is
+      source-generated (MetatronJsonContext). AOT is not enabled for v1, but the same annotations keep it honest.
+    -->
+    <IsTrimmable>true</IsTrimmable>
+    <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
+    <!--
+      AOT-authored. IsAotCompatible turns on the AOT + single-file analyzers (IL3xxx) at build time so the
+      framework stays AOT-honest even though PublishAot is off for v1: it is authored so it would not break
+      an AOT consumer. The only reflective seam — the serializers' open
+      payload path (consumer types are runtime-open, ADR-0001) — already carries [RequiresDynamicCode],
+      so the analyzer is satisfied without compiling out anything reachable.
+    -->
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+
+  <!--
+    NuGet package metadata (Metatron ADR-0003). Distributed on GitHub Packages for the private line and on nuget.org for the public release (ADR-0091); the
+    RepositoryUrl owner (Architekt909) must match the feed namespace or push is rejected. 0.x line:
+    the public-port surface may still shift as more consumers become real.
+  -->
+  <PropertyGroup>
+    <PackageId>Metatron</PackageId>
+    <Version>0.63.2</Version>
+    <Authors>Jeff Weinstein</Authors>
+    <Company>Jeff Weinstein</Company>
+    <Description>Domain-agnostic event-sourcing foundation: append-only event log ports, stable-kind serialization registry, fold/replay with replay-to-sequence, and common ports (clock, id, keys, config, log).</Description>
+    <RepositoryUrl>https://github.com/Architekt909/Metatron</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageProjectUrl>https://github.com/Architekt909/Metatron</PackageProjectUrl>
+    <PackageLicenseFile>LICENSE.txt</PackageLicenseFile>
+  </PropertyGroup>
+
+  <!-- Pack the MIT license at the package root (PackageLicenseFile points here). -->
+  <ItemGroup>
+    <None Include="..\..\LICENSE.txt" Pack="true" PackagePath="" />
+  </ItemGroup>
+
+  <!--
+    Banned-API enforcement for the foundation (dev-time analyzer only, PrivateAssets=all, never shipped).
+    The ban list is BannedSymbols.txt. Sanctioned adapters (Metatron.Sqlite) do not wire this analyzer.
+  -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="3.3.4" PrivateAssets="all" />
+    <AdditionalFiles Include="BannedSymbols.txt" />
+  </ItemGroup>
+
+  <!-- White-box test access for the foundation's unit/property/replay tests. No production assembly gains access. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="Metatron.Tests" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,1 @@
+seq=1470 seed=6 name=Scribe turn=690 outcome=caught | ch=6 pos=30,3 ink=55 keys=[main] lenses=[cartographer,habit] shredded=[1] | echo=35,1@6 appeared=True drift=False stall=0 replayOf=669 | doors=[] gates=[1,2,3] plates=[1,2,3]

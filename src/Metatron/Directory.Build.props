@@ -1,0 +1,17 @@
+<Project>
+
+  <!--
+    Metatron inherits the solution-root props (a project's NEAREST Directory.Build.props wins, so we
+    import the root explicitly), then layers Metatron-only documentation enforcement on top.
+    GenerateDocumentationFile + the strict profile's TreatWarningsAsErrors promote CS1591 (missing XML
+    comment on a publicly visible member) to a BUILD ERROR — the mechanical floor behind the public-API
+    documentation requirement. The root props now also set it for every SHIPPED package
+    (ADR-0087), so this setting is kept only so the core's enforcement never depends on the root file.
+  -->
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+
+  <PropertyGroup>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+
+</Project>

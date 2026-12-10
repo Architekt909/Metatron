@@ -1,0 +1,51 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Metatron.Tool — the `metatron` dotnet CLI inspector (Metatron ADR-0016): the fourth package.
+    Read-only by construction: it opens databases without ever constructing SqliteEventStore (whose
+    ctor would run migrations — a write), issues only SELECTs/PRAGMA reads, and prefers
+    Mode=ReadOnly at the SQLite level. Inspection only, forever (ADR-0016): a write or admin feature does not belong in this tool.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- AOT-authored: the read-only inspector stays trim/AOT-analyzer-clean. -->
+    <IsAotCompatible>true</IsAotCompatible>
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>metatron</ToolCommandName>
+    <!-- The LibraryImport source generator pins the stat(2) buffer with `fixed` (OutputTarget: export reads an
+         output's file type, which .NET 10 does not expose), and generated unsafe code needs this switch. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <!-- NuGet package metadata (Metatron ADR-0003/ADR-0016). Versions bump in lockstep with the other packages. -->
+  <PropertyGroup>
+    <PackageId>Metatron.Tool</PackageId>
+    <Version>0.63.2</Version>
+    <Authors>Jeff Weinstein</Authors>
+    <Company>Jeff Weinstein</Company>
+    <Description>Read-only CLI inspector for Metatron event-store databases: inspect events/streams, storage stats, NDJSON export, and structural integrity verification — including encrypted databases.</Description>
+    <RepositoryUrl>https://github.com/Architekt909/Metatron</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageProjectUrl>https://github.com/Architekt909/Metatron</PackageProjectUrl>
+    <PackageLicenseFile>LICENSE.txt</PackageLicenseFile>
+  </PropertyGroup>
+
+  <!-- Pack the MIT license at the package root (PackageLicenseFile points here). -->
+  <ItemGroup>
+    <None Include="..\..\LICENSE.txt" Pack="true" PackagePath="" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Metatron\Metatron.csproj" />
+    <ProjectReference Include="..\Metatron.Sqlite\Metatron.Sqlite.csproj" />
+  </ItemGroup>
+
+  <!-- White-box test access: the L3 CLI tests drive Program.Main in-process. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="Metatron.Tests" />
+  </ItemGroup>
+
+</Project>

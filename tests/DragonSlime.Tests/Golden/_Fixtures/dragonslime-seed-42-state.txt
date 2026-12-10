@@ -1,0 +1,1 @@
+pos=126 seed=42 hero=Auto lvl=7 xp=366 hp=0/190 potions=0 score=4363 streak=0 defeated=17 alive=False surge=3 tookDmg=True slime=L7:30/111:Normal

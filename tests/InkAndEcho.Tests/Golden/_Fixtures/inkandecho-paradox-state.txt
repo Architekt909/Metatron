@@ -1,0 +1,1 @@
+seq=40 seed=1 name=Snare turn=22 outcome=- | ch=1 pos=49,1 ink=0 keys=[] lenses=[] shredded=[] | echo=34,1@1 appeared=True drift=False stall=0 replayOf=6 | doors=[] gates=[1] plates=[1]

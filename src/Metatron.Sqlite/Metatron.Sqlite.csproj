@@ -1,0 +1,90 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Metatron.Sqlite — the WAL/encrypted SQLite adapter for the Metatron foundation. This is where
+    Microsoft.Data.Sqlite, the SQLite3MC.PCLRaw.bundle (SQLite3MultipleCiphers), the keyed connection,
+    migrations, and the extension-load hook live (Metatron ADR-0001). The pure Metatron project must
+    not depend on this project (architecture-tested). Strict profile applies, but the banned-API analyzer
+    does not — this adapter legitimately uses the persistence/OS APIs banned in the core.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!--
+      Required by the [LibraryImport] source generator (SYSLIB1062): the OS-keystore key providers
+      (macOS Keychain, Linux libsecret — Metatron ADR-0014) use source-generated P/Invoke, whose
+      emitted marshalling code is unsafe. Scoped to this adapter; the pure Metatron core stays safe.
+    -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!--
+      Trim/AOT-safe (ADR-0027). IsTrimmable + the trim analyzer self-attest the adapter as
+      trimmable and fail the strict build on any un-annotated reflection; IsAotCompatible adds the AOT +
+      single-file analyzers. (IsAotCompatible already implies IsTrimmable/EnableTrimAnalyzer; they are stated
+      explicitly here to mirror the core and survive a future IsAotCompatible removal.) The library itself
+      leaves PublishAot off — a class library is never AOT-published; the consumer does that. A consumer can and
+      does publish a trimmed or NativeAOT single-file binary through this adapter — the native SQLite3MultipleCiphers library ships
+      alongside and loads under AOT — proven by execution on win-x64/linux-x64/osx-arm64
+      (tests/Metatron.TrimConsumer + scripts/verify-trim + scripts/verify-aot).
+    -->
+    <IsTrimmable>true</IsTrimmable>
+    <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+
+  <!--
+    NuGet package metadata (Metatron ADR-0003). The ProjectReference to Metatron below packs as a
+    package dependency on Metatron at this same version (default dotnet pack behavior; all four
+    packages bump in lockstep) — consumers get it transitively.
+  -->
+  <PropertyGroup>
+    <PackageId>Metatron.Sqlite</PackageId>
+    <Version>0.63.2</Version>
+    <Authors>Jeff Weinstein</Authors>
+    <Company>Jeff Weinstein</Company>
+    <Description>Encrypted WAL SQLite adapter for Metatron: keyed connections (the live store is encrypted at rest; cold-archive exports are plaintext by design), ordered migrations, the consumer extension-load hook, the append-only event store, and OS-keystore key providers (Windows DPAPI / macOS Keychain / Linux libsecret).</Description>
+    <RepositoryUrl>https://github.com/Architekt909/Metatron</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageProjectUrl>https://github.com/Architekt909/Metatron</PackageProjectUrl>
+    <PackageLicenseFile>LICENSE.txt</PackageLicenseFile>
+  </PropertyGroup>
+
+  <!-- Pack the MIT license at the package root (PackageLicenseFile points here). -->
+  <ItemGroup>
+    <None Include="..\..\LICENSE.txt" Pack="true" PackagePath="" />
+  </ItemGroup>
+
+  <!--
+    Encrypted/extension-capable SQLite via Microsoft.Data.Sqlite.Core + the SQLite3MultipleCiphers bundle
+    (SQLite3MC.PCLRaw.bundle), per Metatron ADR-0001 / ADR-0063. SQLite3MC.PCLRaw.bundle is the
+    maintained, free, MIT, first-party SQLitePCLRaw bundle for SQLite3MultipleCiphers (SQLite3MultipleCiphers
+    2.3.3 / SQLite 3.53.0), and it carries the issue-#230 secure-free fix the deprecated, unmaintained
+    SQLitePCLRaw.bundle_e_sqlite3mc does not. Exactly one SQLitePCLRaw bundle must be in the graph — that is
+    why we reference Microsoft.Data.Sqlite.Core (not the full Microsoft.Data.Sqlite, which would pull a second
+    bundle).
+  -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite.Core" Version="10.0.8" />
+    <PackageReference Include="SQLite3MC.PCLRaw.bundle" Version="2.3.3" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.8" />
+    <!--
+      zstd (Zstandard) for transparent payload compression + cold-archive segments (Metatron ADR-0007).
+      ZstdSharp.Port is a pure-managed zstd port (MIT) — no native binary beyond what it carries — so it adds
+      no platform-specific deployment burden on top of the SQLite native bundle above.
+    -->
+    <PackageReference Include="ZstdSharp.Port" Version="0.8.8" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Metatron\Metatron.csproj" />
+  </ItemGroup>
+
+  <!-- White-box test access for the adapter's integration/guard tests (e.g. the ADR-0028 network-filesystem
+       WAL-guard test seam), and the read-only inspector tool, which shares the internal cipher-pin helper
+       (SqliteCipherPin, ADR-0063) so it opens encrypted databases under the identical pinned cipher. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="Metatron.Tests" />
+    <InternalsVisibleTo Include="Metatron.Tool" />
+  </ItemGroup>
+
+</Project>

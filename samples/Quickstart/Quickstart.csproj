@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Quickstart — the runnable tour (Metatron ADR-0016): append → projection → time-travel →
+    snapshot → notifier+pump → NDJSON golden-trace pattern, against a real encrypted SQLite file.
+    Living documentation: it sits in the solution, so it compiles (clean, strict) on every build.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Metatron.Samples.Quickstart</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Metatron\Metatron.csproj" />
+    <ProjectReference Include="..\..\src\Metatron.Sqlite\Metatron.Sqlite.csproj" />
+  </ItemGroup>
+
+</Project>

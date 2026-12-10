@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Ink & Echo — the ADR-0080 flagship sample where the library is the antagonist: every move is appended to
+    an encrypted event log, and the pursuing "Echo" is the player's own stream replayed twelve turns behind.
+
+    An executable game (Program.cs and the CLI verbs) over the three public Metatron packages plus the shared
+    sample kit. Built under the strict profile like every sample (samples/Directory.Build.props); zero
+    third-party deps.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <!-- Game types are `internal`; the test project drives them through honest seams. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="InkAndEcho.Tests" />
+  </ItemGroup>
+
+  <!-- The three public Metatron packages a real consumer references, plus the shared sample kit. -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Metatron\Metatron.csproj" />
+    <ProjectReference Include="..\..\src\Metatron.Sqlite\Metatron.Sqlite.csproj" />
+    <ProjectReference Include="..\..\src\Metatron.Testing\Metatron.Testing.csproj" />
+    <ProjectReference Include="..\MetatronGameKit\MetatronGameKit.csproj" />
+  </ItemGroup>
+
+</Project>
