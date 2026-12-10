@@ -5,6 +5,13 @@ All notable changes to Metatron (the four packages: `Metatron`, `Metatron.Sqlite
 this project is on the `0.x` line, so a minor bump may carry a breaking change (no stability promise yet).
 The *why* behind each decision lives in `docs/adr/`.
 
+## [0.63.3]
+### Changed
+- **Each package's page reads plainly.** The four descriptions and package readmes say what Metatron is and what each
+  package gives you, in plain words, without internal jargon. The packages carry an icon (the logo's linked boxes)
+  and declare their licence as the `MIT` expression, so nuget.org and IDEs show "MIT"; the licence text still travels
+  in each package. No code changes.
+
 ## [0.63.2]
 ### Changed
 - **The packages on the private feed link to the private repository.** Each package's repository and project links, and

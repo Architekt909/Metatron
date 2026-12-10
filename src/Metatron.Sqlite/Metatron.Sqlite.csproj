@@ -39,17 +39,17 @@
   -->
   <PropertyGroup>
     <PackageId>Metatron.Sqlite</PackageId>
-    <Version>0.63.2</Version>
+    <Version>0.63.3</Version>
     <Authors>Jeff Weinstein</Authors>
     <Company>Jeff Weinstein</Company>
-    <Description>Encrypted WAL SQLite adapter for Metatron: keyed connections (the live store is encrypted at rest; cold-archive exports are plaintext by design), ordered migrations, the consumer extension-load hook, the append-only event store, and OS-keystore key providers (Windows DPAPI / macOS Keychain / Linux libsecret).</Description>
+    <Description>The encrypted event store for Metatron: one encrypted SQLite file inside your process, no server. Keys come from the operating system's key store (Windows DPAPI, macOS Keychain, Linux Secret Service). A tamper-evident hash chain, crypto-shredding, snapshots, compression and replication.</Description>
     <RepositoryUrl>https://github.com/Architekt909/Metatron</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageProjectUrl>https://github.com/Architekt909/Metatron</PackageProjectUrl>
-    <PackageLicenseFile>LICENSE.txt</PackageLicenseFile>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
   </PropertyGroup>
 
-  <!-- Pack the MIT license at the package root (PackageLicenseFile points here). -->
+  <!-- The MIT licence text, with its copyright line, travels in the package root beside the MIT expression. -->
   <ItemGroup>
     <None Include="..\..\LICENSE.txt" Pack="true" PackagePath="" />
   </ItemGroup>

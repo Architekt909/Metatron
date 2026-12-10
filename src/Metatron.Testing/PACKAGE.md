@@ -1,15 +1,15 @@
 # Metatron.Testing
 
-**Deterministic in-memory test doubles for the Metatron event-sourcing foundation (.NET 10).**
+**Test helpers for Metatron: run an event store in a unit test with no database and no I/O.**
 
-Stand up an event-sourced store in a unit test with no SQLite and no I/O: an in-memory event log,
-deterministic `ManualClock` and `MonotonicIdGenerator` ports, in-memory snapshot/checkpoint
-stores, and the upcasting fixture verifier: everything needed to test folds, projections, and
-replay against faked ports.
+- In-memory fakes for the event log, the clock, the id generator, the key store, snapshots and checkpoints.
+- A fake clock and fixed ids, so a test produces the same events on every run.
+- A replay check: commit a recorded run, and a test fails the moment replay stops matching it.
+- A checker for code that upgrades an old event shape to a new one.
 
-Companion to the **Metatron** core package. One of four packages versioned in lockstep.
+Goes with the **Metatron** core package. The four packages share one version.
 
-- Repository, design docs, and a runnable quickstart: https://github.com/Architekt909/Metatron
+- Source, guides and runnable samples: https://github.com/Architekt909/Metatron
 - MIT License.
 
-_Pre-1.0 (`0.x`): the public API may shift between versions as it settles. See the repository for how to reference it._
+_Pre-1.0 (`0.x`): the public API may still change between versions._

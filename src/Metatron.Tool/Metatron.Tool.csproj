@@ -23,17 +23,17 @@
   <!-- NuGet package metadata (Metatron ADR-0003/ADR-0016). Versions bump in lockstep with the other packages. -->
   <PropertyGroup>
     <PackageId>Metatron.Tool</PackageId>
-    <Version>0.63.2</Version>
+    <Version>0.63.3</Version>
     <Authors>Jeff Weinstein</Authors>
     <Company>Jeff Weinstein</Company>
-    <Description>Read-only CLI inspector for Metatron event-store databases: inspect events/streams, storage stats, NDJSON export, and structural integrity verification — including encrypted databases.</Description>
+    <Description>The metatron command: a read-only inspector for Metatron databases, encrypted ones included. List events, show storage stats, export to NDJSON, and verify the hash chain.</Description>
     <RepositoryUrl>https://github.com/Architekt909/Metatron</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageProjectUrl>https://github.com/Architekt909/Metatron</PackageProjectUrl>
-    <PackageLicenseFile>LICENSE.txt</PackageLicenseFile>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
   </PropertyGroup>
 
-  <!-- Pack the MIT license at the package root (PackageLicenseFile points here). -->
+  <!-- The MIT licence text, with its copyright line, travels in the package root beside the MIT expression. -->
   <ItemGroup>
     <None Include="..\..\LICENSE.txt" Pack="true" PackagePath="" />
   </ItemGroup>

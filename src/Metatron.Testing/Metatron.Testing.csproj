@@ -21,17 +21,17 @@
   -->
   <PropertyGroup>
     <PackageId>Metatron.Testing</PackageId>
-    <Version>0.63.2</Version>
+    <Version>0.63.3</Version>
     <Authors>Jeff Weinstein</Authors>
     <Company>Jeff Weinstein</Company>
-    <Description>Metatron's test kit: in-memory doubles for the main ports (clock, id generator, event log, key provider, config store, log sink, snapshot store, checkpoint store), the public replay oracle (commit a golden NDJSON trace; CI fails if replay drifts — with volatility masking), and the upcasting fixture verifier.</Description>
+    <Description>Test helpers for Metatron: in-memory fakes for the clock, ids, event log and key store, and a replay check that fails your test when replay stops matching a recorded run.</Description>
     <RepositoryUrl>https://github.com/Architekt909/Metatron</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageProjectUrl>https://github.com/Architekt909/Metatron</PackageProjectUrl>
-    <PackageLicenseFile>LICENSE.txt</PackageLicenseFile>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
   </PropertyGroup>
 
-  <!-- Pack the MIT license at the package root (PackageLicenseFile points here). -->
+  <!-- The MIT licence text, with its copyright line, travels in the package root beside the MIT expression. -->
   <ItemGroup>
     <None Include="..\..\LICENSE.txt" Pack="true" PackagePath="" />
   </ItemGroup>

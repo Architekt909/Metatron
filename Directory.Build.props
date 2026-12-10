@@ -46,7 +46,7 @@
   </ItemGroup>
 
   <!--
-    NuGet package metadata shared by the four shipped packages. The licence (PackageLicenseFile), Authors,
+    NuGet package metadata shared by the four shipped packages. The licence (PackageLicenseExpression), Authors,
     Description, RepositoryUrl and PackageId live in each csproj; Copyright and PackageTags live here so they stay
     identical across the four. A csproj may still override either in its own body.
   -->
@@ -59,6 +59,8 @@
       deliberately not reused, so the package page stays short and neutral.
     -->
     <PackageReadmeFile>PACKAGE.md</PackageReadmeFile>
+    <!-- The icon a package page and an IDE's package search show: the logo's linked boxes, 128x128. -->
+    <PackageIcon>package-icon.png</PackageIcon>
     <!--
       Symbol packages that carry their own source, so a consumer can step into Metatron while debugging. The PDB
       embeds every compiled source file (EmbedAllSources) and EnableSourceLink=false writes no Source Link map
@@ -84,6 +86,9 @@
     -->
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
   </PropertyGroup>
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'Metatron' or '$(MSBuildProjectName)' == 'Metatron.Sqlite' or '$(MSBuildProjectName)' == 'Metatron.Testing' or '$(MSBuildProjectName)' == 'Metatron.Tool'">
+    <None Include="$(MSBuildThisFileDirectory)src/package-icon.png" Pack="true" PackagePath="" Visible="false" />
+  </ItemGroup>
 
   <!-- The per-package README packed at the package root; see PackageReadmeFile above. -->
   <ItemGroup Condition="'$(MSBuildProjectName)' == 'Metatron' or '$(MSBuildProjectName)' == 'Metatron.Sqlite' or '$(MSBuildProjectName)' == 'Metatron.Testing' or '$(MSBuildProjectName)' == 'Metatron.Tool'">

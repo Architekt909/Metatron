@@ -1,17 +1,23 @@
 # Metatron
 
-**Domain-agnostic event-sourcing foundation for .NET 10: the pure core.**
+**An embedded, encrypted event-sourcing library for .NET 10. No server, exact replay.**
 
-Append-only event-log ports (`IEventLog` / `IEventSink` / `IProjection`), a stable-`kind`
-serialization registry with upcasting, fold/replay with exact replay-to-sequence (time travel),
-a checkpointed catch-up pump, an in-process append notifier, and the common ports (clock, id,
-keys, config, log). Pure C#, no I/O and no vendor types; the encrypted storage lives in
-`Metatron.Sqlite`.
+Most apps store only where things stand now. Metatron stores what *happened*: every change is an event added to
+the end of a log, and your current state is computed from those events. You keep the whole history, so you can see
+how any state came about, rebuild it as it was at any earlier point, and check that nobody changed the record.
 
-One of four packages, versioned in lockstep: **Metatron** (core), **Metatron.Sqlite** (encrypted
-SQLite store), **Metatron.Testing** (in-memory test doubles), **Metatron.Tool** (read-only CLI).
+This package is the core: events, projections, replay to any point in the log, catching up on new events, and
+changing an event's shape safely over time. It does no I/O. For the encrypted store, add **Metatron.Sqlite**:
 
-- Repository, design docs, and a runnable quickstart: https://github.com/Architekt909/Metatron
+```sh
+dotnet add package Metatron
+dotnet add package Metatron.Sqlite
+```
+
+The four packages share one version: **Metatron** (the core), **Metatron.Sqlite** (the encrypted store),
+**Metatron.Testing** (test helpers) and **Metatron.Tool** (the `metatron` inspector).
+
+- Source, guides and runnable samples: https://github.com/Architekt909/Metatron
 - MIT License.
 
-_Pre-1.0 (`0.x`): the public API may shift between versions as it settles. See the repository for how to reference it._
+_Pre-1.0 (`0.x`): the public API may still change between versions._

@@ -37,17 +37,17 @@
   -->
   <PropertyGroup>
     <PackageId>Metatron</PackageId>
-    <Version>0.63.2</Version>
+    <Version>0.63.3</Version>
     <Authors>Jeff Weinstein</Authors>
     <Company>Jeff Weinstein</Company>
-    <Description>Domain-agnostic event-sourcing foundation: append-only event log ports, stable-kind serialization registry, fold/replay with replay-to-sequence, and common ports (clock, id, keys, config, log).</Description>
+    <Description>An embedded, encrypted event-sourcing library for .NET. No server, exact replay. This is the core: events, projections, replay to any point in the log, and changing an event's shape safely. Add Metatron.Sqlite for the encrypted store.</Description>
     <RepositoryUrl>https://github.com/Architekt909/Metatron</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageProjectUrl>https://github.com/Architekt909/Metatron</PackageProjectUrl>
-    <PackageLicenseFile>LICENSE.txt</PackageLicenseFile>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
   </PropertyGroup>
 
-  <!-- Pack the MIT license at the package root (PackageLicenseFile points here). -->
+  <!-- The MIT licence text, with its copyright line, travels in the package root beside the MIT expression. -->
   <ItemGroup>
     <None Include="..\..\LICENSE.txt" Pack="true" PackagePath="" />
   </ItemGroup>

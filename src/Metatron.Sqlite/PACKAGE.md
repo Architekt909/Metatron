@@ -1,17 +1,16 @@
 # Metatron.Sqlite
 
-**The encrypted SQLite storage adapter for the Metatron event-sourcing foundation (.NET 10).**
+**The encrypted event store for Metatron: one encrypted SQLite file inside your process, no server.**
 
-A thread-safe, WAL-mode SQLite event store with whole-file encryption at rest
-(SQLite3MultipleCiphers, ChaCha20-Poly1305), schema migrations, snapshot/checkpoint stores, the
-guarded maintenance door (compaction, snapshot-then-truncate, cold-archive, crypto-shredding),
-OS-backed key providers (Windows DPAPI / macOS Keychain / Linux libsecret, with a flagged file
-fallback) plus an opt-in `ScopedKeyProvider` that namespaces key names by a caller-supplied scope
-for project isolation, transparent zstd payload compression, and the consumer extension-load hook.
+- The whole file is encrypted at rest (ChaCha20-Poly1305, through SQLite3MultipleCiphers).
+- Keys come from your operating system's key store: Windows DPAPI, the macOS Keychain or the Linux Secret Service.
+- A tamper-evident hash chain shows whether the log was changed.
+- Crypto-shredding makes one stream's data unreadable by destroying its key.
+- Snapshots, payload compression, backups and live replication to a folder or your own storage.
 
-Requires the **Metatron** core package. One of four packages versioned in lockstep.
+Needs the **Metatron** core package. The four packages share one version.
 
-- Repository, design docs, and a runnable quickstart: https://github.com/Architekt909/Metatron
+- Source, guides and runnable samples: https://github.com/Architekt909/Metatron
 - MIT License.
 
-_Pre-1.0 (`0.x`): the public API may shift between versions as it settles. See the repository for how to reference it._
+_Pre-1.0 (`0.x`): the public API may still change between versions._

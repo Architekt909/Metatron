@@ -1,16 +1,21 @@
 # Metatron.Tool
 
-**A read-only command-line inspector (the `metatron` CLI) for Metatron databases (.NET 10).**
+**The `metatron` command: a read-only inspector for Metatron databases, encrypted ones included.**
 
-Inspect any Metatron event-log database you hold the key for, encrypted ones included:
-`inspect` (list events, filter by stream/sequence), `stats` (size, counts, per-stream bytes),
-`export` (NDJSON dump), and `verify` (structural integrity plus the tamper-evident hash-chain and
-head-anchor checks). It issues only `SELECT`/`PRAGMA` reads, never a write or migration, so it is
-safe to point at a live or precious database.
+```sh
+dotnet tool install --global Metatron.Tool
+metatron verify journal.db --password-env DB_KEY
+```
 
-Install as a global tool, or run it from source. One of four packages versioned in lockstep.
+- `inspect` lists events, filtered by stream or sequence.
+- `stats` shows the file's size, event count and the bytes each stream takes.
+- `export` writes the whole log as NDJSON.
+- `verify` checks the file's structure, the tamper-evident hash chain and the head anchor.
 
-- Repository, design docs, and usage: https://github.com/Architekt909/Metatron
+It only reads, never writes or migrates, so it is safe to point at a live database. The four packages share one
+version.
+
+- Source, guides and runnable samples: https://github.com/Architekt909/Metatron
 - MIT License.
 
-_Pre-1.0 (`0.x`): the public API may shift between versions as it settles. See the repository for how to reference it._
+_Pre-1.0 (`0.x`): the public API may still change between versions._
