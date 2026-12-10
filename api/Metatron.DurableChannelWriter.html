@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>Class DurableChannelWriter | Metatron </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Class DurableChannelWriter | Metatron ">
+      
+      <meta name="description" content="The async, durable, throwing writer (Metatron ADR-0058), one of Metatron&#39;s four writer modes: the synchronous , the serializing , the fire-and-forget , and this awaitable .  enqueues to a single background writer and returns a task that completes when the event is durably written and faults on failure — genuine async, never Task.Run fakery. The blocking fsync runs on the one drain thread, so an async host never blocks a thread-pool thread through it (no sync-over-async starvation), and — unlike the best-effort  — an append is never silently dropped: under backpressure the enqueue awaits a free slot, and a failed durable write faults that append&#39;s task instead of degrading.  Determinism is intact: the single inner  still assigns the globally monotonic sequence in drain order, and the channel is single-reader first-in-first-out, so events enqueued in order get sequences in that order — identical to calling the synchronous  directly. Wraps any  (typically Metatron.Sqlite.SqliteEventStore); it does not own that writer and will not dispose it.">
+      <link rel="icon" href="../favicon.ico">
+      <link rel="stylesheet" href="../public/docfx.min.css">
+      <link rel="stylesheet" href="../public/main.css">
+      <meta name="docfx:navrel" content="../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../">
+      
+      
+      
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="ManagedReference">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../index.html">
+            <img id="logo" class="svg" src="../logo.svg" alt="Metatron">
+            Metatron
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="Metatron.DurableChannelWriter">
+
+
+
+  <h1 id="Metatron_DurableChannelWriter" data-uid="Metatron.DurableChannelWriter" class="text-break">
+    <span dir="auto">Class DurableChannelWriter</span>
+  
+  </h1>
+
+  <div class="facts text-secondary">
+    <dl><dt>Namespace</dt><dd><a class="xref" href="Metatron.html">Metatron</a></dd></dl>
+  <dl><dt>Assembly</dt><dd>Metatron.dll</dd></dl>
+  </div>
+
+  <div class="markdown summary"><p>The async, durable, throwing writer (Metatron ADR-0058), one of Metatron's four writer modes: the synchronous
+<a class="xref" href="Metatron.IEventWriter.html">IEventWriter</a>, the serializing <a class="xref" href="Metatron.SynchronizedEventWriter.html">SynchronizedEventWriter</a>, the fire-and-forget
+<a class="xref" href="Metatron.IEventSink.html">IEventSink</a>, and this awaitable <a class="xref" href="Metatron.IAsyncEventWriter.html">IAsyncEventWriter</a>.
+<a class="xref" href="Metatron.DurableChannelWriter.html#Metatron_DurableChannelWriter_AppendAsync_Metatron_EventData_System_Threading_CancellationToken_">AppendAsync(EventData, CancellationToken)</a> enqueues to a <b>single background writer</b> and
+returns a task that completes when the event is <b>durably written</b> and <b>faults</b> on failure —
+genuine async, never <code>Task.Run</code> fakery. The blocking fsync runs on the one drain thread, so an async
+host never blocks a thread-pool thread through it (no sync-over-async starvation), and — unlike the
+best-effort <a class="xref" href="Metatron.ChannelEventSink.html">ChannelEventSink</a> — an append is <b>never silently dropped</b>: under backpressure
+the enqueue awaits a free slot, and a failed durable write faults that append's task instead of degrading.</p>
+<p>
+Determinism is intact: the single inner <a class="xref" href="Metatron.IEventWriter.html">IEventWriter</a> still assigns the globally monotonic
+sequence in drain order, and the channel is single-reader first-in-first-out, so events enqueued in order get sequences in
+that order — identical to calling the synchronous <a class="xref" href="Metatron.IEventWriter.html">IEventWriter</a> directly. Wraps any
+<a class="xref" href="Metatron.IEventWriter.html">IEventWriter</a> (typically <code>Metatron.Sqlite.SqliteEventStore</code>); it does not own that writer
+and will not dispose it.
+</p>
+</div>
+  <div class="markdown conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public sealed class DurableChannelWriter : IAsyncEventWriter, IAsyncDisposable</code></pre>
+  </div>
+
+
+
+
+  <dl class="typelist inheritance">
+    <dt>Inheritance</dt>
+    <dd>
+      <div><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object">object</a></div>
+      <div><span class="xref">DurableChannelWriter</span></div>
+    </dd>
+  </dl>
+
+  <dl class="typelist implements">
+    <dt>Implements</dt>
+    <dd>
+      <div><a class="xref" href="Metatron.IAsyncEventWriter.html">IAsyncEventWriter</a></div>
+      <div><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.iasyncdisposable">IAsyncDisposable</a></div>
+    </dd>
+  </dl>
+
+
+  <dl class="typelist inheritedMembers">
+    <dt>Inherited Members</dt>
+    <dd>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.equals#system-object-equals(system-object)">object.Equals(object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.equals#system-object-equals(system-object-system-object)">object.Equals(object, object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.gethashcode">object.GetHashCode()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.gettype">object.GetType()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.referenceequals">object.ReferenceEquals(object, object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.tostring">object.ToString()</a>
+    </div>
+  </dd></dl>
+
+
+
+
+
+
+  <h2 class="section" id="constructors">Constructors
+</h2>
+
+
+  <a id="Metatron_DurableChannelWriter__ctor_" data-uid="Metatron.DurableChannelWriter.#ctor*" data-overload></a>
+
+  <h3 id="Metatron_DurableChannelWriter__ctor_Metatron_IEventWriter_Metatron_IEventNotifier_System_Int32_" data-uid="Metatron.DurableChannelWriter.#ctor(Metatron.IEventWriter,Metatron.IEventNotifier,System.Int32)">
+    <span dir="auto">DurableChannelWriter(IEventWriter, IEventNotifier?, int)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Creates an async writer that drains durably to <code class="paramref">writer</code>. When a <code class="paramref">notifier</code>
+is supplied it is signalled after each successful append (ADR-0015) — don't also wire one into
+<code class="paramref">writer</code>, or every append notifies twice. <code class="paramref">capacity</code> bounds the in-flight
+queue (default <a class="xref" href="Metatron.DurableChannelWriter.html#Metatron_DurableChannelWriter_DefaultCapacity">DefaultCapacity</a>); once full, <code>AppendAsync</code> awaits a free slot instead of
+dropping (the durable contract) or growing without bound.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public DurableChannelWriter(IEventWriter writer, IEventNotifier? notifier = null, int capacity = 65536)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>writer</code> <a class="xref" href="Metatron.IEventWriter.html">IEventWriter</a></dt>
+    <dd></dd>
+    <dt><code>notifier</code> <a class="xref" href="Metatron.IEventNotifier.html">IEventNotifier</a></dt>
+    <dd></dd>
+    <dt><code>capacity</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
+    <dd><p><code class="paramref">writer</code> is null.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentoutofrangeexception">ArgumentOutOfRangeException</a></dt>
+    <dd><p><code class="paramref">capacity</code> is not positive.</p>
+</dd>
+  </dl>
+
+
+
+  <h2 class="section" id="fields">Fields
+</h2>
+
+
+
+  <h3 id="Metatron_DurableChannelWriter_DefaultCapacity" data-uid="Metatron.DurableChannelWriter.DefaultCapacity">
+    <span dir="auto">DefaultCapacity</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>The default bounded-queue capacity: the maximum number of un-drained appends buffered before
+<code>AppendAsync</code> starts <b>awaiting</b> a free slot (backpressure), rather than dropping. Sized like
+<a class="xref" href="Metatron.ChannelEventSink.html#Metatron_ChannelEventSink_DefaultCapacity">DefaultCapacity</a> so a transient durable-write stall is absorbed without
+blocking, while a runaway producer cannot exhaust memory.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public const int DefaultCapacity = 65536</code></pre>
+  </div>
+
+
+
+
+  <h4 class="section">Field Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+  <h2 class="section" id="methods">Methods
+</h2>
+
+
+  <a id="Metatron_DurableChannelWriter_AppendAsync_" data-uid="Metatron.DurableChannelWriter.AppendAsync*" data-overload></a>
+
+  <h3 id="Metatron_DurableChannelWriter_AppendAsync_Metatron_EventData_System_Int64_System_Threading_CancellationToken_" data-uid="Metatron.DurableChannelWriter.AppendAsync(Metatron.EventData,System.Int64,System.Threading.CancellationToken)">
+    <span dir="auto">AppendAsync(EventData, long, CancellationToken)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Optimistic-concurrency async append (Metatron ADR-0013): the async twin of
+<a class="xref" href="Metatron.IEventWriter.html#Metatron_IEventWriter_Append_Metatron_EventData_System_Int64_">Append(EventData, long)</a>. Completes with the stamped envelope only if the stream
+is still at <code class="paramref">expectedStreamVersion</code>; otherwise the task faults with a
+<a class="xref" href="Metatron.ConcurrencyException.html">ConcurrencyException</a>. <code class="paramref">cancellationToken</code> cancels only the enqueue wait.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public Task&lt;EventEnvelope&gt; AppendAsync(EventData data, long expectedStreamVersion, CancellationToken cancellationToken = default)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>data</code> <a class="xref" href="Metatron.EventData.html">EventData</a></dt>
+    <dd></dd>
+    <dt><code>expectedStreamVersion</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></dt>
+    <dd></dd>
+    <dt><code>cancellationToken</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken">CancellationToken</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1">Task</a>&lt;<a class="xref" href="Metatron.EventEnvelope.html">EventEnvelope</a>&gt;</dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Metatron_DurableChannelWriter_AppendAsync_" data-uid="Metatron.DurableChannelWriter.AppendAsync*" data-overload></a>
+
+  <h3 id="Metatron_DurableChannelWriter_AppendAsync_Metatron_EventData_System_Threading_CancellationToken_" data-uid="Metatron.DurableChannelWriter.AppendAsync(Metatron.EventData,System.Threading.CancellationToken)">
+    <span dir="auto">AppendAsync(EventData, CancellationToken)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Durably appends <code class="paramref">data</code> and completes with the stamped, sequenced envelope. The returned
+task faults if the append fails. <code class="paramref">cancellationToken</code> cancels only the wait to <b>enqueue</b>
+the append (under sustained backpressure); once the append is accepted for writing it runs to completion —
+a durable write cannot be un-done.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public Task&lt;EventEnvelope&gt; AppendAsync(EventData data, CancellationToken cancellationToken = default)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>data</code> <a class="xref" href="Metatron.EventData.html">EventData</a></dt>
+    <dd></dd>
+    <dt><code>cancellationToken</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken">CancellationToken</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1">Task</a>&lt;<a class="xref" href="Metatron.EventEnvelope.html">EventEnvelope</a>&gt;</dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Metatron_DurableChannelWriter_AppendAsync_" data-uid="Metatron.DurableChannelWriter.AppendAsync*" data-overload></a>
+
+  <h3 id="Metatron_DurableChannelWriter_AppendAsync_System_Collections_Generic_IReadOnlyList_Metatron_EventData__System_Threading_CancellationToken_" data-uid="Metatron.DurableChannelWriter.AppendAsync(System.Collections.Generic.IReadOnlyList{Metatron.EventData},System.Threading.CancellationToken)">
+    <span dir="auto">AppendAsync(IReadOnlyList&lt;EventData&gt;, CancellationToken)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Durably appends <code class="paramref">batch</code> as ONE atomic unit (Metatron ADR-0056) — the async twin of
+<a class="xref" href="Metatron.IEventWriter.html#Metatron_IEventWriter_Append_System_Collections_Generic_IReadOnlyList_Metatron_EventData__">Append(IReadOnlyList&lt;EventData&gt;)</a>. Completes with the
+stamped envelopes in order; faults (and writes nothing) if any event fails. An empty batch completes with
+an empty list. <code class="paramref">cancellationToken</code> cancels only the enqueue wait.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public Task&lt;IReadOnlyList&lt;EventEnvelope&gt;&gt; AppendAsync(IReadOnlyList&lt;EventData&gt; batch, CancellationToken cancellationToken = default)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>batch</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1">IReadOnlyList</a>&lt;<a class="xref" href="Metatron.EventData.html">EventData</a>&gt;</dt>
+    <dd></dd>
+    <dt><code>cancellationToken</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken">CancellationToken</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1">Task</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1">IReadOnlyList</a>&lt;<a class="xref" href="Metatron.EventEnvelope.html">EventEnvelope</a>&gt;&gt;</dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Metatron_DurableChannelWriter_DisposeAsync_" data-uid="Metatron.DurableChannelWriter.DisposeAsync*" data-overload></a>
+
+  <h3 id="Metatron_DurableChannelWriter_DisposeAsync" data-uid="Metatron.DurableChannelWriter.DisposeAsync">
+    <span dir="auto">DisposeAsync()</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Completes the queue and awaits the background writer, so every already-enqueued append finishes durably
+(or faults). Appends still blocked awaiting a slot fault with a typed <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.objectdisposedexception">ObjectDisposedException</a>.
+The inner writer is not owned and not disposed. A second call is a no-op.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public ValueTask DisposeAsync()</code></pre>
+  </div>
+
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.valuetask">ValueTask</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+
+</article>
+
+        <div class="contribution d-print-none">
+        </div>
+
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Metatron · <a href="https://opensource.org/license/mit">MIT License</a> · <a href="https://github.com/Architekt909/Metatron">GitHub</a> · made by <a href="https://jeffweinstein.net">Jeff Weinstein</a> · <a href="https://lockgroove.dev">lockgroove.dev</a> · <a href="https://imaginationcompiler.com">imaginationcompiler.com</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

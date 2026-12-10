@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>Metatron: embedded, encrypted event sourcing for .NET </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Metatron: embedded, encrypted event sourcing for .NET ">
+      
+      
+      <link rel="icon" href="favicon.ico">
+      <link rel="stylesheet" href="public/docfx.min.css">
+      <link rel="stylesheet" href="public/main.css">
+      <meta name="docfx:navrel" content="toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="">
+      
+      
+      
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="index.html">
+            <img id="logo" class="svg" src="logo.svg" alt="Metatron">
+            Metatron
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+
+      <div class="content">
+        <div class="actionbar">
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+<h1 id="metatron">Metatron</h1>
+
+<p>Metatron is an embedded, encrypted event-sourcing library for .NET 10. It keeps every change as an event in one
+encrypted SQLite file inside your process, and computes your state from those events.</p>
+<pre><code class="lang-sh">dotnet add package Metatron
+dotnet add package Metatron.Sqlite
+</code></pre>
+<p>The source, the issues and the full README are on <a href="https://github.com/Architekt909/Metatron">GitHub</a>.</p>
+<h2 id="new-here-start-with-getting-started">New here? Start with Getting started</h2>
+<p><a href="guides/getting-started.html">Getting started</a> builds a first program step by step: it gets keys from your operating
+system's key store, opens an encrypted store, appends events, folds them into state, and reads them back.</p>
+<h2 id="then-read-the-guides">Then read the guides</h2>
+<ul>
+<li><strong><a href="guides/essentials/keys.html">The essentials</a>.</strong> Seven short pages on what every program must get right: keys,
+opening and closing, event kinds, projections, concurrent writers, errors and backups.</li>
+<li><strong><a href="guides/scenarios/index.html">Scenarios</a>.</strong> Thirteen task pages: react to new events as they are appended, save a
+game, record an AI agent's run, forget a user's data, change an event's shape, replicate and restore, test your
+code, and more.</li>
+<li><strong><a href="guides/concepts.html">Concepts</a>.</strong> One page on the ideas behind the library and why it works the way it does.</li>
+<li><strong><a href="guides/samples.html">A guide to the samples</a>.</strong> What each of the runnable sample programs teaches, in plain words
+and technically.</li>
+</ul>
+<p>Curious how an AI-written library was built and checked? <a href="how-its-made.html">How it's made</a> collects the stories.</p>
+<h2 id="the-api-reference">The API reference</h2>
+<p>The <a class="xref" href="api/Metatron.html">API reference</a> lists the public types of the packages, built from the XML documentation in
+their source:</p>
+<ul>
+<li><code>Metatron</code>: the event log, fold and replay, serialization, the diagnostic trace and the ports.</li>
+<li><code>Metatron.Sqlite</code>: the encrypted SQLite store and the key providers.</li>
+<li><code>Metatron.Testing</code>: in-memory doubles for tests.</li>
+</ul>
+<p><code>Metatron.Tool</code> has no public types. It is the read-only <code>metatron</code> command, and the repository's
+<a href="https://github.com/Architekt909/Metatron#readme">README</a> documents it.</p>
+<p>The design behind the API is in the repository's <a href="https://github.com/Architekt909/Metatron/tree/main/docs/adr">design decisions</a> and
+<a href="https://github.com/Architekt909/Metatron/tree/main/docs/specs">specifications</a>.</p>
+
+</article>
+
+        <div class="contribution d-print-none">
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Metatron · <a href="https://opensource.org/license/mit">MIT License</a> · <a href="https://github.com/Architekt909/Metatron">GitHub</a> · made by <a href="https://jeffweinstein.net">Jeff Weinstein</a> · <a href="https://lockgroove.dev">lockgroove.dev</a> · <a href="https://imaginationcompiler.com">imaginationcompiler.com</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

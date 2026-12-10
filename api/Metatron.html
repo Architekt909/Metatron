@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>Namespace Metatron | Metatron </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Namespace Metatron | Metatron ">
+      
+      
+      <link rel="icon" href="../favicon.ico">
+      <link rel="stylesheet" href="../public/docfx.min.css">
+      <link rel="stylesheet" href="../public/main.css">
+      <meta name="docfx:navrel" content="../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../">
+      
+      
+      
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="ManagedReference">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../index.html">
+            <img id="logo" class="svg" src="../logo.svg" alt="Metatron">
+            Metatron
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="Metatron">
+
+  <h1 id="Metatron" data-uid="Metatron" class="text-break">Namespace Metatron</h1>
+  <div class="markdown level0 summary"></div>
+  <div class="markdown level0 conceptual"></div>
+  <div class="markdown level0 remarks"></div>
+
+    <h3 id="classes">
+Classes
+</h3>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.ChannelEventSink.html">ChannelEventSink</a></dt>
+      <dd><p>The non-blocking event sink (ADR-0002 #3): <a class="xref" href="Metatron.ChannelEventSink.html#Metatron_ChannelEventSink_Append_Metatron_EventData_">Append(EventData)</a> enqueues to a <b>bounded</b> channel and
+returns immediately without throwing, so the hot path (e.g. a Claude Code capture hook) never blocks or
+fails on a write. A single background writer drains the channel in order to the durable
+<a class="xref" href="Metatron.IEventWriter.html">IEventWriter</a>.</p>
+<p>
+<b>This sink is capture-only / best-effort, NOT lossless.</b> Two backpressure paths drop an event rather
+than block the producer or grow without bound — each surfaced through the <a class="xref" href="Metatron.Diagnostics.DegradationOccurred.html">DegradationOccurred</a>
+callback so the loss is observable, never silent: (1) the channel is bounded (<a class="xref" href="Metatron.ChannelEventSink.html#Metatron_ChannelEventSink_DefaultCapacity">DefaultCapacity</a>
+by default), so when the durable writer cannot keep up and the queue is full, a further <a class="xref" href="Metatron.ChannelEventSink.html#Metatron_ChannelEventSink_Append_Metatron_EventData_">Append(EventData)</a>
+is dropped (the never-throws, never-blocks contract wins over retention); (2) a writer failure on drain is
+reported and skipped, and the sink keeps running — it degrades, it does not crash. For a guaranteed-durable
+write, append through the synchronous <a class="xref" href="Metatron.IEventWriter.html">IEventWriter</a> directly; use this sink only where dropping
+under sustained overload is acceptable in exchange for a producer that never blocks. An
+<a class="xref" href="Metatron.ChannelEventSink.html#Metatron_ChannelEventSink_Append_Metatron_EventData_">Append(EventData)</a> after disposal is dropped and reported the same way.
+</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.ConcurrencyException.html">ConcurrencyException</a></dt>
+      <dd><p>Thrown by <a class="xref" href="Metatron.IEventWriter.html#Metatron_IEventWriter_Append_Metatron_EventData_System_Int64_">Append(EventData, long)</a> when the stream's actual version no
+longer matches the caller's expectation — another writer appended first (Metatron ADR-0013).
+Carries the stream and both versions so the caller can reload fresh state and retry; retry policy
+is deliberately the consumer's: Metatron has no built-in retry.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.DurableChannelWriter.html">DurableChannelWriter</a></dt>
+      <dd><p>The async, durable, throwing writer (Metatron ADR-0058), one of Metatron's four writer modes: the synchronous
+<a class="xref" href="Metatron.IEventWriter.html">IEventWriter</a>, the serializing <a class="xref" href="Metatron.SynchronizedEventWriter.html">SynchronizedEventWriter</a>, the fire-and-forget
+<a class="xref" href="Metatron.IEventSink.html">IEventSink</a>, and this awaitable <a class="xref" href="Metatron.IAsyncEventWriter.html">IAsyncEventWriter</a>.
+<a class="xref" href="Metatron.DurableChannelWriter.html#Metatron_DurableChannelWriter_AppendAsync_Metatron_EventData_System_Threading_CancellationToken_">AppendAsync(EventData, CancellationToken)</a> enqueues to a <b>single background writer</b> and
+returns a task that completes when the event is <b>durably written</b> and <b>faults</b> on failure —
+genuine async, never <code>Task.Run</code> fakery. The blocking fsync runs on the one drain thread, so an async
+host never blocks a thread-pool thread through it (no sync-over-async starvation), and — unlike the
+best-effort <a class="xref" href="Metatron.ChannelEventSink.html">ChannelEventSink</a> — an append is <b>never silently dropped</b>: under backpressure
+the enqueue awaits a free slot, and a failed durable write faults that append's task instead of degrading.</p>
+<p>
+Determinism is intact: the single inner <a class="xref" href="Metatron.IEventWriter.html">IEventWriter</a> still assigns the globally monotonic
+sequence in drain order, and the channel is single-reader first-in-first-out, so events enqueued in order get sequences in
+that order — identical to calling the synchronous <a class="xref" href="Metatron.IEventWriter.html">IEventWriter</a> directly. Wraps any
+<a class="xref" href="Metatron.IEventWriter.html">IEventWriter</a> (typically <code>Metatron.Sqlite.SqliteEventStore</code>); it does not own that writer
+and will not dispose it.
+</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.EventData.html">EventData</a></dt>
+      <dd><p>The caller-supplied content of a new event. The store stamps <a class="xref" href="Metatron.EventEnvelope.html#Metatron_EventEnvelope_Id">Id</a>,
+<a class="xref" href="Metatron.EventEnvelope.html#Metatron_EventEnvelope_OccurredAt">OccurredAt</a>, and <a class="xref" href="Metatron.EventEnvelope.html#Metatron_EventEnvelope_Sequence">Sequence</a> on append; the caller
+owns the opaque <a class="xref" href="Metatron.EventData.html#Metatron_EventData_Kind">Kind</a>, <a class="xref" href="Metatron.EventData.html#Metatron_EventData_Payload">Payload</a>, stream, and schema version.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.EventEnvelope.html">EventEnvelope</a></dt>
+      <dd><p>The persisted, append-only unit of the log. <a class="xref" href="Metatron.EventEnvelope.html#Metatron_EventEnvelope_Kind">Kind</a> and <a class="xref" href="Metatron.EventEnvelope.html#Metatron_EventEnvelope_Payload">Payload</a> are opaque to
+Metatron — the consumer owns their meaning (Metatron ADR-0001); everything else is foundation
+bookkeeping. <a class="xref" href="Metatron.EventEnvelope.html#Metatron_EventEnvelope_Sequence">Sequence</a> is assigned by the store on append and is globally monotonic.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.EventNotifier.html">EventNotifier</a></dt>
+      <dd><p>The shipped <a class="xref" href="Metatron.IEventNotifier.html">IEventNotifier</a> (Metatron ADR-0015): coalescing and hostile-proof.
+<a class="xref" href="Metatron.EventNotifier.html#Metatron_EventNotifier_NotifyAppended_System_Int64_">NotifyAppended(long)</a> only raises a monotonic watermark and wakes one background drainer, so
+it never blocks and never throws no matter what subscribers do; the drainer delivers the latest head
+to subscribers (intermediate values are subsumed — subscribers read from their own cursor anyway, so
+nothing is missed). A throwing subscriber is reported as a <a class="xref" href="Metatron.Diagnostics.DegradationOccurred.html">DegradationOccurred</a> and
+delivery continues — same degrade-don't-crash discipline as <a class="xref" href="Metatron.ChannelEventSink.html">ChannelEventSink</a>.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.MetatronVersion.html">MetatronVersion</a></dt>
+      <dd><p>Reports the version of the running Metatron core library at runtime, so a consumer can stamp it into its
+OWN provenance record — e.g. a &quot;which kernel version wrote this run&quot; marker in a <code>run.started</code>-style
+event — and keep version-forensics from depending on out-of-band build metadata. Metatron deliberately does
+NOT write this into the event log or the tamper-evident chain itself (a per-event version stamp would be
+permanent envelope bloat, and the writer version rarely changes within a run — Metatron ADR-0084); exposing
+the value here lets the consumer record it where it belongs, at whatever granularity it needs.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.RevocationNotSupportedException.html">RevocationNotSupportedException</a></dt>
+      <dd><p>Thrown by the explicit propagating-erasure path (Metatron ADR-0061: <code>RevokeScopeKey</code>) when the request
+cannot be honored — the provider cannot revoke, or the scope has no escrowed external key-encryption key.
+Fails loud by design: an explicit propagating erasure is never silently downgraded to a local-only shred
+(the key-provider &quot;fail closed, never silently weaker&quot; rule). A dedicated type so a consumer can catch it
+precisely and choose to fall back to the local <code>ShredStreamKey</code> deliberately; catching the broader
+<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.invalidoperationexception">InvalidOperationException</a> would also swallow unrelated maintenance-precondition failures.
+Derives from <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.invalidoperationexception">InvalidOperationException</a> so it groups with the other guarded-maintenance throws.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.StoreBusyException.html">StoreBusyException</a></dt>
+      <dd><p>Thrown when another connection stands in a store operation's way past the configured busy-timeout budget
+(Metatron ADR-0062): it held a lock on the database (often the write lock, held by a writer in another process), or
+it was reading or checkpointing the write-ahead log that a truncating checkpoint must reset. The operation gave up
+rather than block forever. This is a terminal but retryable contention failure: reload
+nothing, retry once the other connection is done (or raise the busy-timeout budget if prolonged contention is
+expected). A dedicated type so a consumer can tell legitimate &quot;someone else holds it, retry&quot; contention apart from
+a corrupt database (which surfaces as an unrelated driver error, never this type) and from a stale-version conflict
+(<a class="xref" href="Metatron.ConcurrencyException.html">ConcurrencyException</a>): catching the broader <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.timeoutexception">TimeoutException</a> alone could not make that
+distinction.
+Derives from <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.timeoutexception">TimeoutException</a> — the budget elapsing is a timeout, so an existing <code>catch</code>
+of the base type still catches it.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.SynchronizedEventWriter.html">SynchronizedEventWriter</a></dt>
+      <dd><p>A synchronous, serializing decorator over an inner <a class="xref" href="Metatron.IEventWriter.html">IEventWriter</a>: it holds one private
+<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.lock">Lock</a> for the whole of each <a class="xref" href="Metatron.SynchronizedEventWriter.html#Metatron_SynchronizedEventWriter_Append_Metatron_EventData_">Append(EventData)</a>, so concurrent callers can safely share a
+single, <b>not-thread-safe</b> writer. It is one of Metatron's four writer modes: the synchronous
+<a class="xref" href="Metatron.IEventWriter.html">IEventWriter</a>, this serializing decorator, the fire-and-forget <a class="xref" href="Metatron.IEventSink.html">IEventSink</a>, and the
+awaitable <a class="xref" href="Metatron.IAsyncEventWriter.html">IAsyncEventWriter</a>. It serves the consumer that has concurrent
+writers over a writer implementation of its own that is not thread-safe, yet still needs an append
+failure surfaced <b>now</b>: an exception from the inner writer <b>propagates</b> to the caller; it is
+never swallowed the way <a class="xref" href="Metatron.ChannelEventSink.html">ChannelEventSink</a> degrades (ADR-0006). Note that
+<code>Metatron.Sqlite.SqliteEventStore</code> serializes its own appends (ADR-0012) and does not need
+this wrapper — the decorator remains for any other single-writer <a class="xref" href="Metatron.IEventWriter.html">IEventWriter</a>.</p>
+</dd>
+    </dl>
+    <h3 id="interfaces">
+Interfaces
+</h3>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.IAsyncEventLog.html">IAsyncEventLog</a></dt>
+      <dd><p>The <b>async, streaming</b> read port (Metatron ADR-0058) — the asynchronous twin of <a class="xref" href="Metatron.IEventLog.html">IEventLog</a>'s
+forward and per-stream reads, for folding large logs without blocking. Each method returns an
+<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.iasyncenumerable-1">IAsyncEnumerable&lt;T&gt;</a> that the caller drives with <code>await foreach</code>;
+events arrive in ascending <a class="xref" href="Metatron.EventEnvelope.html#Metatron_EventEnvelope_Sequence">Sequence</a> order, the same set the synchronous
+<a class="xref" href="Metatron.IEventLog.html">IEventLog</a> read would return as of the moment enumeration begins.</p>
+<p>
+The implementation pages <b>internally and boundedly</b> (Metatron ADR-0060): peak memory is one page, not
+O(N), so a cold fold over a million-event log stays flat. SQLite has no async I/O, so the streaming benefit is
+bounded memory + cooperative cancellation + an awaitable shape that composes with async hosts — not parallel
+I/O. Cancellation is honored at page boundaries. The synchronous <a class="xref" href="Metatron.IEventLog.html">IEventLog</a> reads are unchanged
+and remain the right choice for small, bounded reads and the deterministic replay paths.
+</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.IAsyncEventWriter.html">IAsyncEventWriter</a></dt>
+      <dd><p>The <b>async, durable, throwing</b> write port (Metatron ADR-0058) — the fourth writer mode beside the
+synchronous <a class="xref" href="Metatron.IEventWriter.html">IEventWriter</a>, the serializing <a class="xref" href="Metatron.SynchronizedEventWriter.html">SynchronizedEventWriter</a>, and the
+fire-and-forget <a class="xref" href="Metatron.IEventSink.html">IEventSink</a>. Each <code>AppendAsync</code> returns a <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.task">Task</a>
+that completes <b>only when the event is durably written</b> and <b>faults</b> (with the underlying
+exception) on failure — so an async host (an MCP server, a web handler, an agent runtime) gets an awaitable
+append that surfaces errors, without blocking a thread-pool thread through the fsync (sync-over-async
+starvation) and without the silent-drop risk of <a class="xref" href="Metatron.IEventSink.html">IEventSink</a>.</p>
+<p>
+The canonical implementation, <a class="xref" href="Metatron.DurableChannelWriter.html">DurableChannelWriter</a>, enqueues to a single background writer and
+completes a per-append <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.taskcompletionsource-1">TaskCompletionSource&lt;TResult&gt;</a> once the row is
+durable; the blocking fsync runs on the one writer thread, not the caller's. Ordering and the globally
+monotonic sequence are unchanged from the synchronous path — the single writer still assigns sequence in
+drain order — so the replay oracle is unaffected.
+</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.IClock.html">IClock</a></dt>
+      <dd><p>Supplies the current instant to the deterministic core. Time enters the foundation only through this
+port so that folds, scoring, and the replay oracle stay reproducible — never via wall-clock APIs,
+which are banned in <code>Metatron</code>. A fixed or scripted clock is injected for replay and tests.
+Metatron ADR-0001 / ADR-0002.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.IConfigStore.html">IConfigStore</a></dt>
+      <dd><p>A small string keyed/valued configuration port (Metatron ADR-0001) for foundation-level settings (e.g.
+the database path, key name). The composition root supplies a concrete store; the core stays unaware of
+where configuration lives (file, environment, registry, …). Keys are compared ordinally and must be
+non-empty; values must be non-null.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.IEventLog.html">IEventLog</a></dt>
+      <dd><p>The read (replay) port of the log. Events are returned in ascending <a class="xref" href="Metatron.EventEnvelope.html#Metatron_EventEnvelope_Sequence">Sequence</a>
+order. Fold/replay and replay-to-sequence build on this. Metatron ADR-0001; stream + bounded
+reads added in ADR-0005.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.IEventNotifier.html">IEventNotifier</a></dt>
+      <dd><p>The minimal in-process &quot;the log advanced&quot; signal (Metatron ADR-0015): write paths call
+<a class="xref" href="Metatron.IEventNotifier.html#Metatron_IEventNotifier_NotifyAppended_System_Int64_">NotifyAppended(long)</a> after each successful durable append, carrying the new head sequence
+only — subscribers fetch events themselves via <a class="xref" href="Metatron.IEventLog.html#Metatron_IEventLog_ReadFrom_System_Int64_System_Int32_">ReadFrom(long, int)</a>, so there
+is no second delivery path to keep consistent. In-process only: no cross-process signaling, no
+network, no durable subscriptions — this is the smallest primitive that removes polling, not a message
+bus.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.IEventSink.html">IEventSink</a></dt>
+      <dd><p>The hot-path capture port (ADR-0002 sink discipline): <a class="xref" href="Metatron.IEventSink.html#Metatron_IEventSink_Append_Metatron_EventData_">Append(EventData)</a> is <b>non-blocking and never
+throws</b> for a non-null event, so a recorder/trace failure degrades rather than taking down the caller
+(e.g. a Claude Code hook). Implementations enqueue and return immediately; a single background writer drains
+in order to the durable <a class="xref" href="Metatron.IEventWriter.html">IEventWriter</a>. This is <b>best-effort / capture-only, not lossless</b> —
+under sustained backpressure (a full bounded queue) or on a drain-time writer failure an event is dropped, and
+the drop is surfaced rather than silent (ADR-0041). For a guaranteed-durable write, append through the
+synchronous <a class="xref" href="Metatron.IEventWriter.html">IEventWriter</a> directly.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.IEventWriter.html">IEventWriter</a></dt>
+      <dd><p>The synchronous, durable write port of the log: appends one event, assigning a globally monotonic
+<a class="xref" href="Metatron.EventEnvelope.html#Metatron_EventEnvelope_Sequence">Sequence</a>, and returns the stamped envelope. This is the system-of-record
+write — it blocks until durable and may throw on a real failure. The non-blocking, never-throws
+hot-path capture sink (<a class="xref" href="Metatron.IEventSink.html">IEventSink</a>) drains into an <a class="xref" href="Metatron.IEventWriter.html">IEventWriter</a> behind the
+scenes (ADR-0002 sink discipline). Metatron ADR-0001.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.IIdGenerator.html">IIdGenerator</a></dt>
+      <dd><p>Mints opaque, unique event identifiers. Ids enter the core only through this port so the foundation
+never calls a non-deterministic factory (<code>Guid.NewGuid</code> is banned in <code>Metatron</code>); a
+deterministic generator is injected for replay and tests. Metatron ADR-0001.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.IKeyLookup.html">IKeyLookup</a></dt>
+      <dd><p>An <a class="xref" href="Metatron.IKeyProvider.html">IKeyProvider</a> that can also report whether a key <b>already exists</b>, and return it, without ever
+creating key material (Metatron ADR-0100). <a class="xref" href="Metatron.IKeyProvider.html#Metatron_IKeyProvider_GetOrCreateKey_System_String_System_Int32_">GetOrCreateKey(string, int)</a> mints on first use, so a reader
+that opens another machine's or another user's log through it would quietly leave a junk key behind under that
+log's name and break determinism for every later reader. This capability is the read-only way to ask.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.IKeyProvider.html">IKeyProvider</a></dt>
+      <dd><p>Supplies secret key material (the database encryption key, HMAC keys) from a secure OS-backed store,
+minting a fresh random key on first use. The key never enters the event log or the diagnostic trace
+(Metatron ADR-0001). Implementations back this with the OS keychain / DPAPI / libsecret.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.ILogSink.html">ILogSink</a></dt>
+      <dd><p>The foundation's structured diagnostic-logging port (Metatron ADR-0001). The core writes operational
+diagnostics here instead of touching <code>Console</code> (banned); the composition root supplies a concrete
+sink. Distinct from the event log (system of record) and the NDJSON trace (event projection).</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.IPayloadCodec.html">IPayloadCodec</a></dt>
+      <dd><p>Transforms an opaque payload's bytes for at-rest storage — typically compression — behind a stable,
+per-row <a class="xref" href="Metatron.IPayloadCodec.html#Metatron_IPayloadCodec_CodecId">CodecId</a> marker so a store can mix codecs and always know how to read a row back
+(Metatron ADR-0007). The transform is pure (no I/O); concrete codecs live in adapters, never the core,
+exactly like <a class="xref" href="Metatron.IKeyProvider.html">IKeyProvider</a>. Metatron never inspects the bytes — it only encodes/decodes them.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.IRevocableKeyProvider.html">IRevocableKeyProvider</a></dt>
+      <dd><p>An <a class="xref" href="Metatron.IKeyProvider.html">IKeyProvider</a> that can also <b>destroy</b> key material, enabling <em>propagating</em>
+crypto-erasure (Metatron ADR-0061): destroying an external key-encryption key renders every copy of the
+data it wrapped — live database, WAL, replicas, backups, pre-erasure snapshots — cryptographically
+unrecoverable, not just the in-database copy a local shred reaches. Pure core, no vendor dependency
+(ADR-0001); a backing store advertises the capability at run time via <a class="xref" href="Metatron.IRevocableKeyProvider.html#Metatron_IRevocableKeyProvider_CanRevoke">CanRevoke</a>, and the
+store checks it before attempting propagation and fails loud when it is unavailable — never a silent
+downgrade to a local-only shred (the key-provider &quot;fail closed, never silently weaker&quot; rule).</p>
+</dd>
+    </dl>
+    <h3 id="enums">
+Enums
+</h3>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.LogLevel.html">LogLevel</a></dt>
+      <dd><p>Severity of an <a class="xref" href="Metatron.ILogSink.html">ILogSink</a> entry.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.RevocationUnavailableReason.html">RevocationUnavailableReason</a></dt>
+      <dd><p>Why a propagating crypto-erasure request (Metatron ADR-0061) could not be honored, so a consumer can
+branch on the cause without string-matching the message.</p>
+</dd>
+    </dl>
+
+
+</article>
+
+        <div class="contribution d-print-none">
+        </div>
+
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Metatron · <a href="https://opensource.org/license/mit">MIT License</a> · <a href="https://github.com/Architekt909/Metatron">GitHub</a> · made by <a href="https://jeffweinstein.net">Jeff Weinstein</a> · <a href="https://lockgroove.dev">lockgroove.dev</a> · <a href="https://imaginationcompiler.com">imaginationcompiler.com</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

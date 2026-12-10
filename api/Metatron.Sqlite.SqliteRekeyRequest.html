@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>Class SqliteRekeyRequest | Metatron </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Class SqliteRekeyRequest | Metatron ">
+      
+      <meta name="description" content="The inputs to a faithful, identity-preserving ledger re-key (Metatron ADR-0075): the current key material needed to open and verify the source, and the new key material to seal the target under. A re-key rotates all three of Metatron&#39;s independent key layers at once — the whole-DB at-rest password, the crypto-shredding payload master that wraps per-stream data keys, and the tamper-evident chain HMAC key — while preserving event identity exactly (id, sequence, timestamp, stream, correlation/causation, schema version and payload plaintext are unchanged).">
+      <link rel="icon" href="../favicon.ico">
+      <link rel="stylesheet" href="../public/docfx.min.css">
+      <link rel="stylesheet" href="../public/main.css">
+      <meta name="docfx:navrel" content="../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../">
+      
+      
+      
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="ManagedReference">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../index.html">
+            <img id="logo" class="svg" src="../logo.svg" alt="Metatron">
+            Metatron
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="Metatron.Sqlite.SqliteRekeyRequest">
+
+
+
+  <h1 id="Metatron_Sqlite_SqliteRekeyRequest" data-uid="Metatron.Sqlite.SqliteRekeyRequest" class="text-break">
+    <span dir="auto">Class SqliteRekeyRequest</span>
+  
+  </h1>
+
+  <div class="facts text-secondary">
+    <dl><dt>Namespace</dt><dd><a class="xref" href="Metatron.html">Metatron</a>.<a class="xref" href="Metatron.Sqlite.html">Sqlite</a></dd></dl>
+  <dl><dt>Assembly</dt><dd>Metatron.Sqlite.dll</dd></dl>
+  </div>
+
+  <div class="markdown summary"><p>The inputs to a faithful, identity-preserving ledger re-key (Metatron ADR-0075): the current key material needed
+to open and verify the source, and the new key material to seal the target under. A re-key rotates all three of
+Metatron's independent key layers at once — the whole-DB at-rest password, the crypto-shredding payload master
+that wraps per-stream data keys, and the tamper-evident chain HMAC key — while preserving event identity exactly
+(id, sequence, timestamp, stream, correlation/causation, schema version and payload plaintext are unchanged).</p>
+</div>
+  <div class="markdown conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public sealed record SqliteRekeyRequest : IEquatable&lt;SqliteRekeyRequest&gt;</code></pre>
+  </div>
+
+
+
+
+  <dl class="typelist inheritance">
+    <dt>Inheritance</dt>
+    <dd>
+      <div><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object">object</a></div>
+      <div><span class="xref">SqliteRekeyRequest</span></div>
+    </dd>
+  </dl>
+
+  <dl class="typelist implements">
+    <dt>Implements</dt>
+    <dd>
+      <div><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.iequatable-1">IEquatable</a>&lt;<a class="xref" href="Metatron.Sqlite.SqliteRekeyRequest.html">SqliteRekeyRequest</a>&gt;</div>
+    </dd>
+  </dl>
+
+
+  <dl class="typelist inheritedMembers">
+    <dt>Inherited Members</dt>
+    <dd>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.equals#system-object-equals(system-object)">object.Equals(object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.equals#system-object-equals(system-object-system-object)">object.Equals(object, object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.gethashcode">object.GetHashCode()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.gettype">object.GetType()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.referenceequals">object.ReferenceEquals(object, object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.tostring">object.ToString()</a>
+    </div>
+  </dd></dl>
+
+
+
+
+  <h2 id="Metatron_Sqlite_SqliteRekeyRequest_remarks">Remarks</h2>
+  <div class="markdown level0 remarks"><p>Supply the providers that match how the source store was opened: a keyed chain (<a class="xref" href="Metatron.Sqlite.SqliteRekeyRequest.html#Metatron_Sqlite_SqliteRekeyRequest_CurrentChainKeyProvider">CurrentChainKeyProvider</a>)
+and/or encrypted payloads (<a class="xref" href="Metatron.Sqlite.SqliteRekeyRequest.html#Metatron_Sqlite_SqliteRekeyRequest_CurrentPayloadKeyProvider">CurrentPayloadKeyProvider</a>) must be given again here, or the source will not
+verify/decode. Omit a provider only if the source never used that layer. <a class="xref" href="Metatron.Sqlite.SqliteRekeyRequest.html#Metatron_Sqlite_SqliteRekeyRequest_Target">Target</a>'s <code>DataSource</code> may
+equal <a class="xref" href="Metatron.Sqlite.SqliteRekeyRequest.html#Metatron_Sqlite_SqliteRekeyRequest_Source">Source</a>'s for an in-place re-key (atomic swap); a different path writes a new file and leaves the
+source in place. <a class="xref" href="Metatron.Sqlite.SqliteRekeyRequest.html#Metatron_Sqlite_SqliteRekeyRequest_PriorKeyVersion">PriorKeyVersion</a>/<a class="xref" href="Metatron.Sqlite.SqliteRekeyRequest.html#Metatron_Sqlite_SqliteRekeyRequest_NewKeyVersion">NewKeyVersion</a> are opaque consumer labels echoed back in
+the result (Metatron persists no key-version history — a consumer's own seal is the record).</p>
+</div>
+
+
+  <h2 class="section" id="properties">Properties
+</h2>
+
+
+  <a id="Metatron_Sqlite_SqliteRekeyRequest_AllowUnkeyedChain_" data-uid="Metatron.Sqlite.SqliteRekeyRequest.AllowUnkeyedChain*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_SqliteRekeyRequest_AllowUnkeyedChain" data-uid="Metatron.Sqlite.SqliteRekeyRequest.AllowUnkeyedChain">
+    <span dir="auto">AllowUnkeyedChain</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Explicit opt-in to downgrade a keyed (HMAC) tamper-evident chain to the unkeyed SHA-256 chain during re-key.
+A re-key of a leaked secret is a breach response, so silently weakening tamper-evidence
+— the opposite of the operation's intent — must be a deliberate choice, never the result of simply forgetting
+to pass <a class="xref" href="Metatron.Sqlite.SqliteRekeyRequest.html#Metatron_Sqlite_SqliteRekeyRequest_NewChainKeyProvider">NewChainKeyProvider</a>. When <a class="xref" href="Metatron.Sqlite.SqliteRekeyRequest.html#Metatron_Sqlite_SqliteRekeyRequest_CurrentChainKeyProvider">CurrentChainKeyProvider</a> is supplied (a keyed
+source) but <a class="xref" href="Metatron.Sqlite.SqliteRekeyRequest.html#Metatron_Sqlite_SqliteRekeyRequest_NewChainKeyProvider">NewChainKeyProvider</a> is null, re-key refuses unless this is true. Mirrors
+<code>SqliteDatabaseOptions.AllowUnencryptedAtRest</code> for the at-rest layer. Default false.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public bool AllowUnkeyedChain { get; init; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <a id="Metatron_Sqlite_SqliteRekeyRequest_CurrentChainKeyProvider_" data-uid="Metatron.Sqlite.SqliteRekeyRequest.CurrentChainKeyProvider*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_SqliteRekeyRequest_CurrentChainKeyProvider" data-uid="Metatron.Sqlite.SqliteRekeyRequest.CurrentChainKeyProvider">
+    <span dir="auto">CurrentChainKeyProvider</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>The current chain HMAC key provider (the one the source was written with). Null if the source used the unkeyed chain.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public IKeyProvider? CurrentChainKeyProvider { get; init; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Metatron.IKeyProvider.html">IKeyProvider</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <a id="Metatron_Sqlite_SqliteRekeyRequest_CurrentPayloadKeyProvider_" data-uid="Metatron.Sqlite.SqliteRekeyRequest.CurrentPayloadKeyProvider*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_SqliteRekeyRequest_CurrentPayloadKeyProvider" data-uid="Metatron.Sqlite.SqliteRekeyRequest.CurrentPayloadKeyProvider">
+    <span dir="auto">CurrentPayloadKeyProvider</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>The current crypto-shredding payload key provider. Null if the source stored payloads unencrypted.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public IKeyProvider? CurrentPayloadKeyProvider { get; init; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Metatron.IKeyProvider.html">IKeyProvider</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <a id="Metatron_Sqlite_SqliteRekeyRequest_NewChainKeyProvider_" data-uid="Metatron.Sqlite.SqliteRekeyRequest.NewChainKeyProvider*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_SqliteRekeyRequest_NewChainKeyProvider" data-uid="Metatron.Sqlite.SqliteRekeyRequest.NewChainKeyProvider">
+    <span dir="auto">NewChainKeyProvider</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>The new chain HMAC key provider to re-chain the log under. Null re-chains under the unkeyed chain.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public IKeyProvider? NewChainKeyProvider { get; init; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Metatron.IKeyProvider.html">IKeyProvider</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <a id="Metatron_Sqlite_SqliteRekeyRequest_NewKeyVersion_" data-uid="Metatron.Sqlite.SqliteRekeyRequest.NewKeyVersion*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_SqliteRekeyRequest_NewKeyVersion" data-uid="Metatron.Sqlite.SqliteRekeyRequest.NewKeyVersion">
+    <span dir="auto">NewKeyVersion</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Optional opaque label for the key version being rotated to — echoed in <a class="xref" href="Metatron.Sqlite.SqliteRekeyResult.html">SqliteRekeyResult</a>, never persisted by Metatron.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public string? NewKeyVersion { get; init; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <a id="Metatron_Sqlite_SqliteRekeyRequest_NewPayloadKeyProvider_" data-uid="Metatron.Sqlite.SqliteRekeyRequest.NewPayloadKeyProvider*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_SqliteRekeyRequest_NewPayloadKeyProvider" data-uid="Metatron.Sqlite.SqliteRekeyRequest.NewPayloadKeyProvider">
+    <span dir="auto">NewPayloadKeyProvider</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>The new crypto-shredding payload key provider to re-wrap per-stream data keys under. Null leaves payloads unencrypted.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public IKeyProvider? NewPayloadKeyProvider { get; init; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Metatron.IKeyProvider.html">IKeyProvider</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <a id="Metatron_Sqlite_SqliteRekeyRequest_PayloadCodec_" data-uid="Metatron.Sqlite.SqliteRekeyRequest.PayloadCodec*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_SqliteRekeyRequest_PayloadCodec" data-uid="Metatron.Sqlite.SqliteRekeyRequest.PayloadCodec">
+    <span dir="auto">PayloadCodec</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>The payload compression codec the source was written with (e.g. <code>ZstdPayloadCodec</code>), or null if payloads
+were stored uncompressed. Required to decode compressed-then-encrypted payloads during the fail-closed
+re-verification (the decode gate). It is not key material and is unchanged by the re-key — the same codec is
+used to read the source and the rebuilt target.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public IPayloadCodec? PayloadCodec { get; init; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Metatron.IPayloadCodec.html">IPayloadCodec</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <a id="Metatron_Sqlite_SqliteRekeyRequest_PriorKeyVersion_" data-uid="Metatron.Sqlite.SqliteRekeyRequest.PriorKeyVersion*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_SqliteRekeyRequest_PriorKeyVersion" data-uid="Metatron.Sqlite.SqliteRekeyRequest.PriorKeyVersion">
+    <span dir="auto">PriorKeyVersion</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Optional opaque label for the key version being rotated from — echoed in <a class="xref" href="Metatron.Sqlite.SqliteRekeyResult.html">SqliteRekeyResult</a>, never persisted by Metatron.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public string? PriorKeyVersion { get; init; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <a id="Metatron_Sqlite_SqliteRekeyRequest_Source_" data-uid="Metatron.Sqlite.SqliteRekeyRequest.Source*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_SqliteRekeyRequest_Source" data-uid="Metatron.Sqlite.SqliteRekeyRequest.Source">
+    <span dir="auto">Source</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>How to open the current (source) ledger: its data source path and current at-rest password.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public required SqliteDatabaseOptions Source { get; init; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Metatron.Sqlite.SqliteDatabaseOptions.html">SqliteDatabaseOptions</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <a id="Metatron_Sqlite_SqliteRekeyRequest_Target_" data-uid="Metatron.Sqlite.SqliteRekeyRequest.Target*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_SqliteRekeyRequest_Target" data-uid="Metatron.Sqlite.SqliteRekeyRequest.Target">
+    <span dir="auto">Target</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>The target ledger options: its data source path (may equal <a class="xref" href="Metatron.Sqlite.SqliteRekeyRequest.html#Metatron_Sqlite_SqliteRekeyRequest_Source">Source</a>'s for in-place) and the new at-rest password.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public required SqliteDatabaseOptions Target { get; init; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Metatron.Sqlite.SqliteDatabaseOptions.html">SqliteDatabaseOptions</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+</article>
+
+        <div class="contribution d-print-none">
+        </div>
+
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Metatron · <a href="https://opensource.org/license/mit">MIT License</a> · <a href="https://github.com/Architekt909/Metatron">GitHub</a> · made by <a href="https://jeffweinstein.net">Jeff Weinstein</a> · <a href="https://lockgroove.dev">lockgroove.dev</a> · <a href="https://imaginationcompiler.com">imaginationcompiler.com</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

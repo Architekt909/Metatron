@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>Record an AI agent&#39;s run | Metatron </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Record an AI agent&#39;s run | Metatron ">
+      
+      
+      <link rel="icon" href="../../favicon.ico">
+      <link rel="stylesheet" href="../../public/docfx.min.css">
+      <link rel="stylesheet" href="../../public/main.css">
+      <meta name="docfx:navrel" content="../../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../../">
+      
+      
+      
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../../index.html">
+            <img id="logo" class="svg" src="../../logo.svg" alt="Metatron">
+            Metatron
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+<h1 id="record-an-ai-agents-run">Record an AI agent's run</h1>
+
+<p>You run an AI agent: it thinks, calls tools, reads results and answers. When it does something surprising, you want
+to see exactly what it did, step by step. When it crashes, you want to resume. When you change its code, you want a
+test that fails if a recorded run now plays out differently. Record the run as an event stream.</p>
+<p>The code comes from <a href="https://github.com/Architekt909/Metatron/tree/main/samples/16-agent-run">sample 16</a>.</p>
+<h2 id="steps">Steps</h2>
+<h3 id="1-record-each-step-as-an-event-linked-to-its-cause">1. Record each step as an event, linked to its cause</h3>
+<p>The whole run is one stream. Every event carries two ids from the envelope:</p>
+<ul>
+<li><code>CorrelationId</code>: which run the event belongs to. Here it is the run id.</li>
+<li><code>CausationId</code>: the id of the event that directly caused this one. Here it is the previous step.</li>
+</ul>
+<p>A small recorder stamps both and remembers the id the store returned:</p>
+<pre><code class="lang-csharp">public void Append(string kind, string payload)
+{
+    var envelope = store.Append(new EventData
+    {
+        StreamId = runId,
+        Kind = kind,
+        Payload = payload,
+        SchemaVersion = 1,
+        CorrelationId = runId,
+        CausationId = _previousEventId, // null for the first event; the prior event's Id thereafter
+    });
+    _previousEventId = envelope.Id;
+}
+</code></pre>
+<p>The store assigns each event's id, sequence and time when it appends, and returns them in the envelope. Metatron
+never reads the payload: the shape of a thought or a tool call is yours.</p>
+<p><code>ReadByCorrelation(runId)</code> later returns every event of the run, across streams, through an index.
+<code>ReadById(causationId)</code> fetches the cause of an event, so you can follow a chain of causes back, step by step.</p>
+<h3 id="2-resume-after-a-crash">2. Resume after a crash</h3>
+<p>The log is on disk, so a new process reads the run's stream and folds it back into the run's state:</p>
+<pre><code class="lang-csharp">runEvents = store.ReadStream(runId);
+resumed = Fold(runEvents);
+</code></pre>
+<p>The fold is a plain loop over the stream's events:</p>
+<pre><code class="lang-csharp">static AgentRunProjection Fold(IEnumerable&lt;EventEnvelope&gt; events)
+{
+    var run = new AgentRunProjection();
+    foreach (var e in events)
+        run.Apply(e);
+    return run;
+}
+</code></pre><h3 id="3-see-what-the-agent-knew-at-step-n">3. See what the agent knew at step N</h3>
+<p>Fold only the events up to a sequence:</p>
+<pre><code class="lang-csharp">var atStep3 = Fold(runEvents.Where(e =&gt; e.Sequence &lt;= 3));
+</code></pre>
+<p>This is time travel for one stream. <a href="time-travel.html">Look at the past</a> covers the whole-log version.</p>
+<h3 id="4-turn-the-run-into-a-regression-test">4. Turn the run into a regression test</h3>
+<p>Write the run as a trace and compare a later run against it. The model's wording differs on every honest run, so
+the mask ignores the payloads of the <code>agent.thought.v1</code> kind and compares everything else:</p>
+<pre><code class="lang-csharp">var trace = ReplayOracle.ToTrace(runEvents);
+var fromTrace = ReplayOracle.FromTrace(trace);
+var mask = new TraceMask { MaskedPayloadKinds = [AgentRunKinds.Thought] }; // the LLM-output rule
+</code></pre>
+<p><a href="test-your-code.html">Test code that uses Metatron</a> shows how to commit the trace as a golden file.</p>
+<h2 id="pitfalls">Pitfalls</h2>
+<ul>
+<li><strong>Model output inside the fold.</strong> The fold must give the same state every time, so it must never call the model.
+Record the model's output as an event when it happens, and fold the event.</li>
+<li><strong>Secrets in the envelope.</strong> Prompts, tool inputs and outputs can hold code, keys or user data. Keep them in the
+payload, which payload encryption covers, and keep stream ids, kinds and metadata free of secrets.</li>
+<li><strong>Masking more than the model's output.</strong> Mask only the kinds whose payload truly varies. Tool calls and their
+results should match exactly.</li>
+<li><strong>One run per stream.</strong> A stream per run keeps a resume and a time travel cheap: they read one stream, not the
+whole log.</li>
+</ul>
+<h2 id="read-next">Read next</h2>
+<ul>
+<li><a href="audit-log.html">An audit log someone can trust</a>: prove that nobody changed the run afterwards.</li>
+<li><a href="forget-a-users-data.html">Forget a user's data</a>: remove one user's runs.</li>
+<li>The design: <a href="https://github.com/Architekt909/Metatron/blob/main/docs/adr/0011-envelope-correlation-causation-metadata.md">ADR-0011</a>
+(correlation and causation ids).</li>
+</ul>
+
+</article>
+
+        <div class="contribution d-print-none">
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Metatron · <a href="https://opensource.org/license/mit">MIT License</a> · <a href="https://github.com/Architekt909/Metatron">GitHub</a> · made by <a href="https://jeffweinstein.net">Jeff Weinstein</a> · <a href="https://lockgroove.dev">lockgroove.dev</a> · <a href="https://imaginationcompiler.com">imaginationcompiler.com</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

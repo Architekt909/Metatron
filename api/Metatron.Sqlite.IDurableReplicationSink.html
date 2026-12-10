@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>Interface IDurableReplicationSink | Metatron </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Interface IDurableReplicationSink | Metatron ">
+      
+      <meta name="description" content="Durable destination for the encrypted store&#39;s physical bytes (Metatron ADR-0029) — the substrate-level port the replication pump ships to and that  reads back. It deals in opaque byte segments, never EventEnvelopes: shipping the physical SQLite file/WAL bytes preserves at-rest encryption (ADR-0018) and the tamper-evident chain (hashed over the stored ciphertext, ADR-0017) byte-for-byte, whereas a logical event sink would re-chain on restore and leak plaintext. So this is a substrate concern living in Metatron.Sqlite, and the pure core never sees these bytes.">
+      <link rel="icon" href="../favicon.ico">
+      <link rel="stylesheet" href="../public/docfx.min.css">
+      <link rel="stylesheet" href="../public/main.css">
+      <meta name="docfx:navrel" content="../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../">
+      
+      
+      
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="ManagedReference">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../index.html">
+            <img id="logo" class="svg" src="../logo.svg" alt="Metatron">
+            Metatron
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="Metatron.Sqlite.IDurableReplicationSink">
+
+
+
+  <h1 id="Metatron_Sqlite_IDurableReplicationSink" data-uid="Metatron.Sqlite.IDurableReplicationSink" class="text-break">
+    <span dir="auto">Interface IDurableReplicationSink</span>
+  
+  </h1>
+
+  <div class="facts text-secondary">
+    <dl><dt>Namespace</dt><dd><a class="xref" href="Metatron.html">Metatron</a>.<a class="xref" href="Metatron.Sqlite.html">Sqlite</a></dd></dl>
+  <dl><dt>Assembly</dt><dd>Metatron.Sqlite.dll</dd></dl>
+  </div>
+
+  <div class="markdown summary"><p>Durable destination for the encrypted store's physical bytes (Metatron ADR-0029) — the substrate-level port
+the replication pump ships to and that <a class="xref" href="Metatron.Sqlite.SqliteEventStore.html#Metatron_Sqlite_SqliteEventStore_RestoreFromArchiveAsync_Metatron_Sqlite_SqliteDatabaseOptions_System_Threading_CancellationToken_">RestoreFromArchiveAsync(SqliteDatabaseOptions, CancellationToken)</a> reads back. It deals
+in opaque byte segments, never <code>EventEnvelope</code>s: shipping the physical SQLite file/WAL bytes preserves
+at-rest encryption (ADR-0018) and the tamper-evident chain (hashed over the stored ciphertext, ADR-0017)
+byte-for-byte, whereas a logical event sink would re-chain on restore and leak plaintext. So this is a
+substrate concern living in <code>Metatron.Sqlite</code>, and the pure core never sees these bytes.</p>
+</div>
+  <div class="markdown conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public interface IDurableReplicationSink</code></pre>
+  </div>
+
+
+
+
+
+
+
+
+
+
+
+  <h2 id="Metatron_Sqlite_IDurableReplicationSink_remarks">Remarks</h2>
+  <div class="markdown level0 remarks"><p>
+The unit is a <b>generation</b>: a base snapshot of the database file plus the run of write-ahead-log frame
+bytes produced after it, until the next checkpoint resets the WAL and opens a new generation. A
+<code>generation</code> id is an opaque string the pump mints to be <b>ordinal-sortable</b> (ascending
+= oldest→newest) and <b>safe as a path segment</b> (a file-backed sink may use it as a directory name);
+implementations must reject one that is not (fail closed, never traverse).
+</p>
+<p>
+Restore reconstructs the database from the newest generation that has a base and is complete (a generation with no
+manifest must reach the head the nearest older manifest records, see <a class="xref" href="Metatron.Sqlite.IDurableReplicationSink.html#Metatron_Sqlite_IDurableReplicationSink_ReadManifestAsync_System_String_System_Threading_CancellationToken_">ReadManifestAsync(string, CancellationToken)</a>): it stages the
+base bytes as a
+database file and the concatenated frame bytes as its <code>-wal</code>, lets SQLite apply them and folds them into that
+one file, so frame bytes must be readable back concatenated in the exact order they were appended. Implementations
+should make a put/append durable before the returned task completes.
+</p>
+</div>
+
+
+  <h2 class="section" id="methods">Methods
+</h2>
+
+
+  <a id="Metatron_Sqlite_IDurableReplicationSink_AppendFramesAsync_" data-uid="Metatron.Sqlite.IDurableReplicationSink.AppendFramesAsync*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_IDurableReplicationSink_AppendFramesAsync_System_String_System_ReadOnlyMemory_System_Byte__System_Threading_CancellationToken_" data-uid="Metatron.Sqlite.IDurableReplicationSink.AppendFramesAsync(System.String,System.ReadOnlyMemory{System.Byte},System.Threading.CancellationToken)">
+    <span dir="auto">AppendFramesAsync(string, ReadOnlyMemory&lt;byte&gt;, CancellationToken)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Appends a contiguous run of physical WAL bytes to <code class="paramref">generation</code>, in shipping order.
+Concatenating every appended run for a generation must reproduce its <code>-wal</code> bytes exactly. Frames
+stay an in-memory segment (not a <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.io.stream">Stream</a> like the base): a run is bounded by the
+rotation threshold and is captured under the store's write gate before it ships, so there is no
+unbounded array to stream here (ADR-0072).</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">Task AppendFramesAsync(string generation, ReadOnlyMemory&lt;byte&gt; frames, CancellationToken cancellationToken = default)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>generation</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+    <dt><code>frames</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.readonlymemory-1">ReadOnlyMemory</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.byte">byte</a>&gt;</dt>
+    <dd></dd>
+    <dt><code>cancellationToken</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken">CancellationToken</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.task">Task</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Metatron_Sqlite_IDurableReplicationSink_ListGenerationsAsync_" data-uid="Metatron.Sqlite.IDurableReplicationSink.ListGenerationsAsync*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_IDurableReplicationSink_ListGenerationsAsync_System_Threading_CancellationToken_" data-uid="Metatron.Sqlite.IDurableReplicationSink.ListGenerationsAsync(System.Threading.CancellationToken)">
+    <span dir="auto">ListGenerationsAsync(CancellationToken)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>The generations present, in ascending (oldest-first) order; the last is the newest. Empty when nothing
+has been replicated yet (a fresh restore target).</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">Task&lt;IReadOnlyList&lt;string&gt;&gt; ListGenerationsAsync(CancellationToken cancellationToken = default)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>cancellationToken</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken">CancellationToken</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1">Task</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1">IReadOnlyList</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a>&gt;&gt;</dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Metatron_Sqlite_IDurableReplicationSink_OpenBaseAsync_" data-uid="Metatron.Sqlite.IDurableReplicationSink.OpenBaseAsync*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_IDurableReplicationSink_OpenBaseAsync_System_String_System_Threading_CancellationToken_" data-uid="Metatron.Sqlite.IDurableReplicationSink.OpenBaseAsync(System.String,System.Threading.CancellationToken)">
+    <span dir="auto">OpenBaseAsync(string, CancellationToken)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Opens a readable stream over the base snapshot bytes for <code class="paramref">generation</code>, or
+<a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a> if it has none. Return a base only once its whole snapshot is stored: a first put that failed
+or was cut off before then must leave none. A put can still fail after it stored the whole snapshot (for example,
+when making it durable), and then this may return it. Streamed so restore copies a full-sized base in bounded
+chunks (no whole-file array, ADR-0072). The caller owns and disposes the returned stream.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">Task&lt;Stream?&gt; OpenBaseAsync(string generation, CancellationToken cancellationToken = default)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>generation</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+    <dt><code>cancellationToken</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken">CancellationToken</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1">Task</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.io.stream">Stream</a>&gt;</dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Metatron_Sqlite_IDurableReplicationSink_PutBaseAsync_" data-uid="Metatron.Sqlite.IDurableReplicationSink.PutBaseAsync*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_IDurableReplicationSink_PutBaseAsync_System_String_System_IO_Stream_System_Threading_CancellationToken_" data-uid="Metatron.Sqlite.IDurableReplicationSink.PutBaseAsync(System.String,System.IO.Stream,System.Threading.CancellationToken)">
+    <span dir="auto">PutBaseAsync(string, Stream, CancellationToken)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Stores (replacing any prior content for that generation) the base database snapshot that opens
+<code class="paramref">generation</code>, reading it from <code class="paramref">snapshot</code> until end-of-stream. Called
+once per generation, before any frames for it. The base is streamed rather than handed over as one
+array (Metatron ADR-0072): a full-sized database has no ~2 GB / Large-Object-Heap ceiling, and the
+source reads it off the write gate, so implementations should copy in bounded chunks (e.g.
+<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.io.stream.copytoasync#system-io-stream-copytoasync(system-io-stream-system-threading-cancellationtoken)">CopyToAsync(Stream, CancellationToken)</a>) and never materialize the whole snapshot.
+The caller owns and disposes <code class="paramref">snapshot</code> after this returns.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">Task PutBaseAsync(string generation, Stream snapshot, CancellationToken cancellationToken = default)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>generation</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+    <dt><code>snapshot</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.io.stream">Stream</a></dt>
+    <dd></dd>
+    <dt><code>cancellationToken</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken">CancellationToken</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.task">Task</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Metatron_Sqlite_IDurableReplicationSink_PutManifestAsync_" data-uid="Metatron.Sqlite.IDurableReplicationSink.PutManifestAsync*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_IDurableReplicationSink_PutManifestAsync_System_String_Metatron_Sqlite_ReplicationManifest_System_Threading_CancellationToken_" data-uid="Metatron.Sqlite.IDurableReplicationSink.PutManifestAsync(System.String,Metatron.Sqlite.ReplicationManifest,System.Threading.CancellationToken)">
+    <span dir="auto">PutManifestAsync(string, ReplicationManifest, CancellationToken)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Records the completeness watermark for <code class="paramref">generation</code>: the highest event sequence a full
+restore of it must reach, and the write-ahead log bytes shipped for it so far
+(<a class="xref" href="Metatron.Sqlite.ReplicationManifest.html#Metatron_Sqlite_ReplicationManifest_CommittedWalBytes">CommittedWalBytes</a>) (Metatron ADR-0053). Persist every
+property of <code class="paramref">manifest</code>. Optional: the default is a no-op, but a sink that does not
+persist it forfeits the incomplete-restore fail-closed guard, and the floor that passes over a restarted
+generation's base taken before its frames: a base-only or frame-lost restore would not be detected and could come
+up at an older, internally-consistent state. Implement it (and
+<a class="xref" href="Metatron.Sqlite.IDurableReplicationSink.html#Metatron_Sqlite_IDurableReplicationSink_ReadManifestAsync_System_String_System_Threading_CancellationToken_">ReadManifestAsync(string, CancellationToken)</a>) to gain that protection. Persist it as durably as the base/frames.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">Task PutManifestAsync(string generation, ReplicationManifest manifest, CancellationToken cancellationToken = default)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>generation</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+    <dt><code>manifest</code> <a class="xref" href="Metatron.Sqlite.ReplicationManifest.html">ReplicationManifest</a></dt>
+    <dd></dd>
+    <dt><code>cancellationToken</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken">CancellationToken</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.task">Task</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Metatron_Sqlite_IDurableReplicationSink_ReadFramesAsync_" data-uid="Metatron.Sqlite.IDurableReplicationSink.ReadFramesAsync*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_IDurableReplicationSink_ReadFramesAsync_System_String_System_Threading_CancellationToken_" data-uid="Metatron.Sqlite.IDurableReplicationSink.ReadFramesAsync(System.String,System.Threading.CancellationToken)">
+    <span dir="auto">ReadFramesAsync(string, CancellationToken)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Every appended frame byte for <code class="paramref">generation</code>, concatenated in append order
+(an empty array when none were appended).</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">Task&lt;byte[]&gt; ReadFramesAsync(string generation, CancellationToken cancellationToken = default)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>generation</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+    <dt><code>cancellationToken</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken">CancellationToken</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1">Task</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.byte">byte</a>[]&gt;</dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Metatron_Sqlite_IDurableReplicationSink_ReadManifestAsync_" data-uid="Metatron.Sqlite.IDurableReplicationSink.ReadManifestAsync*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_IDurableReplicationSink_ReadManifestAsync_System_String_System_Threading_CancellationToken_" data-uid="Metatron.Sqlite.IDurableReplicationSink.ReadManifestAsync(System.String,System.Threading.CancellationToken)">
+    <span dir="auto">ReadManifestAsync(string, CancellationToken)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>The recorded <a class="xref" href="Metatron.Sqlite.ReplicationManifest.html">ReplicationManifest</a> for <code class="paramref">generation</code>, or <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a>
+when the sink persists none. A null makes restore proceed without the manifest's checks, holding the generation
+only to the floor an older generation's manifest records; that is distinct from a manifest that is present and
+shows the restored head fell short, which fails closed (ADR-0053).</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">Task&lt;ReplicationManifest?&gt; ReadManifestAsync(string generation, CancellationToken cancellationToken = default)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>generation</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+    <dt><code>cancellationToken</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken">CancellationToken</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1">Task</a>&lt;<a class="xref" href="Metatron.Sqlite.ReplicationManifest.html">ReplicationManifest</a>&gt;</dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+
+</article>
+
+        <div class="contribution d-print-none">
+        </div>
+
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Metatron · <a href="https://opensource.org/license/mit">MIT License</a> · <a href="https://github.com/Architekt909/Metatron">GitHub</a> · made by <a href="https://jeffweinstein.net">Jeff Weinstein</a> · <a href="https://lockgroove.dev">lockgroove.dev</a> · <a href="https://imaginationcompiler.com">imaginationcompiler.com</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

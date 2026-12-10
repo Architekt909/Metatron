@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>Use your own key source | Metatron </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Use your own key source | Metatron ">
+      
+      
+      <link rel="icon" href="../../favicon.ico">
+      <link rel="stylesheet" href="../../public/docfx.min.css">
+      <link rel="stylesheet" href="../../public/main.css">
+      <meta name="docfx:navrel" content="../../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../../">
+      
+      
+      
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../../index.html">
+            <img id="logo" class="svg" src="../../logo.svg" alt="Metatron">
+            Metatron
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+<h1 id="use-your-own-key-source">Use your own key source</h1>
+
+<p>Your app runs where there is no operating system key store, such as a container, a CI job or a server with no
+desktop keyring. But your platform already hands you a secret: an environment variable, a vault, a key management
+service. <a class="xref" href="../../api/Metatron.Sqlite.DelegateKeyProvider.html">DelegateKeyProvider</a> turns any function that returns key bytes into a key provider,
+so you do not have to write a provider class.</p>
+<p>The code comes from <a href="https://github.com/Architekt909/Metatron/tree/main/samples/19-delegate-key-provider">sample 19</a>.</p>
+<h2 id="what-a-key-provider-must-do">What a key provider must do</h2>
+<p>Metatron asks a key provider for keys by name, such as <code>metatron-chain</code> for the hash chain. Whatever backs the
+provider must keep two promises:</p>
+<ul>
+<li><strong>The same name always gives the same key.</strong> The file's encryption, the chain and the payload keys all depend on
+it. A different key on the next start means the data cannot be read, or the chain no longer verifies.</li>
+<li><strong>It fails closed.</strong> If the secret is missing, throw. Never return a made-up key.</li>
+</ul>
+<p>The OS key store providers keep these promises themselves. With a <code>DelegateKeyProvider</code>, your function keeps them.</p>
+<h2 id="steps">Steps</h2>
+<h3 id="1-write-the-resolver">1. Write the resolver</h3>
+<p>The sample reads one 256-bit master secret from an environment variable and derives a separate key for each name
+with HKDF (the HMAC-based key derivation function in <code>System.Security.Cryptography</code>). The same master and name
+always give the same key:</p>
+<pre><code class="lang-csharp">static byte[] Resolve(string name, int sizeInBytes)
+{
+    var base64 = Environment.GetEnvironmentVariable(EnvVar)
+        ?? throw new InvalidOperationException(
+            $&quot;{EnvVar} is not set: refusing to open the store without key material (fail closed).&quot;);
+    byte[] master;
+    try
+    {
+        master = Convert.FromBase64String(base64);
+    }
+    catch (FormatException ex)
+    {
+        throw new InvalidOperationException(
+            $&quot;{EnvVar} is not valid base64: refusing to open the store with malformed key material (fail closed).&quot;, ex);
+    }
+
+    try
+    {
+        // HKDF accepts any input length, even zero bytes, so check the length here: base64 of only spaces decodes to
+        // nothing, and HKDF would derive keys that anyone can compute.
+        if (master.Length &lt; MasterSecretBytes)
+            throw new InvalidOperationException(
+                $&quot;{EnvVar} decodes to {master.Length} bytes, and it must hold at least {MasterSecretBytes} random bytes: &quot; +
+                &quot;refusing to derive keys from a short secret (fail closed).&quot;);
+
+        return HKDF.DeriveKey(HashAlgorithmName.SHA256, master, sizeInBytes, salt: null, info: Encoding.UTF8.GetBytes(name));
+    }
+    finally
+    {
+        CryptographicOperations.ZeroMemory(master);
+    }
+}
+</code></pre>
+<p>It throws with a message that names the variable when the secret is missing, is not base64, or decodes to fewer
+than <code>MasterSecretBytes</code> (32) bytes. Check the length yourself: HKDF accepts any input, even zero bytes, so a
+setting of only spaces would otherwise give keys that anyone can compute.</p>
+<h3 id="2-hand-it-to-the-store">2. Hand it to the store</h3>
+<p>One provider can serve every role, because the store asks for each key under its own name:</p>
+<pre><code class="lang-csharp">var keyProvider = new DelegateKeyProvider(Resolve);
+</code></pre>
+<p>The provider checks what your function returns. A null result, or one of the wrong size, throws an
+<code>InvalidOperationException</code> that says what went wrong. Exceptions your function throws pass through unchanged.</p>
+<h2 id="pitfalls">Pitfalls</h2>
+<ul>
+<li><strong>Rotating the master secret.</strong> Every derived key changes with it, so existing data no longer opens. Rotating a
+secret is a re-key, not a configuration change.</li>
+<li><strong>The file password.</strong> The sample passes a fixed <code>Password</code> to keep the demo short. In production, get that from
+your secret source too, never from source code.</li>
+<li><strong>Logging the secret.</strong> Do not print the variable or the derived keys, even while you debug.</li>
+<li><strong>Propagating erasure.</strong> A plain <code>DelegateKeyProvider</code> cannot revoke keys, so a crypto-shred stays local to one
+database file. A <code>DelegateKeyProvider</code> wired to a vault with a destroy delegate can revoke, and then a shred
+reaches every copy. See <a href="forget-a-users-data.html">Forget a user's data</a>.</li>
+<li><strong>Keys on a shared machine.</strong> If several apps share one key source, wrap the provider in
+<a class="xref" href="../../api/Metatron.Sqlite.ScopedKeyProvider.html">ScopedKeyProvider</a> to give each app its own key names.</li>
+</ul>
+<h2 id="read-next">Read next</h2>
+<ul>
+<li><a href="replicate-and-restore.html">Replicate to durable storage</a>: a container that restores its database on start.</li>
+<li>The key providers spec, with the contract every provider keeps:
+<a href="https://github.com/Architekt909/Metatron/blob/main/docs/specs/metatron-key-providers.md">metatron-key-providers.md</a>.</li>
+<li>The design: <a href="https://github.com/Architekt909/Metatron/blob/main/docs/adr/0031-delegate-key-provider.md">ADR-0031</a>.</li>
+</ul>
+
+</article>
+
+        <div class="contribution d-print-none">
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Metatron · <a href="https://opensource.org/license/mit">MIT License</a> · <a href="https://github.com/Architekt909/Metatron">GitHub</a> · made by <a href="https://jeffweinstein.net">Jeff Weinstein</a> · <a href="https://lockgroove.dev">lockgroove.dev</a> · <a href="https://imaginationcompiler.com">imaginationcompiler.com</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

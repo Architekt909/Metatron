@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>Namespace Metatron.Testing | Metatron </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Namespace Metatron.Testing | Metatron ">
+      
+      
+      <link rel="icon" href="../favicon.ico">
+      <link rel="stylesheet" href="../public/docfx.min.css">
+      <link rel="stylesheet" href="../public/main.css">
+      <meta name="docfx:navrel" content="../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../">
+      
+      
+      
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="ManagedReference">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../index.html">
+            <img id="logo" class="svg" src="../logo.svg" alt="Metatron">
+            Metatron
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="Metatron.Testing">
+
+  <h1 id="Metatron_Testing" data-uid="Metatron.Testing" class="text-break">Namespace Metatron.Testing</h1>
+  <div class="markdown level0 summary"></div>
+  <div class="markdown level0 conceptual"></div>
+  <div class="markdown level0 remarks"></div>
+
+    <h3 id="classes">
+Classes
+</h3>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.Testing.GoldenFile.html">GoldenFile</a></dt>
+      <dd><p>Committed golden fixtures for the replay oracle (Metatron ADR-0002/ADR-0019): files under
+<code>Golden/_Fixtures/</code> beside the calling test source file (anchored via
+<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.runtime.compilerservices.callerfilepathattribute">CallerFilePathAttribute</a>). Re-baselining is gated behind the
+<code>METATRON_REBASELINE=1</code> environment variable so a golden can only change deliberately —
+never because a test happened to run.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.Testing.InMemoryCheckpointStore.html">InMemoryCheckpointStore</a></dt>
+      <dd><p>A dictionary-backed in-memory <a class="xref" href="Metatron.Projections.ICheckpointStore.html">ICheckpointStore</a> (Metatron ADR-0008). Thread-safe and
+deterministic, mirroring <code>SqliteCheckpointStore</code> semantics (0 when never stored; set is an upsert)
+so the catch-up pump can be exercised from the ports alone.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.Testing.InMemoryConfigStore.html">InMemoryConfigStore</a></dt>
+      <dd><p>A dictionary-backed in-memory <a class="xref" href="Metatron.IConfigStore.html">IConfigStore</a>. Thread-safe.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.Testing.InMemoryEventLog.html">InMemoryEventLog</a></dt>
+      <dd><p>An in-memory, append-only <a class="xref" href="Metatron.IEventWriter.html">IEventWriter</a> + <a class="xref" href="Metatron.IEventLog.html">IEventLog</a> with the same monotonic,
+1-based sequence semantics as the SQLite store — so a consumer can stand up a working event-sourced store
+from Metatron's ports alone, and tests can run with no database. Thread-safe. When a
+<code class="paramref">notifier</code> is supplied, it is signalled after every successful append (ADR-0015),
+mirroring the SQLite store.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.Testing.InMemoryKeyProvider.html">InMemoryKeyProvider</a></dt>
+      <dd><p>An in-memory <a class="xref" href="Metatron.IKeyProvider.html">IKeyProvider</a> for tests/dev. Keys are <b>deterministically derived</b> from the
+name (SHA-256 chain) so runs are reproducible, and cached so the same name always returns the same key.
+NOT for production secrets — there is no OS protection here.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.Testing.InMemoryLogSink.html">InMemoryLogSink</a></dt>
+      <dd><p>An in-memory <a class="xref" href="Metatron.ILogSink.html">ILogSink</a> that captures entries for assertion. Thread-safe.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.Testing.InMemoryLogSink.LogEntry.html">InMemoryLogSink.LogEntry</a></dt>
+      <dd><p>A captured log entry.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.Testing.InMemorySnapshotStore.html">InMemorySnapshotStore</a></dt>
+      <dd><p>A dictionary-backed in-memory <a class="xref" href="Metatron.Snapshots.ISnapshotStore.html">ISnapshotStore</a> (Metatron ADR-0007). Thread-safe and
+deterministic, mirroring <code>SqliteSnapshotStore</code> semantics so a consumer can exercise snapshot + replay
+from the ports alone, and so SQLite-vs-memory parity tests can compare the two.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.Testing.ManualClock.html">ManualClock</a></dt>
+      <dd><p>A deterministic in-memory <a class="xref" href="Metatron.IClock.html">IClock</a>: starts at a fixed instant and only moves when told. Thread-safe.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.Testing.MonotonicIdGenerator.html">MonotonicIdGenerator</a></dt>
+      <dd><p>A deterministic in-memory <a class="xref" href="Metatron.IIdGenerator.html">IIdGenerator</a>: monotonically increasing prefixed ids. Thread-safe: concurrent
+callers never receive the same id.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.Testing.ReplayOracle.html">ReplayOracle</a></dt>
+      <dd><p>The replay oracle as a public API (Metatron ADR-0019): commit a recorded NDJSON trace as a golden;
+CI fails the moment replay behavior drifts. Record with <a class="xref" href="Metatron.Testing.ReplayOracle.html#Metatron_Testing_ReplayOracle_ToTrace_System_Collections_Generic_IEnumerable_Metatron_EventEnvelope__">ToTrace(IEnumerable&lt;EventEnvelope&gt;)</a>, pin with
+<a class="xref" href="Metatron.Testing.ReplayOracle.html#Metatron_Testing_ReplayOracle_VerifyTrace_System_String_System_Collections_Generic_IReadOnlyList_Metatron_EventEnvelope__Metatron_Testing_TraceMask_System_String_">VerifyTrace(string, IReadOnlyList&lt;EventEnvelope&gt;, TraceMask?, string)</a>, fold with <a class="xref" href="Metatron.Testing.ReplayOracle.html#Metatron_Testing_ReplayOracle_Fold__1_System_Collections_Generic_IEnumerable_Metatron_EventEnvelope__System_Func___0__">Fold&lt;TProjection&gt;(IEnumerable&lt;EventEnvelope&gt;, Func&lt;TProjection&gt;)</a>, and pin the resulting state with
+<a class="xref" href="Metatron.Testing.GoldenFile.html#Metatron_Testing_GoldenFile_VerifyText_System_String_System_String_System_String_">VerifyText(string, string, string)</a>. Honest scope: the oracle asserts <b>deterministic fold state</b> —
+events in, projection state out, under injected ports (<a class="xref" href="Metatron.Testing.ManualClock.html">ManualClock</a>,
+<a class="xref" href="Metatron.Testing.MonotonicIdGenerator.html">MonotonicIdGenerator</a>). It cannot assert consumer I/O or the content of
+legitimately nondeterministic payloads (LLM output) — declare those with <a class="xref" href="Metatron.Testing.TraceMask.html">TraceMask</a>
+instead of weakening assertions.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.Testing.TraceMask.html">TraceMask</a></dt>
+      <dd><p>Declared volatility masking for trace comparison (Metatron ADR-0019, codifying the ADR-0002 rule):
+nondeterministic content — an LLM's output payload, wall-clock stamps from a live capture, runtime
+ids — is captured in the trace but deliberately excluded from assertion. Masking is explicit and
+per-field, so a consumer never weakens whole assertions ad hoc to get past one volatile field.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.Testing.UpcastExpectation.html">UpcastExpectation</a></dt>
+      <dd><p>One committed fixture case for event-shape evolution (Metatron ADR-0010): a historical payload exactly
+as it was written (kind + raw JSON) and the current-shape event it must deserialize to through the
+registered upcaster chain.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.Testing.UpcastingFixture.html">UpcastingFixture</a></dt>
+      <dd><p>The regression net for event evolution (Metatron ADR-0010): asserts that a committed corpus of
+old-shape payloads still deserializes through the upcaster chain to the expected current shapes.
+Framework-agnostic — failures throw one exception carrying a per-case report, so the helper plugs into
+any test runner without an assertion-library dependency.</p>
+</dd>
+    </dl>
+
+
+</article>
+
+        <div class="contribution d-print-none">
+        </div>
+
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Metatron · <a href="https://opensource.org/license/mit">MIT License</a> · <a href="https://github.com/Architekt909/Metatron">GitHub</a> · made by <a href="https://jeffweinstein.net">Jeff Weinstein</a> · <a href="https://lockgroove.dev">lockgroove.dev</a> · <a href="https://imaginationcompiler.com">imaginationcompiler.com</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>Save a game (or any app state) | Metatron </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Save a game (or any app state) | Metatron ">
+      
+      
+      <link rel="icon" href="../../favicon.ico">
+      <link rel="stylesheet" href="../../public/docfx.min.css">
+      <link rel="stylesheet" href="../../public/main.css">
+      <meta name="docfx:navrel" content="../../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../../">
+      
+      
+      
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../../index.html">
+            <img id="logo" class="svg" src="../../logo.svg" alt="Metatron">
+            Metatron
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+<h1 id="save-a-game-or-any-app-state">Save a game (or any app state)</h1>
+
+<p>You want the player's progress to survive a quit, a crash or a power cut, and you want to load it back exactly. With
+Metatron there is no separate save file and no &quot;save&quot; button to forget. Every move is an event in the log, and
+loading a save means folding the log back into the game state.</p>
+<p>The code on this page comes from <strong>Slime &amp; Sequence</strong>, the sample game in
+<a href="https://github.com/Architekt909/Metatron/tree/main/samples/DragonSlime">samples/DragonSlime</a>, from the game kit
+that <strong>Ink &amp; Echo</strong> uses, and from <a href="https://github.com/Architekt909/Metatron/tree/main/samples/07-snapshots">sample 07</a>.</p>
+<h2 id="steps">Steps</h2>
+<h3 id="1-open-the-save">1. Open the save</h3>
+<p>A save is one encrypted SQLite file. The store opens it, creates it if it is new, and brings its tables up to date.
+The sample asks a key provider for a 32-byte key under a fixed name, then turns the key into the file's password:</p>
+<pre><code class="lang-csharp">var fullPath = Path.GetFullPath(databasePath);
+var keyDirectory = Path.Combine(Path.GetDirectoryName(fullPath) ?? &quot;.&quot;, KeyDirName);
+
+// Headless key path: a 32-byte key minted on first use and reused thereafter. Hex-encode it into
+// the SQLite passphrase (see the file header for why this bridge is the consumer's call).
+var keyProvider = new UnprotectedFileKeyProvider(keyDirectory);
+var key = keyProvider.GetOrCreateKey(KeyName);
+var password = Convert.ToHexString(key);
+
+var factory = new SqliteConnectionFactory(new SqliteDatabaseOptions
+{
+    DataSource = fullPath,
+    Password = password,
+    Pooling = false, // one process, one session file: pooling buys nothing here
+});
+
+// The constructor opens the connection and applies migrations synchronously; for our own session
+// file that is exactly what we want.
+return new SqliteEventStore(factory, clock, ids);
+</code></pre>
+<p>The first run creates a random key and keeps it. Every later run gets the same key back, so the same file opens.</p>
+<p><code>UnprotectedFileKeyProvider</code> keeps the key in a plain file beside the save, which suits a sample. A shipped game
+should keep the key in the operating system's key store: <a class="xref" href="../../api/Metatron.Sqlite.KeyProviderSelector.html">KeyProviderSelector</a> picks the one
+for the machine it runs on.</p>
+<h3 id="2-load-the-save-fold-the-log">2. Load the save: fold the log</h3>
+<p>The game state is a projection: a class that implements <a class="xref" href="../../api/Metatron.Projections.IProjection.html">IProjection</a> and folds each
+event into its fields. To load, the game makes an empty state and rebuilds it from the log:</p>
+<pre><code class="lang-csharp">using var store = StoreComposition.Open(path, new SystemClock(), new GuidIdGenerator());
+
+// Fold whatever is already in the log. Empty for a new game; the full prior state for a resume.
+var state = new GameProjection();
+new Replayer(store).Rebuild(state);
+</code></pre>
+<p>A new game finds an empty log and gets the starting state. A resumed game gets exactly the state it had when it
+stopped.</p>
+<h3 id="3-play-a-turn-append-then-apply">3. Play a turn: append, then apply</h3>
+<p>The engine collects one turn's events, appends them as one batch, and applies the stored events to the live state:</p>
+<pre><code class="lang-csharp">private void Commit(TurnDraft turn)
+{
+    var stored = _writer.Append(turn.Events);
+    foreach (var envelope in stored)
+        _live.Apply(envelope);
+
+    _lastTurn.AddRange(stored);
+    _lastEventId = stored[^1].Id;
+}
+</code></pre>
+<p>A batch append is all or nothing. A crash in the middle of a turn leaves either the whole turn in the log or none of
+it, never half. The batch also costs one flush to disk, not one per event.</p>
+<p>The live state applies the envelopes the store returned, the same events a later load folds. So the state on screen
+and the state after a reload cannot disagree.</p>
+<h3 id="4-check-the-save-before-you-trust-it">4. Check the save before you trust it</h3>
+<p>Every event is linked into a hash chain, and with a chain key only a key holder can recompute it. Ink &amp; Echo opens
+its saves with a chain key. Before the player continues, it checks the chain and the head anchor, which catches a
+log cut short at the end:</p>
+<pre><code class="lang-csharp">IntegrityReport integrity = store.VerifyIntegrity();
+HeadVerification head = store.VerifyHead();
+</code></pre>
+<p>Its <code>play</code> and <code>replay</code> commands refuse a save that fails either check. <a href="audit-log.html">An audit log someone can trust</a> explains the
+chain.</p>
+<h3 id="5-load-long-saves-faster-with-a-snapshot">5. Load long saves faster with a snapshot</h3>
+<p>Folding the whole log at load is fine while the log is short, but a save that grows for years can make load slow. A snapshot stores a
+projection's state at one sequence, so a load folds only the events after it.</p>
+<p>The projection also implements <a class="xref" href="../../api/Metatron.Snapshots.ISnapshotable.html">ISnapshotable</a>. You choose the byte format of the state:</p>
+<pre><code class="lang-csharp">public byte[] CaptureState()
+{
+    var blob = new byte[StateBytes];
+    BinaryPrimitives.WriteInt64LittleEndian(blob.AsSpan(TotalOffset), Total);
+    BinaryPrimitives.WriteInt64LittleEndian(blob.AsSpan(PositionOffset), Position);
+    return blob;
+}
+
+public void RestoreState(byte[] state)
+{
+    ArgumentNullException.ThrowIfNull(state);
+    // Fail with a message that names the snapshot, not a bare out-of-range read from BinaryPrimitives.
+    if (state.Length != StateBytes)
+    {
+        throw new ArgumentException(
+            $&quot;The '{Name}' snapshot is {state.Length} bytes; this projection's state is exactly {StateBytes} bytes. &quot; +
+            &quot;The snapshot is corrupt or was taken by a different projection.&quot;,
+            nameof(state));
+    }
+
+    Total = BinaryPrimitives.ReadInt64LittleEndian(state.AsSpan(TotalOffset));
+    Position = BinaryPrimitives.ReadInt64LittleEndian(state.AsSpan(PositionOffset));
+}
+</code></pre>
+<p>Save a snapshot now and then, for example when the player reaches a checkpoint:</p>
+<pre><code class="lang-csharp">var atFour = new SnapshotableCounter();
+replayer.RebuildTo(atFour, throughSequence: 4);
+snapshots.Save(new Snapshot
+{
+    ProjectionName = atFour.Name,
+    ThroughSequence = atFour.Position,
+    State = atFour.CaptureState(),
+    CreatedAt = clock.UtcNow, // a snapshot records when it was taken; opaque to replay
+});
+</code></pre>
+<p>At load, restore the newest snapshot and fold only the events after it:</p>
+<pre><code class="lang-csharp">var accelerated = new SnapshotableCounter();
+replayer.RebuildFromSnapshot(accelerated, snapshots);
+</code></pre>
+<p>The result equals a full fold. A snapshot is a shortcut, never a second copy of the truth: the log stays the
+source.</p>
+<h2 id="pitfalls">Pitfalls</h2>
+<ul>
+<li><strong>Randomness inside the fold.</strong> A load must give the same state every time, so <code>Apply</code> must not roll dice, read
+the clock or call a network. Roll in the engine, and put the result in the event: Slime &amp; Sequence logs the damage
+that happened, not only the button pressed.</li>
+<li><strong>Display text in events.</strong> Keep flavour text out of the payload and choose it when you draw. Then you can change
+the text later without changing saves.</li>
+<li><strong>A lost key is a lost save.</strong> The save is encrypted. If your game keeps its key in the player's operating system
+key store, the key stays on that machine. A save copied to another machine, or to a cloud save, opens only if the
+key goes with it. Plan where the key lives before you ship.</li>
+<li><strong>It is not anti-cheat.</strong> The player holds the key, so the player can decrypt the save, change it, and recompute
+the chain. The chain catches disk damage and edits made without the key. Tamper evidence suits a server that
+checks a log a client sent it.</li>
+<li><strong>Changing an event's shape.</strong> A save from last month's version must still load. Never rename a kind; add a new
+one and convert the old one as it is read. See <a href="change-an-event-shape.html">Change an event's shape later</a>.</li>
+<li><strong>Connection pooling.</strong> The game samples turn pooling off, so the file is released as soon as the store is
+disposed. The repository's README, under known issues, advises keeping pooling on in general.</li>
+</ul>
+<h2 id="read-next">Read next</h2>
+<ul>
+<li><a href="time-travel.html">Look at the past</a>: undo, kill cams and &quot;the board at turn 30&quot;.</li>
+<li><a href="react-to-new-events.html">React to new events</a>: update panels on the main thread as events land.</li>
+<li><a href="test-your-code.html">Test code that uses Metatron</a>: check that every seed replays the same way.</li>
+<li>The game guides: <a href="https://github.com/Architekt909/Metatron/blob/main/samples/DragonSlime/README.md">Slime &amp; Sequence</a>
+and <a href="https://github.com/Architekt909/Metatron/blob/main/samples/InkAndEcho/README.md">Ink &amp; Echo</a>, each with a code
+tour.</li>
+</ul>
+
+</article>
+
+        <div class="contribution d-print-none">
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Metatron · <a href="https://opensource.org/license/mit">MIT License</a> · <a href="https://github.com/Architekt909/Metatron">GitHub</a> · made by <a href="https://jeffweinstein.net">Jeff Weinstein</a> · <a href="https://lockgroove.dev">lockgroove.dev</a> · <a href="https://imaginationcompiler.com">imaginationcompiler.com</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

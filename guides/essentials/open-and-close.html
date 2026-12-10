@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>Opening and closing a store | Metatron </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Opening and closing a store | Metatron ">
+      
+      
+      <link rel="icon" href="../../favicon.ico">
+      <link rel="stylesheet" href="../../public/docfx.min.css">
+      <link rel="stylesheet" href="../../public/main.css">
+      <meta name="docfx:navrel" content="../../toc.html">
+      <meta name="docfx:tocrel" content="../toc.html">
+      
+      <meta name="docfx:rel" content="../../">
+      
+      
+      
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../../index.html">
+            <img id="logo" class="svg" src="../../logo.svg" alt="Metatron">
+            Metatron
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+<h1 id="opening-and-closing-a-store">Opening and closing a store</h1>
+
+<p>Open one store per database file when your app starts, share it everywhere, and close it once when your app stops.
+Close the parts that depend on the store before the store itself.</p>
+<h2 id="the-parts-and-how-long-each-one-lives">The parts and how long each one lives</h2>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>What it is</th>
+<th>How long it lives</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Key provider</td>
+<td>Gives the store its keys</td>
+<td>The whole run of the app. Dispose it last, if it is <code>IDisposable</code>.</td>
+</tr>
+<tr>
+<td><a class="xref" href="../../api/Metatron.Sqlite.SqliteConnectionFactory.html">SqliteConnectionFactory</a></td>
+<td>Describes the file, its key and its settings</td>
+<td>One per store when you use a <code>RawKey</code>.</td>
+</tr>
+<tr>
+<td><a class="xref" href="../../api/Metatron.Sqlite.SqliteEventStore.html">SqliteEventStore</a></td>
+<td>Reads and writes the log</td>
+<td>Open once at startup, close once at shutdown.</td>
+</tr>
+<tr>
+<td><code>Replayer</code>, <code>CatchUpPump</code>, <code>SqliteSnapshotStore</code>, <code>SqliteCheckpointStore</code></td>
+<td>Built on a store</td>
+<td>Never longer than the store they were built on.</td>
+</tr>
+<tr>
+<td><a class="xref" href="../../api/Metatron.EventNotifier.html">EventNotifier</a></td>
+<td>Tells subscribers that the log moved</td>
+<td>Created before the store, which takes it in its constructor. Closed before or with the store.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="open-the-store-once-and-share-it">Open the store once and share it</h2>
+<p>Every member of <code>SqliteEventStore</code> is safe to call from many threads at once. Appends take turns on one writer
+connection. In the default mode, each read uses its own connection, so a reader never blocks the writer. You do not need a lock
+around the store, and you do not need one store per thread.</p>
+<p>Each open connects to the file, checks its schema version, upgrades an older log, and fetches the keys. So open the
+store once, not once per operation. This is the open from <a href="../getting-started.html">Getting started</a>:</p>
+<pre><code class="lang-csharp">// A raw-key factory zeroes its copy of the key when its store closes, so every open builds a new factory.
+SqliteEventStore OpenStore() =&gt; new(
+    new SqliteConnectionFactory(new SqliteDatabaseOptions
+    {
+        DataSource = databasePath,
+        RawKey = keys.GetOrCreateKey(&quot;ledger-db&quot;), // 32 random bytes, created on the first run, the same ever after
+    }),
+    new SystemClock(),
+    new GuidIdGenerator(),
+    chainKeyProvider: keys); // keys the tamper-evident hash chain with a second key, &quot;metatron-chain&quot;
+</code></pre>
+<p>Things to know about the open:</p>
+<ul>
+<li><strong>The folder must exist.</strong> The store creates the database file, but not its folder. A missing folder fails with
+<a class="xref" href="../../api/Metatron.Sqlite.StoreOpenException.html">StoreOpenException</a> and <code>Failure</code> set to <code>CannotOpen</code>.</li>
+<li><strong>Expect files beside the database.</strong> By default the store uses SQLite's write-ahead log, so <code>ledger.db-wal</code> and
+<code>ledger.db-shm</code> appear next to <code>ledger.db</code>. They are part of the database: never delete one of them on its own.</li>
+<li><strong>A raw-key factory opens once.</strong> A factory with a <code>RawKey</code> erases its copy of the key when its store closes, or
+when the open fails. It cannot open the file again, so build a new factory for each open, as <code>OpenStore</code> does.</li>
+<li><strong>Keep connection pooling on.</strong> <code>Pooling</code> is on by default. The samples turn it off only so that they can delete
+their temporary folders at the end.</li>
+<li><strong>Use a local disk.</strong> The write-ahead log is not safe on a network file system. A store that detects a network
+share refuses to open in that mode. <a href="https://github.com/Architekt909/Metatron/blob/main/samples/18-network-filesystem/Program.cs">Sample 18</a>
+shows the settings for a network share.</li>
+<li><strong>A reader that must change nothing</strong> can open with <code>ReadOnly = true</code>. Every write then throws
+<a class="xref" href="../../api/Metatron.Sqlite.StoreReadOnlyException.html">StoreReadOnlyException</a>, and no key is created.</li>
+</ul>
+<h2 id="close-the-store">Close the store</h2>
+<p><code>Dispose</code> (or <code>DisposeAsync</code>) closes the store. In this order, it:</p>
+<ol>
+<li>stops new appends;</li>
+<li>ships the last changes to the replication sink, if you configured one (<a href="backups.html">Backups that restore</a>);</li>
+<li>waits for running notifier callbacks to finish;</li>
+<li>closes the connections and releases the file;</li>
+<li>erases its copies of the keys from memory.</li>
+</ol>
+<p>After that, an append throws <code>ObjectDisposedException</code>. Calling <code>Dispose</code> a second time does nothing.</p>
+<p>In an async app, use <code>await using</code> or <code>DisposeAsync</code>. It does the same steps, but awaits the replication flush
+instead of blocking a thread on it.</p>
+<h2 id="close-the-parts-in-the-right-order">Close the parts in the right order</h2>
+<p>Close the parts in the reverse order of how they depend on each other:</p>
+<ol>
+<li>subscriptions to the notifier;</li>
+<li>the notifier;</li>
+<li>the store;</li>
+<li>the key provider.</li>
+</ol>
+<p>The notifier delivers on a background thread, so a callback can still be running when you start to shut down. A
+callback that reads a closed store would fail. Two things prevent that: <code>EventNotifier.DisposeAsync</code> waits for
+every pending callback and then stops, and the store's own <code>Dispose</code> drains the notifier before it closes. Sample 08
+wires a view that updates itself on every append:</p>
+<pre><code class="lang-csharp">// Pump the view to head whenever the log advances. The pump reads only the new tail from its cursor
+// (a SqliteCheckpointStore in the same DB), so coalesced/duplicate signals are harmless: it simply
+// finds nothing new to fold.
+var pump = new CatchUpPump(store, new SqliteCheckpointStore(store));
+using var subscription = notifier.Subscribe(_ =&gt;
+{
+    Interlocked.Increment(ref deliveries);
+    pump.RunToHead(view);
+});
+</code></pre>
+<p>and closes it in a <code>finally</code> block, so the order holds even when an append throws:</p>
+<pre><code class="lang-csharp">finally
+{
+    // The same order on every path, including an Append that throws: drain and stop the notifier, then
+    // dispose the store, so no callback can touch a disposed store. On the happy path the notifier is
+    // already disposed, and a second DisposeAsync is a no-op.
+    await notifier.DisposeAsync();
+    store.Dispose();
+}
+</code></pre>
+<p>Calling <code>DisposeAsync</code> on a notifier that is already closed does nothing, so the <code>finally</code> block is safe on every
+path.</p>
+<p>The deeper reasons are in
+<a href="https://github.com/Architekt909/Metatron/blob/main/docs/adr/0038-zero-key-material-on-dispose.md">ADR-0038</a>
+(erasing keys on close),
+<a href="https://github.com/Architekt909/Metatron/blob/main/docs/adr/0049-store-drains-notifier-on-dispose.md">ADR-0049</a>
+(the store drains the notifier) and
+<a href="https://github.com/Architekt909/Metatron/blob/main/docs/adr/0082-async-store-close.md">ADR-0082</a> (closing in async
+code).</p>
+
+</article>
+
+        <div class="contribution d-print-none">
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Metatron · <a href="https://opensource.org/license/mit">MIT License</a> · <a href="https://github.com/Architekt909/Metatron">GitHub</a> · made by <a href="https://jeffweinstein.net">Jeff Weinstein</a> · <a href="https://lockgroove.dev">lockgroove.dev</a> · <a href="https://imaginationcompiler.com">imaginationcompiler.com</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

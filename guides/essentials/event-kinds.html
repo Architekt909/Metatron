@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>Event kinds are forever | Metatron </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Event kinds are forever | Metatron ">
+      
+      
+      <link rel="icon" href="../../favicon.ico">
+      <link rel="stylesheet" href="../../public/docfx.min.css">
+      <link rel="stylesheet" href="../../public/main.css">
+      <meta name="docfx:navrel" content="../../toc.html">
+      <meta name="docfx:tocrel" content="../toc.html">
+      
+      <meta name="docfx:rel" content="../../">
+      
+      
+      
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../../index.html">
+            <img id="logo" class="svg" src="../../logo.svg" alt="Metatron">
+            Metatron
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+<h1 id="event-kinds-are-forever">Event kinds are forever</h1>
+
+<p>A kind is the name of what happened, such as <code>ledger.deposited.v1</code>. The store writes it into every event, and
+events are never edited in everyday use, so a kind you have written once stays in your data for good. Choose kinds with care, never rename
+one, and give a changed payload shape a new kind.</p>
+<h2 id="what-a-kind-is">What a kind is</h2>
+<p>An event has a kind and a payload. The payload is your data as JSON text. Metatron stores it and never reads it.
+Your code reads the kind to decide what the payload means: a projection switches on it, and a serializer uses it to
+pick the .NET type to read the payload into.</p>
+<h2 id="naming-a-kind">Naming a kind</h2>
+<p>Metatron requires only that a kind is not empty and not all white space. An empty kind throws
+<code>ArgumentException</code> when you append. The samples follow a convention that works well:</p>
+<ul>
+<li>lower case, with dots: the area, then what happened, in the past tense;</li>
+<li>a version suffix, <code>.v1</code>, so that a new shape can be <code>.v2</code>.</li>
+</ul>
+<p>Write each kind once, as a constant, and use the constant everywhere:</p>
+<pre><code class="lang-csharp">// The ledger's event kinds, written once and shared by the code that appends and the projection that folds. A kind
+// is stored with every event, so it never changes: a new payload shape gets a new kind with the next suffix.
+internal static class LedgerKinds
+{
+    internal const string Deposited = &quot;ledger.deposited.v1&quot;;
+    internal const string Withdrawn = &quot;ledger.withdrawn.v1&quot;;
+}
+</code></pre><h2 id="never-rename-a-kind-never-reuse-one">Never rename a kind, never reuse one</h2>
+<p>The events already in your log keep the old kind string. If you rename a kind in your code, your code no longer
+recognizes those events. If you reuse a kind for a different shape, your code reads old payloads into the wrong
+shape. Either error can be silent: often no exception tells you.</p>
+<p>So a published kind is a contract with your own past data, and with every program that reads it. When the meaning
+or the shape must change, add a new kind.</p>
+<h2 id="the-registry-kinds-to-net-types">The registry: kinds to .NET types</h2>
+<p>If you prefer typed events to raw JSON, map each kind to a record type with an
+<a class="xref" href="../../api/Metatron.Serialization.EventKindRegistry.html">EventKindRegistry</a>, and read and write payloads with a serializer. Your event types
+implement the marker interface <a class="xref" href="../../api/Metatron.Serialization.IEvent.html">IEvent</a>:</p>
+<pre><code class="lang-csharp">// A registry that knows exactly ONE kind. Everything else is, by construction, &quot;unknown&quot; to this reader,
+// which is precisely the forward-compatibility case we want to exercise.
+var registry = new EventKindRegistry()
+    .Register&lt;GreetingAdded&gt;(&quot;greeting.added.v1&quot;);
+var serializer = new EventSerializer(registry);
+
+// --- A known kind round-trips to its CLR type. ---
+var original = new GreetingAdded(&quot;hello&quot;, Volume: 11);
+var kind = serializer.KindOf(original);                 // &quot;greeting.added.v1&quot;
+var json = serializer.SerializePayload(original);       // {&quot;Text&quot;:&quot;hello&quot;,&quot;Volume&quot;:11}
+var knownBack = serializer.DeserializePayload(kind, json);
+Console.WriteLine($&quot;Known kind '{kind}' -&gt; {knownBack.GetType().Name}: {knownBack}&quot;);
+</code></pre>
+<p>The registry refuses a kind or a type that is already mapped to something else. For production, get the
+serializer from <code>registry.Freeze()</code>. It checks the registry once and returns a serializer that cannot change and is
+safe to share across threads. A trimmed or native AOT (ahead-of-time compiled) app passes its source-generated JSON
+context to <code>Freeze</code>; the <a href="https://github.com/Architekt909/Metatron#known-issues-and-limitations">README</a> explains
+the rules for that context.</p>
+<h2 id="an-unknown-kind-is-kept-not-lost">An unknown kind is kept, not lost</h2>
+<p>A reader can meet a kind it does not know: a newer version of your app wrote it, or another program did. The
+serializer does not throw. It returns a <a class="xref" href="../../api/Metatron.Serialization.RawUnknownEvent.html">RawUnknownEvent</a>, which keeps the kind and the
+exact JSON:</p>
+<pre><code class="lang-csharp">// --- An unknown kind does not throw: it becomes RawUnknownEvent, preserving the JSON byte-for-byte. ---
+// Imagine a newer producer emitted this; our older reader has never heard of &quot;telemetry.recorded.v7&quot;.
+const string unknownKind = &quot;telemetry.recorded.v7&quot;;
+const string unknownJson = &quot;&quot;&quot;{&quot;cpu&quot;:0.87,&quot;host&quot;:&quot;edge-3&quot;,&quot;tags&quot;:[&quot;hot&quot;,&quot;west&quot;]}&quot;&quot;&quot;;
+var unknownBack = serializer.DeserializePayload(unknownKind, unknownJson);
+Console.WriteLine($&quot;Unknown kind '{unknownKind}' -&gt; {unknownBack.GetType().Name} (JSON preserved, nothing thrown)&quot;);
+</code></pre>
+<p>Write your projections the same way: a kind they do not know changes nothing. The projection in Getting started
+does this with its <code>_ =&gt; 0m</code> arm. Then an old reader keeps working when a new kind appears.</p>
+<h2 id="changing-a-payloads-shape-a-new-kind-and-an-upcaster">Changing a payload's shape: a new kind and an upcaster</h2>
+<p>Suppose a note gains an author. Keep the old kind readable and add a new one:</p>
+<ol>
+<li>Register the new shape as the current one, under a new kind (<code>note.added.v2</code>). New events use it.</li>
+<li>Register the old shape as a revision, under the old kind (<code>note.added.v1</code>). The serializer then reads old
+events but refuses to serialize a new event of the old shape.</li>
+<li>Register an upcaster: a function that converts the old shape to the new one as it is read.</li>
+</ol>
+<pre><code class="lang-csharp">// Wire the evolution into the registry:
+//   - the current shape (v2) under its new kind,
+//   - the historical revision (v1) under its retired kind (read-only: no reverse mapping, so you can't
+//     accidentally append a retired shape),
+//   - an upcaster v1 -&gt; v2 that supplies the field v1 never had (&quot;unknown&quot; author).
+const string v1Kind = &quot;note.added.v1&quot;;
+const string v2Kind = &quot;note.added.v2&quot;;
+var registry = new EventKindRegistry()
+    .RegisterCurrent&lt;NoteAddedV2&gt;(v2Kind)
+    .RegisterRevision&lt;NoteAddedV1&gt;(v1Kind)
+    .RegisterUpcaster&lt;NoteAddedV1, NoteAddedV2&gt;(v1 =&gt; new NoteAddedV2(v1.Text, Author: &quot;unknown&quot;));
+var serializer = new EventSerializer(registry);
+
+// An old payload exactly as it was stored long ago, under the v1 kind (no Author field at all).
+const string v1Json = &quot;&quot;&quot;{&quot;Text&quot;:&quot;ship it&quot;}&quot;&quot;&quot;;
+
+// Deserialize it. Because a v1-&gt;v2 upcaster is registered, the serializer returns the current shape.
+var upgraded = serializer.DeserializePayload(v1Kind, v1Json);
+Console.WriteLine($&quot;Stored as {v1Kind} {v1Json}  -&gt;  read back as {upgraded.GetType().Name}: {upgraded}&quot;);
+</code></pre>
+<p>The stored payloads never change. The conversion happens in memory every time an old event is read, so code that
+reads through the serializer sees only the current shape. Upcasters chain: a <code>.v1</code> event passes through the
+<code>.v1</code> to <code>.v2</code> upcaster and then the <code>.v2</code> to <code>.v3</code> one. An upcaster must be deterministic, because replay runs it
+every time.</p>
+<p>Two cautions:</p>
+<ul>
+<li>Upcasters run inside the serializer's <code>DeserializePayload</code>. A projection that parses the envelope's JSON itself
+sees the kind and the payload exactly as they were stored, and must handle every kind it meets.</li>
+<li>A missing link in a chain is caught by <code>Freeze()</code> (or <code>Validate()</code>), not at the first read. Call one of them at
+startup.</li>
+</ul>
+<p>To check that old payloads keep reading as your types change, commit a set of old payloads and their expected
+current shape, and run them through <code>UpcastingFixture.AssertAll</code> from the <code>Metatron.Testing</code> package in a test.
+<a href="https://github.com/Architekt909/Metatron/blob/main/samples/10-upcasting/Program.cs">Sample 10</a> does this.</p>
+<p>The deeper reasons are in
+<a href="https://github.com/Architekt909/Metatron/blob/main/docs/adr/0002-flight-recorder.md">ADR-0002</a> (kinds and unknown
+events) and <a href="https://github.com/Architekt909/Metatron/blob/main/docs/adr/0010-upcasting-event-revisions.md">ADR-0010</a>
+(upcasting).</p>
+
+</article>
+
+        <div class="contribution d-print-none">
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Metatron · <a href="https://opensource.org/license/mit">MIT License</a> · <a href="https://github.com/Architekt909/Metatron">GitHub</a> · made by <a href="https://jeffweinstein.net">Jeff Weinstein</a> · <a href="https://lockgroove.dev">lockgroove.dev</a> · <a href="https://imaginationcompiler.com">imaginationcompiler.com</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>Keys and where they live | Metatron </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Keys and where they live | Metatron ">
+      
+      
+      <link rel="icon" href="../../favicon.ico">
+      <link rel="stylesheet" href="../../public/docfx.min.css">
+      <link rel="stylesheet" href="../../public/main.css">
+      <meta name="docfx:navrel" content="../../toc.html">
+      <meta name="docfx:tocrel" content="../toc.html">
+      
+      <meta name="docfx:rel" content="../../">
+      
+      
+      
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../../index.html">
+            <img id="logo" class="svg" src="../../logo.svg" alt="Metatron">
+            Metatron
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+<h1 id="keys-and-where-they-live">Keys and where they live</h1>
+
+<p>Every encrypted Metatron database depends on its keys. Whoever holds the keys can read the data, and without them
+nobody can, you included. Get every key from a key provider, never from your source code, and decide early where
+the keys live on each machine you run on.</p>
+<h2 id="the-keys-a-store-uses">The keys a store uses</h2>
+<p>A store can use up to three keys. Each one has a name, and the key provider keeps it under that name:</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Its name</th>
+<th>What it protects</th>
+<th>When you need it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The file key</td>
+<td>You choose it, for example <code>ledger-db</code></td>
+<td>The whole database file: events, snapshots, checkpoints</td>
+<td>For an encrypted file on disk, which is the default</td>
+</tr>
+<tr>
+<td>The chain key</td>
+<td><code>metatron-chain</code></td>
+<td>The tamper-evident hash chain: only a holder of the key can change rows and repair the chain</td>
+<td>When you pass <code>chainKeyProvider</code> (recommended)</td>
+</tr>
+<tr>
+<td>The payload master key</td>
+<td><code>metatron-payload-master</code></td>
+<td>Per-stream payload encryption, which lets you forget one stream by destroying its key</td>
+<td>When you pass <code>payloadKeyProvider</code></td>
+</tr>
+</tbody>
+</table>
+<p>None of these keys is ever written into the database. With payload encryption on, each stream also gets its own
+data key, and the database stores it only wrapped (encrypted) by the payload master key.</p>
+<h2 id="where-keys-come-from-a-key-provider">Where keys come from: a key provider</h2>
+<p>A key provider (<a class="xref" href="../../api/Metatron.IKeyProvider.html">IKeyProvider</a>) has one job. The first time you ask for a name, it creates a random
+key, stores it, and returns it. Every later request for that name returns the same key. Metatron ships these:</p>
+<table>
+<thead>
+<tr>
+<th>Provider</th>
+<th>Platform</th>
+<th>Where the key is kept</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a class="xref" href="../../api/Metatron.Sqlite.DpapiKeyProvider.html">DpapiKeyProvider</a></td>
+<td>Windows</td>
+<td>A file per key in a folder you choose, protected with DPAPI (the Windows Data Protection API) for the current Windows user</td>
+</tr>
+<tr>
+<td><a class="xref" href="../../api/Metatron.Sqlite.MacKeychainKeyProvider.html">MacKeychainKeyProvider</a></td>
+<td>macOS</td>
+<td>An item in the user's Keychain, under a service name you choose</td>
+</tr>
+<tr>
+<td><a class="xref" href="../../api/Metatron.Sqlite.LibsecretKeyProvider.html">LibsecretKeyProvider</a></td>
+<td>Linux</td>
+<td>A secret in the Secret Service (for example GNOME Keyring), under a schema name you choose</td>
+</tr>
+<tr>
+<td><a class="xref" href="../../api/Metatron.Sqlite.DelegateKeyProvider.html">DelegateKeyProvider</a></td>
+<td>Any</td>
+<td>Wherever your own function gets it: an environment variable, a vault, a key management service</td>
+</tr>
+<tr>
+<td><a class="xref" href="../../api/Metatron.Sqlite.UnprotectedFileKeyProvider.html">UnprotectedFileKeyProvider</a></td>
+<td>Any</td>
+<td>A plain file per key. Anyone who can read the folder can read the keys. The name is the warning.</td>
+</tr>
+</tbody>
+</table>
+<p><a class="xref" href="../../api/Metatron.Sqlite.KeyProviderSelector.html">KeyProviderSelector</a> picks the right operating system provider for you. This is the call from
+<a href="../getting-started.html">Getting started</a>:</p>
+<pre><code class="lang-csharp">var keys = KeyProviderSelector.Select(new KeyProviderSelectorOptions
+{
+    KeyDirectory = keyDirectory,              // Windows: where the DPAPI-protected key files go
+    MacKeychainService = &quot;Ledger&quot;,            // macOS: the Keychain service that holds this app's keys
+    LinuxSecretSchema = &quot;org.example.ledger&quot;, // Linux: the Secret Service schema that holds this app's keys
+    Posture = posture,                        // null: the OS key store; &quot;unprotected&quot;: plain files
+});
+using var keyStoreHandle = keys as IDisposable; // the Linux provider holds a native handle; the others are not IDisposable
+</code></pre>
+<ul>
+<li><strong>The posture.</strong> <code>Posture</code> is a value your app reads from its own setting. Only the word <code>&quot;unprotected&quot;</code> selects
+the plain-file provider. Null, blank or any other value selects the operating system's key store, so a typo can
+never weaken where your keys live. On an operating system with no supported key store, <code>Select</code> throws
+<code>PlatformNotSupportedException</code>.</li>
+<li><strong>Your own names.</strong> The Keychain and the Secret Service are shared by every program the user runs. Give your app
+its own <code>MacKeychainService</code> and <code>LinuxSecretSchema</code>, so that two apps never read each other's keys. To keep
+several projects apart inside one app, wrap the provider in <a class="xref" href="../../api/Metatron.Sqlite.ScopedKeyProvider.html">ScopedKeyProvider</a>.</li>
+<li><strong>Disposal.</strong> The Linux provider holds a native handle and is <code>IDisposable</code>. The others are not. The <code>using var</code>
+line disposes the provider when it is disposable and does nothing when it is not.</li>
+</ul>
+<h2 id="the-file-key-rawkey-or-password">The file key: RawKey or Password</h2>
+<p>The file key goes into <a class="xref" href="../../api/Metatron.Sqlite.SqliteDatabaseOptions.html">SqliteDatabaseOptions</a>, in one of two ways:</p>
+<ul>
+<li><strong><code>RawKey</code></strong> takes exactly 32 random bytes and uses them as the cipher key directly. Use it with a key provider,
+as Getting started does. It is the faster choice, because it skips the key derivation that a password costs on
+every connection.</li>
+<li><strong><code>Password</code></strong> takes a passphrase and derives a key from it. Use it when a person types the secret.</li>
+</ul>
+<p>A database created with a <code>Password</code> does not open with a <code>RawKey</code>. Convert it once with
+<a class="xref" href="../../api/Metatron.Sqlite.SqliteEventStore.html#Metatron_Sqlite_SqliteEventStore_MigrateToRawKeyAsync_">MigrateToRawKeyAsync</a>.</p>
+<p>A file opened with neither is refused: the factory throws <code>InvalidOperationException</code> rather than write your
+events in clear text. To store a file unencrypted on purpose, set <code>AllowUnencryptedAtRest = true</code>. An in-memory
+database (<code>:memory:</code>) needs no key.</p>
+<h2 id="a-wrong-key">A wrong key</h2>
+<p>A wrong key fails when the store opens, before any event is read. The store throws
+<a class="xref" href="../../api/Metatron.Sqlite.StoreOpenException.html">StoreOpenException</a> with <code>Failure</code> set to <code>NotADatabaseOrWrongKey</code>:</p>
+<pre><code class="lang-csharp">var reopenedWrong = new SqliteConnectionFactory(new SqliteDatabaseOptions { DataSource = dbPath, Password = wrongKey, Pooling = false });
+var failedClosed = false;
+string? caughtMessage = null;
+try
+{
+    using var store = new SqliteEventStore(reopenedWrong, new SystemClock(), new GuidIdGenerator());
+    // If construction somehow succeeds, force a read so a (hypothetical) lazy failure still surfaces here.
+    _ = store.ReadFrom();
+}
+catch (StoreOpenException ex) when (ex.Failure == StoreOpenFailure.NotADatabaseOrWrongKey)
+{
+    failedClosed = true;
+    caughtMessage = ex.Message;
+    Console.WriteLine($&quot;Reopen with the wrong key failed closed, as it must:\n  {ex.Message}&quot;);
+}
+</code></pre>
+<p>SQLite cannot tell a wrong key from a file that is not a database: both look like random bytes. So the error names
+both causes.</p>
+<h2 id="a-missing-key">A missing key</h2>
+<p><code>GetOrCreateKey</code> creates a key whenever it finds none. For a new database that is what you want. For a database
+that already exists, a new key is a wrong key: the store refuses to open, and the data stays locked until the
+original key comes back. This happens when the key store was reset, when the app runs as another user, or when a
+key folder sits on a disk that is not mounted.</p>
+<p>A program that must only ever read existing keys (a reader of another machine's log, or a service that must never
+start a second history by accident) can refuse to create keys:</p>
+<ul>
+<li>Set <code>NeverMintKeys = true</code> in the options. The store then fetches the chain key and the payload keys without
+creating them. A key that does not exist throws <a class="xref" href="../../api/Metatron.Sqlite.StoreKeyMissingException.html">StoreKeyMissingException</a>, which names the
+key, and nothing is created.</li>
+<li>Your code fetches the file key before the store exists, so the option cannot cover it. Fetch it with
+<a class="xref" href="../../api/Metatron.IKeyLookup.html#Metatron_IKeyLookup_TryGetKey_">TryGetKey</a> (for a <code>RawKey</code>) or
+<a class="xref" href="../../api/Metatron.Sqlite.SqliteDatabaseKey.html#Metatron_Sqlite_SqliteDatabaseKey_GetExistingPassword_">GetExistingPassword</a> (for a <code>Password</code>). Every shipped provider
+supports the lookup; <code>DelegateKeyProvider</code> does when you give it a lookup function too.</li>
+<li><code>ReadOnly = true</code> turns on <code>NeverMintKeys</code> as well, and refuses every write.</li>
+</ul>
+<h2 id="a-locked-or-absent-key-store">A locked or absent key store</h2>
+<p>When the key store is locked or cannot be reached, the provider throws <code>CryptographicException</code>. It never falls
+back to a weaker store by itself. You meet this where there is no unlocked key store:</p>
+<ul>
+<li>a Linux server, container or WSL session with no Secret Service running, or with the libsecret library missing;</li>
+<li>a Mac reached over SSH, where the Keychain can be locked.</li>
+</ul>
+<p>There are two ways forward. The better one is a key source you control, through
+<a class="xref" href="../../api/Metatron.Sqlite.DelegateKeyProvider.html">DelegateKeyProvider</a>. Sample 19 derives one key per name from a single secret that the
+deployment injects as an environment variable:</p>
+<pre><code class="lang-csharp">// The resolver: read the master secret from the environment and derive a per-name key via HKDF. Fail closed if
+// the secret is missing, malformed or too short; never substitute a fallback (that would brick decryption / break the
+// chain silently), and name the variable to fix rather than surface a bare parse error.
+static byte[] Resolve(string name, int sizeInBytes)
+{
+    var base64 = Environment.GetEnvironmentVariable(EnvVar)
+        ?? throw new InvalidOperationException(
+            $&quot;{EnvVar} is not set: refusing to open the store without key material (fail closed).&quot;);
+    byte[] master;
+    try
+    {
+        master = Convert.FromBase64String(base64);
+    }
+    catch (FormatException ex)
+    {
+        throw new InvalidOperationException(
+            $&quot;{EnvVar} is not valid base64: refusing to open the store with malformed key material (fail closed).&quot;, ex);
+    }
+
+    try
+    {
+        // HKDF accepts any input length, even zero bytes, so check the length here: base64 of only spaces decodes to
+        // nothing, and HKDF would derive keys that anyone can compute.
+        if (master.Length &lt; MasterSecretBytes)
+            throw new InvalidOperationException(
+                $&quot;{EnvVar} decodes to {master.Length} bytes, and it must hold at least {MasterSecretBytes} random bytes: &quot; +
+                &quot;refusing to derive keys from a short secret (fail closed).&quot;);
+
+        return HKDF.DeriveKey(HashAlgorithmName.SHA256, master, sizeInBytes, salt: null, info: Encoding.UTF8.GetBytes(name));
+    }
+    finally
+    {
+        CryptographicOperations.ZeroMemory(master);
+    }
+}
+</code></pre><pre><code class="lang-csharp">// One DelegateKeyProvider serves both the tamper-evident chain HMAC key and the per-payload AES-GCM key:
+// the store requests each by name, and the resolver derives a distinct key for each from the one master.
+var keyProvider = new DelegateKeyProvider(Resolve);
+var factory = new SqliteConnectionFactory(new SqliteDatabaseOptions
+{
+    DataSource = dbPath,
+    Password = &quot;sample-19-page-key&quot;,
+    Pooling = false,
+});
+
+using (var store = new SqliteEventStore(factory, new SystemClock(), new GuidIdGenerator(),
+           chainKeyProvider: keyProvider, payloadKeyProvider: keyProvider))
+</code></pre>
+<p>Your function must keep the two promises every provider keeps: the same name always returns the same key, and a
+missing secret throws instead of returning a substitute.</p>
+<p>The other way is the <code>&quot;unprotected&quot;</code> posture, which keeps the keys in plain files. Anyone who can read that folder
+can read the database. Use it only where the threat model accepts that, such as a throwaway test machine.</p>
+<h2 id="keep-the-keys-safe-and-keep-a-copy-you-can-reach">Keep the keys safe, and keep a copy you can reach</h2>
+<ul>
+<li>A key in an operating system key store stays with that user, normally on that machine. A copy of the database
+moved to another machine or user does not open there without the key. Plan for this before you depend on it: a database you must restore
+elsewhere needs a key you can reach elsewhere, such as one from a vault through <code>DelegateKeyProvider</code>.</li>
+<li>A backup of the database is only as useful as the key that opens it. <a href="backups.html">Backups that restore</a> covers
+this.</li>
+<li>Read <a href="https://github.com/Architekt909/Metatron#what-the-cryptography-does-and-does-not-give-you">What the cryptography does and does not give you</a>
+before you rely on the encryption.</li>
+</ul>
+<p>The deeper reasons are in the design records:
+<a href="https://github.com/Architekt909/Metatron/blob/main/docs/adr/0014-cross-platform-key-providers.md">ADR-0014</a> (the
+providers), <a href="https://github.com/Architekt909/Metatron/blob/main/docs/adr/0083-public-key-provider-selector.md">ADR-0083</a>
+(the selector) and
+<a href="https://github.com/Architekt909/Metatron/blob/main/docs/adr/0100-a-key-lookup-that-never-mints.md">ADR-0100</a> (reading
+keys without creating them).</p>
+
+</article>
+
+        <div class="contribution d-print-none">
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Metatron · <a href="https://opensource.org/license/mit">MIT License</a> · <a href="https://github.com/Architekt909/Metatron">GitHub</a> · made by <a href="https://jeffweinstein.net">Jeff Weinstein</a> · <a href="https://lockgroove.dev">lockgroove.dev</a> · <a href="https://imaginationcompiler.com">imaginationcompiler.com</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

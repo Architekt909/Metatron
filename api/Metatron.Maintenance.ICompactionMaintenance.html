@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>Interface ICompactionMaintenance | Metatron </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Interface ICompactionMaintenance | Metatron ">
+      
+      <meta name="description" content="The guarded maintenance &amp;quot;door&amp;quot; for an event store (Metatron ADR-0007): the deliberately-separate surface for the rare, powerful operations the everyday append/read ports must never expose — payload rewrite (compaction), log truncation (scavenge), cold-archive export, size introspection, and space reclaim. These relax strict append-only immutability on purpose and only here, in service of bounding an unbounded log (cf. Kafka log compaction, EventStoreDB scavenge). The consumer owns the policy (when/what); Metatron owns the mechanism and the safety guards.">
+      <link rel="icon" href="../favicon.ico">
+      <link rel="stylesheet" href="../public/docfx.min.css">
+      <link rel="stylesheet" href="../public/main.css">
+      <meta name="docfx:navrel" content="../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../">
+      
+      
+      
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="ManagedReference">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../index.html">
+            <img id="logo" class="svg" src="../logo.svg" alt="Metatron">
+            Metatron
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="Metatron.Maintenance.ICompactionMaintenance">
+
+
+
+  <h1 id="Metatron_Maintenance_ICompactionMaintenance" data-uid="Metatron.Maintenance.ICompactionMaintenance" class="text-break">
+    <span dir="auto">Interface ICompactionMaintenance</span>
+  
+  </h1>
+
+  <div class="facts text-secondary">
+    <dl><dt>Namespace</dt><dd><a class="xref" href="Metatron.html">Metatron</a>.<a class="xref" href="Metatron.Maintenance.html">Maintenance</a></dd></dl>
+  <dl><dt>Assembly</dt><dd>Metatron.dll</dd></dl>
+  </div>
+
+  <div class="markdown summary"><p>The guarded maintenance &quot;door&quot; for an event store (Metatron ADR-0007): the deliberately-separate surface
+for the rare, powerful operations the everyday append/read ports must never expose — payload rewrite
+(compaction), log truncation (scavenge), cold-archive export, size introspection, and space reclaim.
+These relax strict append-only immutability on purpose and only here, in service of bounding an unbounded
+log (cf. Kafka log compaction, EventStoreDB scavenge). The consumer owns the policy (when/what); Metatron
+owns the mechanism and the safety guards.</p>
+</div>
+  <div class="markdown conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public interface ICompactionMaintenance</code></pre>
+  </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+  <h2 class="section" id="methods">Methods
+</h2>
+
+
+  <a id="Metatron_Maintenance_ICompactionMaintenance_ArchiveSegment_" data-uid="Metatron.Maintenance.ICompactionMaintenance.ArchiveSegment*" data-overload></a>
+
+  <h3 id="Metatron_Maintenance_ICompactionMaintenance_ArchiveSegment_System_Int64_System_Int64_System_Boolean_" data-uid="Metatron.Maintenance.ICompactionMaintenance.ArchiveSegment(System.Int64,System.Int64,System.Boolean)">
+    <span dir="auto">ArchiveSegment(long, long, bool)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Exports events with <code><code class="paramref">fromSequence</code> &lt;= sequence &lt;= <code class="paramref">toSequence</code></code>
+to a portable, compressed NDJSON archive file beside the database, so a range can be boxed up before it
+is truncated (&quot;archive then drop&quot;). The archive is read-only history (sequences are immutable global
+positions, never re-appended) and is re-readable via the adapter's segment reader.</p>
+<p>
+The archive is <b>plaintext</b> (NDJSON+zstd of the decoded events) by design (ADR-0018):
+payload-encryption keys live in the machine's OS keystore and never travel with an archive,
+so a self-encrypting archive would be unreadable the moment it moves. Therefore, when the store is encrypted
+at rest (the database file is encrypted, or payload encryption is enabled, or both), exporting would silently
+turn encrypted-at-rest data into a readable file, so it is refused unless
+<code class="paramref">allowPlaintextExport</code> is set, an explicit acknowledgement that
+the caller will protect the archive itself (e.g. age, gpg, an encrypted volume). On an unencrypted store
+the flag is irrelevant. (Already-shredded rows export as the shredded marker regardless.)
+</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">ArchiveResult ArchiveSegment(long fromSequence, long toSequence, bool allowPlaintextExport = false)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>fromSequence</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></dt>
+    <dd></dd>
+    <dt><code>toSequence</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></dt>
+    <dd></dd>
+    <dt><code>allowPlaintextExport</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Metatron.Maintenance.ArchiveResult.html">ArchiveResult</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.invalidoperationexception">InvalidOperationException</a></dt>
+    <dd><p>The store is encrypted at rest (its file, its payloads, or both) and <code class="paramref">allowPlaintextExport</code> is
+<code>false</code>; the store was opened read-only; or the range's NDJSON would be longer than the largest segment the
+adapter's segment reader restores.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></dt>
+    <dd><p>The store's data source is not a plain file path the archive can be
+named from (the SQLite adapter refuses a <code>file:</code> URI other than an in-memory one); no file was created.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.io.ioexception">IOException</a></dt>
+    <dd><p>A file at the archive's name does not hold exactly the events this call
+exported, or cannot be read as an archive (the file is left unchanged); the staging file cannot be created or
+read back; the archive cannot be published or its folder entry synced; an archive already at the name that holds
+exactly these events cannot be flushed to stable storage; or the operating system refused access to the database
+file.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.io.invaliddataexception">InvalidDataException</a></dt>
+    <dd><p>A stored payload of the range cannot be decoded.</p>
+</dd>
+    <dt><a class="xref" href="Metatron.StoreBusyException.html">StoreBusyException</a></dt>
+    <dd><p>Another connection held a lock that reading the range needed.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.objectdisposedexception">ObjectDisposedException</a></dt>
+    <dd><p>The store was disposed.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.data.common.dbexception">DbException</a></dt>
+    <dd><p>The database reported an error that none of the entries above
+translates, such as a damaged file.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.exception">Exception</a></dt>
+    <dd><p>Any other exception from reading the range's events, such as one the payload key
+provider throws, propagates unchanged.</p>
+</dd>
+  </dl>
+
+
+
+  <a id="Metatron_Maintenance_ICompactionMaintenance_GetStorageStats_" data-uid="Metatron.Maintenance.ICompactionMaintenance.GetStorageStats*" data-overload></a>
+
+  <h3 id="Metatron_Maintenance_ICompactionMaintenance_GetStorageStats" data-uid="Metatron.Maintenance.ICompactionMaintenance.GetStorageStats">
+    <span dir="auto">GetStorageStats()</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Reports on-disk size and event-count totals, to drive a size-based retention trigger.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">StorageStats GetStorageStats()</code></pre>
+  </div>
+
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Metatron.Maintenance.StorageStats.html">StorageStats</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Metatron_Maintenance_ICompactionMaintenance_GetStreamSizes_" data-uid="Metatron.Maintenance.ICompactionMaintenance.GetStreamSizes*" data-overload></a>
+
+  <h3 id="Metatron_Maintenance_ICompactionMaintenance_GetStreamSizes" data-uid="Metatron.Maintenance.ICompactionMaintenance.GetStreamSizes">
+    <span dir="auto">GetStreamSizes()</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Reports per-stream event counts and stored payload bytes, to drive per-stream retention.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">IReadOnlyList&lt;StreamSize&gt; GetStreamSizes()</code></pre>
+  </div>
+
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1">IReadOnlyList</a>&lt;<a class="xref" href="Metatron.Maintenance.StreamSize.html">StreamSize</a>&gt;</dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Metatron_Maintenance_ICompactionMaintenance_RechainLog_" data-uid="Metatron.Maintenance.ICompactionMaintenance.RechainLog*" data-overload></a>
+
+  <h3 id="Metatron_Maintenance_ICompactionMaintenance_RechainLog" data-uid="Metatron.Maintenance.ICompactionMaintenance.RechainLog">
+    <span dir="auto">RechainLog()</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Re-chains the entire retained log from genesis under the store's current chain configuration
+(Metatron ADR-0017), in one transaction. This is the sanctioned adoption/rotation path: a
+database whose rows were chained unkeyed (or written before the chain existed) cannot otherwise
+be verified under a newly-supplied chain key — the chain stores no per-row mode marker, so
+verification recomputes every row with one configuration. Run once after constructing the store
+with the new <code>chainKeyProvider</code>; afterwards full-log <code>VerifyIntegrity()</code> passes under
+that key and any pre-chain prefix becomes chained. Append the <code>Diagnostics.LogRechained</code>
+record to your log so the re-anchor is auditable, never silent. O(retained log).</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">void RechainLog()</code></pre>
+  </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Metatron_Maintenance_ICompactionMaintenance_Reclaim_" data-uid="Metatron.Maintenance.ICompactionMaintenance.Reclaim*" data-overload></a>
+
+  <h3 id="Metatron_Maintenance_ICompactionMaintenance_Reclaim" data-uid="Metatron.Maintenance.ICompactionMaintenance.Reclaim">
+    <span dir="auto">Reclaim()</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Returns freed pages to the OS after truncation — compacts the database file and checkpoints the WAL.
+Run this after <a class="xref" href="Metatron.Maintenance.ICompactionMaintenance.html#Metatron_Maintenance_ICompactionMaintenance_TruncateBelow_System_Int64_System_Int64_">TruncateBelow(long, long)</a> to actually reclaim disk; truncation alone only frees pages
+for reuse within the file.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">void Reclaim()</code></pre>
+  </div>
+
+
+
+
+
+
+
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Metatron.StoreBusyException.html">StoreBusyException</a></dt>
+    <dd><p>A truncating checkpoint reported the write-ahead log busy, because another
+connection was reading it or running its own checkpoint, so it was not truncated; or another connection held the
+write lock the compaction needed.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.invalidoperationexception">InvalidOperationException</a></dt>
+    <dd><p>The store was opened read-only, or durable replication is running.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.io.ioexception">IOException</a></dt>
+    <dd><p>The operating system refused access to the database file.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.objectdisposedexception">ObjectDisposedException</a></dt>
+    <dd><p>The store was disposed.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.data.common.dbexception">DbException</a></dt>
+    <dd><p>The database reported an error that none of the entries above
+translates, such as a full disk.</p>
+</dd>
+  </dl>
+
+
+
+  <a id="Metatron_Maintenance_ICompactionMaintenance_RevokeKeyScope_" data-uid="Metatron.Maintenance.ICompactionMaintenance.RevokeKeyScope*" data-overload></a>
+
+  <h3 id="Metatron_Maintenance_ICompactionMaintenance_RevokeKeyScope_System_String_System_String_" data-uid="Metatron.Maintenance.ICompactionMaintenance.RevokeKeyScope(System.String,System.String)">
+    <span dir="auto">RevokeKeyScope(string, string)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Propagating erasure of a subset of one stream (Metatron ADR-0061, ADR-0103): destroys the local data key of
+the pair (<code class="paramref">streamId</code>, <code class="paramref">keyScope</code>) AND revokes its external key-encryption key,
+so those events are unrecoverable in every copy of the data, including a backup taken before the erasure. The
+explicit, fail-loud companion to <a class="xref" href="Metatron.Maintenance.ICompactionMaintenance.html#Metatron_Maintenance_ICompactionMaintenance_ShredKeyScope_System_String_System_String_">ShredKeyScope(string, string)</a>: when the provider cannot revoke, or the pair has no
+escrowed external key, it throws without shredding anything. A call retried after a revocation failure converges.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">void RevokeKeyScope(string streamId, string keyScope)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>streamId</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd><p>The stream that holds the events.</p>
+</dd>
+    <dt><code>keyScope</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd><p>The label the events were appended under (see <a class="xref" href="Metatron.EventData.html#Metatron_EventData_ValidateKeyScope_System_String_">ValidateKeyScope(string)</a>).</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></dt>
+    <dd><p><code class="paramref">streamId</code> is null, empty or whitespace, or fails
+<a class="xref" href="Metatron.EventData.html#Metatron_EventData_ValidateStreamId_System_String_System_String_">ValidateStreamId(string, string?)</a>, or <code class="paramref">keyScope</code> is not a valid label. Nothing is
+changed.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.invalidoperationexception">InvalidOperationException</a></dt>
+    <dd><p>The store has no payload encryption configured.</p>
+</dd>
+    <dt><a class="xref" href="Metatron.RevocationNotSupportedException.html">RevocationNotSupportedException</a></dt>
+    <dd><p>The provider cannot revoke, or the pair has no escrowed external
+key. Nothing was shredded.</p>
+</dd>
+  </dl>
+
+
+
+  <a id="Metatron_Maintenance_ICompactionMaintenance_RevokeScopeKey_" data-uid="Metatron.Maintenance.ICompactionMaintenance.RevokeScopeKey*" data-overload></a>
+
+  <h3 id="Metatron_Maintenance_ICompactionMaintenance_RevokeScopeKey_System_String_" data-uid="Metatron.Maintenance.ICompactionMaintenance.RevokeScopeKey(System.String)">
+    <span dir="auto">RevokeScopeKey(string)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Propagating crypto-erasure (Metatron ADR-0061): destroys the local in-database key for
+<code class="paramref">scope</code> AND revokes its external key-encryption key, so the scope's payloads become
+cryptographically unrecoverable in every copy of the data — the live database, the WAL, replicas, and
+any backup or pre-erasure snapshot — not just the local database a <a class="xref" href="Metatron.Maintenance.ICompactionMaintenance.html#Metatron_Maintenance_ICompactionMaintenance_ShredStreamKey_System_String_">ShredStreamKey(string)</a> reaches.
+This is the explicit, fail-loud companion to <a class="xref" href="Metatron.Maintenance.ICompactionMaintenance.html#Metatron_Maintenance_ICompactionMaintenance_ShredStreamKey_System_String_">ShredStreamKey(string)</a>: it is named for the mechanism
+(revoking a key), never a regulation, and it makes NO compliance claim (the same honest positioning as
+<a class="xref" href="Metatron.Maintenance.ICompactionMaintenance.html#Metatron_Maintenance_ICompactionMaintenance_ShredStreamKey_System_String_">ShredStreamKey(string)</a>). Reads of the scope return the defined shredded marker and new appends
+fail closed, exactly as for a local shred. The external revoke is idempotent, so a call retried after a
+transient backing-store failure converges.</p>
+<p>
+Requires the configured payload key provider to be a revocable <code>IRevocableKeyProvider</code> (e.g. a
+<code>DelegateKeyProvider</code> wired to a KMS/vault with a destroy delegate, or an OS-keystore provider) AND
+the scope to have been written under that revocable configuration (so an external key is escrowed for
+it). When either is not true the call fails loud with a <a class="xref" href="Metatron.RevocationNotSupportedException.html">RevocationNotSupportedException</a>,
+without shredding anything — it never silently downgrades to a local-only shred. Use
+<a class="xref" href="Metatron.Maintenance.ICompactionMaintenance.html#Metatron_Maintenance_ICompactionMaintenance_ShredStreamKey_System_String_">ShredStreamKey(string)</a> for local self-contained shredding.
+</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">void RevokeScopeKey(string scope)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>scope</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
+    <dd><p><code class="paramref">scope</code> is null.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></dt>
+    <dd><p><code class="paramref">scope</code> fails <a class="xref" href="Metatron.EventData.html#Metatron_EventData_ValidateStreamId_System_String_System_String_">ValidateStreamId(string, string?)</a>.
+Nothing is changed.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.invalidoperationexception">InvalidOperationException</a></dt>
+    <dd><p>The store has no payload encryption configured.</p>
+</dd>
+    <dt><a class="xref" href="Metatron.RevocationNotSupportedException.html">RevocationNotSupportedException</a></dt>
+    <dd><p>The payload key provider cannot revoke, or the scope has no escrowed external key — so propagating
+erasure is unavailable. Nothing was shredded; fall back to <a class="xref" href="Metatron.Maintenance.ICompactionMaintenance.html#Metatron_Maintenance_ICompactionMaintenance_ShredStreamKey_System_String_">ShredStreamKey(string)</a> deliberately if
+a local-only shred is acceptable.</p>
+</dd>
+  </dl>
+
+
+
+  <a id="Metatron_Maintenance_ICompactionMaintenance_RewritePayload_" data-uid="Metatron.Maintenance.ICompactionMaintenance.RewritePayload*" data-overload></a>
+
+  <h3 id="Metatron_Maintenance_ICompactionMaintenance_RewritePayload_System_Int64_System_String_" data-uid="Metatron.Maintenance.ICompactionMaintenance.RewritePayload(System.Int64,System.String)">
+    <span dir="auto">RewritePayload(long, string)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Replaces the stored payload of the event at <code class="paramref">sequence</code> in place, preserving its id,
+sequence, occurred-at, kind, and schema version. This is the compaction primitive — NOT an append path.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">void RewritePayload(long sequence, string newPayload)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>sequence</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></dt>
+    <dd></dd>
+    <dt><code>newPayload</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.invalidoperationexception">InvalidOperationException</a></dt>
+    <dd><p>No event exists at <code class="paramref">sequence</code>, or the event is
+encrypted and the store has no payload encryption; or a stored chain link from this event (or from a re-chain in
+progress below it) to the head does not verify, which the store checks before it signs those events again, and
+nothing is written.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
+    <dd><p><code class="paramref">newPayload</code> is null.</p>
+</dd>
+  </dl>
+
+
+
+  <a id="Metatron_Maintenance_ICompactionMaintenance_RewritePayloads_" data-uid="Metatron.Maintenance.ICompactionMaintenance.RewritePayloads*" data-overload></a>
+
+  <h3 id="Metatron_Maintenance_ICompactionMaintenance_RewritePayloads_System_Collections_Generic_IEnumerable_Metatron_Maintenance_PayloadRewrite__Metatron_Maintenance_PayloadRewriteOptions_System_IProgress_Metatron_Maintenance_PayloadRewriteProgress__System_Threading_CancellationToken_" data-uid="Metatron.Maintenance.ICompactionMaintenance.RewritePayloads(System.Collections.Generic.IEnumerable{Metatron.Maintenance.PayloadRewrite},Metatron.Maintenance.PayloadRewriteOptions,System.IProgress{Metatron.Maintenance.PayloadRewriteProgress},System.Threading.CancellationToken)">
+    <span dir="auto">RewritePayloads(IEnumerable&lt;PayloadRewrite&gt;, PayloadRewriteOptions?, IProgress&lt;PayloadRewriteProgress&gt;?, CancellationToken)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Batched compaction with a <b>bounded</b> write-lock hold (Metatron ADR-0086): rewrites many stored payloads with the
+same guarantees as <a class="xref" href="Metatron.Maintenance.ICompactionMaintenance.html#Metatron_Maintenance_ICompactionMaintenance_RewritePayload_System_Int64_System_String_">RewritePayload(long, string)</a> — each payload re-encoded under its row's stream key and the
+configured codec; id, sequence, occurred-at, kind, and schema version preserved (only the payload bytes and
+their codec marker change); the chain re-anchored and the head anchor re-committed.</p>
+<p>
+<b>How it works.</b> A rolling cursor walks the log upward from the lowest rewritten sequence (or from a re-chain
+already in progress) to the head, in short transactions sized by <code class="paramref">options</code>. Each transaction
+applies the rewrites its rows reach and recomputes those rows' chain hashes. When a transaction ends below the
+head, it also commits an authenticated re-chain marker recording the single point where the updated prefix meets
+the not-yet-updated suffix, and <code>VerifyIntegrity</code> steps across exactly that point. The last transaction
+reaches the head, re-commits the head anchor, and removes the marker. The whole call therefore re-chains the
+suffix once — O(head − lowest rewritten sequence + rewrites) — however many rows it rewrites.
+</p>
+<p>
+<b>Between transactions</b> the write lock is free: appenders proceed, their rows extend the suffix, and the
+walk carries them along. A log that verified before the call verifies after every commit. The call as a whole is
+NOT atomic: a crash, cancellation, or failure keeps every committed transaction (and any marker it left, which
+still verifies) and writes nothing from the one in flight. Call again with the rewrites above
+<a class="xref" href="Metatron.Maintenance.PayloadRewriteProgress.html#Metatron_Maintenance_PayloadRewriteProgress_LastRewrittenSequence">LastRewrittenSequence</a> to resume, or with an empty sequence just to finish a
+re-chain left in progress. <a class="xref" href="Metatron.Maintenance.ICompactionMaintenance.html#Metatron_Maintenance_ICompactionMaintenance_RewritePayload_System_Int64_System_String_">RewritePayload(long, string)</a>, <a class="xref" href="Metatron.Maintenance.ICompactionMaintenance.html#Metatron_Maintenance_ICompactionMaintenance_RechainLog">RechainLog()</a>, and truncation also finish a
+pending re-chain as part of their own single transaction.
+</p>
+<p>
+<b>Validation.</b> Sequences must be strictly ascending (which also rules out duplicates) and must name existing
+events; no entry or payload may be null. The input is streamed and enumerated only between transactions, never
+under the write lock, so a lazy sequence that computes each payload cannot stretch the hold (it must still not
+write to this store). An invalid entry, or an exception from the caller's own enumerator, fails the transaction
+that reaches it, while earlier transactions stay committed. Memory stays bounded by an internal prefetch of at
+most 4,096 rewrites plus one page of rows. A log still carrying rows written before the hash chain existed must be
+adopted with <a class="xref" href="Metatron.Maintenance.ICompactionMaintenance.html#Metatron_Maintenance_ICompactionMaintenance_RechainLog">RechainLog()</a> first. A log carries at most one re-chain in progress: a call that finds
+its break moved by another store instance or process stops with an <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.invalidoperationexception">InvalidOperationException</a>, and
+the other walk continues; the log stays consistent either way.
+</p>
+<p>
+Append a <code>Diagnostics.PayloadsRewritten</code> record (or one <code>PayloadRewritten</code> per row) to your log so the
+compaction is auditable, never silent.
+</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">PayloadRewriteProgress RewritePayloads(IEnumerable&lt;PayloadRewrite&gt; rewrites, PayloadRewriteOptions? options = null, IProgress&lt;PayloadRewriteProgress&gt;? progress = null, CancellationToken cancellationToken = default)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>rewrites</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1">IEnumerable</a>&lt;<a class="xref" href="Metatron.Maintenance.PayloadRewrite.html">PayloadRewrite</a>&gt;</dt>
+    <dd><p>The (sequence, new payload) pairs, in strictly ascending sequence order. Empty finishes a
+pending re-chain, if any, and otherwise does nothing.</p>
+</dd>
+    <dt><code>options</code> <a class="xref" href="Metatron.Maintenance.PayloadRewriteOptions.html">PayloadRewriteOptions</a></dt>
+    <dd><p>The per-transaction row and time budget; <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a> uses the defaults.</p>
+</dd>
+    <dt><code>progress</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.iprogress-1">IProgress</a>&lt;<a class="xref" href="Metatron.Maintenance.PayloadRewriteProgress.html">PayloadRewriteProgress</a>&gt;</dt>
+    <dd><p>Told after each committed transaction, outside the write lock (so it may append).</p>
+</dd>
+    <dt><code>cancellationToken</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken">CancellationToken</a></dt>
+    <dd><p>Checked before each transaction begins — never mid-transaction.</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Metatron.Maintenance.PayloadRewriteProgress.html">PayloadRewriteProgress</a></dt>
+    <dd><p>The committed totals for the whole call.</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
+    <dd><p><code class="paramref">rewrites</code> is null.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentoutofrangeexception">ArgumentOutOfRangeException</a></dt>
+    <dd><p><code class="paramref">options</code> has fewer than 1 row per transaction, or
+a negative duration other than <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.timeout.infinitetimespan">InfiniteTimeSpan</a>.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></dt>
+    <dd><p>An entry or its payload is null, or sequences are not strictly ascending.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.invalidoperationexception">InvalidOperationException</a></dt>
+    <dd><p>A sequence names no event; the log has pre-chain rows; another bounded
+re-chain is in progress; a rewritten event is encrypted and the store has no payload encryption; or the stored
+chain link of an event the transaction would sign again, or the re-chain marker, does not verify.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.operationcanceledexception">OperationCanceledException</a></dt>
+    <dd><p><code class="paramref">cancellationToken</code> was cancelled between transactions.</p>
+</dd>
+  </dl>
+
+
+
+  <a id="Metatron_Maintenance_ICompactionMaintenance_ShredKeyScope_" data-uid="Metatron.Maintenance.ICompactionMaintenance.ShredKeyScope*" data-overload></a>
+
+  <h3 id="Metatron_Maintenance_ICompactionMaintenance_ShredKeyScope_System_String_System_String_" data-uid="Metatron.Maintenance.ICompactionMaintenance.ShredKeyScope(System.String,System.String)">
+    <span dir="auto">ShredKeyScope(string, string)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Crypto-shredding of a subset of one stream (Metatron ADR-0103): destroys the data key of the pair
+(<code class="paramref">streamId</code>, <code class="paramref">keyScope</code>), leaving a tombstone. Exactly the events appended
+with that <a class="xref" href="Metatron.EventData.html#Metatron_EventData_KeyScope">KeyScope</a> in that stream become unreadable: reads return the defined shredded
+marker, the rest of the stream and every other label stay readable, and new appends under the pair fail
+closed. The events table is not touched, so the chain still verifies and replay-to-sequence stays exact.
+Shredding the whole stream with <a class="xref" href="Metatron.Maintenance.ICompactionMaintenance.html#Metatron_Maintenance_ICompactionMaintenance_ShredStreamKey_System_String_">ShredStreamKey(string)</a> also forgets every label of that stream, because
+each label's key is wrapped under the stream's key; the reverse is not true.</p>
+<p>
+A pair that holds no events is still sealed against future appends, and that seal is confined to the pair; a
+repeated shred is safe. As for <a class="xref" href="Metatron.Maintenance.ICompactionMaintenance.html#Metatron_Maintenance_ICompactionMaintenance_ShredStreamKey_System_String_">ShredStreamKey(string)</a>, when the pair was wrapped under an external revocable
+key-encryption key this also revokes that key, so the erasure reaches every copy of the data, and a failed
+revocation throws after the local shred is durable: run the call again to finish it.
+</p>
+<p>Append the <code>Diagnostics.StreamKeyShredded</code> record to your log so the forgetting is auditable.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">void ShredKeyScope(string streamId, string keyScope)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>streamId</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd><p>The stream that holds the events.</p>
+</dd>
+    <dt><code>keyScope</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd><p>The label the events were appended under (see <a class="xref" href="Metatron.EventData.html#Metatron_EventData_ValidateKeyScope_System_String_">ValidateKeyScope(string)</a>).</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></dt>
+    <dd><p><code class="paramref">streamId</code> is null, empty or whitespace, or fails
+<a class="xref" href="Metatron.EventData.html#Metatron_EventData_ValidateStreamId_System_String_System_String_">ValidateStreamId(string, string?)</a>, or <code class="paramref">keyScope</code> is not a valid label. Nothing is
+changed.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.invalidoperationexception">InvalidOperationException</a></dt>
+    <dd><p>The store has no payload encryption configured.</p>
+</dd>
+  </dl>
+
+
+
+  <a id="Metatron_Maintenance_ICompactionMaintenance_ShredStreamKey_" data-uid="Metatron.Maintenance.ICompactionMaintenance.ShredStreamKey*" data-overload></a>
+
+  <h3 id="Metatron_Maintenance_ICompactionMaintenance_ShredStreamKey_System_String_" data-uid="Metatron.Maintenance.ICompactionMaintenance.ShredStreamKey(System.String)">
+    <span dir="auto">ShredStreamKey(string)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Crypto-shredding (Metatron ADR-0018): destroys the wrapped data key for <code class="paramref">scope</code>
+(the stream id, in the default scope model), leaving a tombstone. The encrypted payload bytes stay
+in the log — append-only and the ADR-0017 chain remain intact — but their meaning is gone forever:
+reads return the defined shredded marker, and NEW appends to the scope fail closed (a forgotten
+stream must not quietly accumulate new secrets — use a new stream). Append the
+<code>Diagnostics.StreamKeyShredded</code> record to your log so the forgetting is itself auditable.</p>
+<p>
+<b>Erasure scope (Metatron ADR-0061).</b> This always destroys the local in-database key. It routes to
+the best available erasure: when the scope was wrapped under an external, revocable key-encryption key
+(the payload key provider is an <code>IRevocableKeyProvider</code> that can revoke), it also revokes that
+external key, so the erasure propagates to every copy (WAL, replicas, backups). When the provider
+cannot revoke, or the scope has no escrowed external key, this is a local-only shred — deliberately not
+an error: copies keep their own wrapped key and stay decryptable. To require propagation and fail loud
+when it is unavailable (never a silent local-only downgrade), call <a class="xref" href="Metatron.Maintenance.ICompactionMaintenance.html#Metatron_Maintenance_ICompactionMaintenance_RevokeScopeKey_System_String_">RevokeScopeKey(string)</a>.
+</p>
+<p>Honest positioning, as the ADR states it: the European Data Protection Board's 2025 guidance says
+encrypted personal data is still personal data — key destruction alone may not fully satisfy erasure
+under the EU General Data Protection Regulation. Crypto-shredding is defense-in-depth;
+<a class="xref" href="Metatron.Maintenance.ICompactionMaintenance.html#Metatron_Maintenance_ICompactionMaintenance_RewritePayload_System_Int64_System_String_">RewritePayload(long, string)</a> remains the hard-delete companion. Metatron provides mechanism, never
+compliance claims.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">void ShredStreamKey(string scope)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>scope</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
+    <dd><p><code class="paramref">scope</code> is null.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></dt>
+    <dd><p><code class="paramref">scope</code> fails <a class="xref" href="Metatron.EventData.html#Metatron_EventData_ValidateStreamId_System_String_System_String_">ValidateStreamId(string, string?)</a>.
+Nothing is changed.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.invalidoperationexception">InvalidOperationException</a></dt>
+    <dd><p>The store has no payload encryption configured.</p>
+</dd>
+  </dl>
+
+
+
+  <a id="Metatron_Maintenance_ICompactionMaintenance_TruncateBelow_" data-uid="Metatron.Maintenance.ICompactionMaintenance.TruncateBelow*" data-overload></a>
+
+  <h3 id="Metatron_Maintenance_ICompactionMaintenance_TruncateBelow_System_Int64_System_Collections_Generic_IReadOnlyCollection_System_String__" data-uid="Metatron.Maintenance.ICompactionMaintenance.TruncateBelow(System.Int64,System.Collections.Generic.IReadOnlyCollection{System.String})">
+    <span dir="auto">TruncateBelow(long, IReadOnlyCollection&lt;string&gt;)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>The snapshot-verified truncation (Metatron ADR-0070): physically removes every event with
+<code>sequence &lt; <code class="paramref">keepFromSequence</code></code>, but only after confirming that each projection in
+<code class="paramref">coveredProjections</code> actually has a snapshot covering through at least
+<code><code class="paramref">keepFromSequence</code> - 1</code> — reading the snapshot rows, never trusting a caller-asserted
+number. The irreversible delete is the highest-stakes maintenance op, so this proves the dropped prefix is
+reconstructable before destroying it (mirrors ADR-0048 on the read side). Name every projection that must
+survive the truncation; if any is missing or under-covered, nothing is deleted and it refuses, naming the
+offending projection. When the truncation drops nothing (<code class="paramref">keepFromSequence</code> &lt;= 1), no
+coverage is required.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">long TruncateBelow(long keepFromSequence, IReadOnlyCollection&lt;string&gt; coveredProjections)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>keepFromSequence</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></dt>
+    <dd></dd>
+    <dt><code>coveredProjections</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlycollection-1">IReadOnlyCollection</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a>&gt;</dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></dt>
+    <dd><p>The number of events removed.</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
+    <dd><p><code class="paramref">coveredProjections</code> is null.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></dt>
+    <dd><p><code class="paramref">coveredProjections</code> is empty (no coverage to
+verify), or contains a null or empty projection name.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.invalidoperationexception">InvalidOperationException</a></dt>
+    <dd><p>A named projection is not snapshot-covered through
+<code><code class="paramref">keepFromSequence</code> - 1</code>; nothing was deleted.</p>
+</dd>
+  </dl>
+
+
+
+  <a id="Metatron_Maintenance_ICompactionMaintenance_TruncateBelow_" data-uid="Metatron.Maintenance.ICompactionMaintenance.TruncateBelow*" data-overload></a>
+
+  <h3 id="Metatron_Maintenance_ICompactionMaintenance_TruncateBelow_System_Int64_System_Int64_" data-uid="Metatron.Maintenance.ICompactionMaintenance.TruncateBelow(System.Int64,System.Int64)">
+    <span dir="auto">TruncateBelow(long, long)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Physically removes every event with <code>sequence &lt; <code class="paramref">keepFromSequence</code></code>. Refuses
+unless <code class="paramref">coveredThroughSequence</code> — the lowest snapshot watermark across the consumer's
+projections — proves the removed range is recoverable from a snapshot, i.e.
+<code><code class="paramref">coveredThroughSequence</code> &gt;= <code class="paramref">keepFromSequence</code> - 1</code>.</p>
+<p>
+<b>This overload is consumer-asserted (Metatron ADR-0070):</b> Metatron checks only the numeric
+inequality — it trusts that <code class="paramref">coveredThroughSequence</code> reflects snapshots that actually
+exist. An inflated value bypasses the guard and irreversibly deletes uncovered history. Use it only when
+you have already proven coverage yourself; otherwise prefer the snapshot-verified overload
+<a class="xref" href="Metatron.Maintenance.ICompactionMaintenance.html#Metatron_Maintenance_ICompactionMaintenance_TruncateBelow_System_Int64_System_Collections_Generic_IReadOnlyCollection_System_String__">TruncateBelow(long, IReadOnlyCollection&lt;string&gt;)</a>, which reads the
+snapshot rows before deleting.
+</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">long TruncateBelow(long keepFromSequence, long coveredThroughSequence)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>keepFromSequence</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></dt>
+    <dd></dd>
+    <dt><code>coveredThroughSequence</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></dt>
+    <dd><p>The number of events removed.</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.invalidoperationexception">InvalidOperationException</a></dt>
+    <dd><p>The covering-snapshot guard is not satisfied; or, when an event lies
+below <code class="paramref">keepFromSequence</code>, the stored chain link of an event it keeps does not verify, which the
+store checks before it signs the kept events again, and nothing is removed.</p>
+</dd>
+  </dl>
+
+
+
+
+</article>
+
+        <div class="contribution d-print-none">
+        </div>
+
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Metatron · <a href="https://opensource.org/license/mit">MIT License</a> · <a href="https://github.com/Architekt909/Metatron">GitHub</a> · made by <a href="https://jeffweinstein.net">Jeff Weinstein</a> · <a href="https://lockgroove.dev">lockgroove.dev</a> · <a href="https://imaginationcompiler.com">imaginationcompiler.com</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

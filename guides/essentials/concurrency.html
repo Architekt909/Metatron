@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>Two writers, one stream | Metatron </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Two writers, one stream | Metatron ">
+      
+      
+      <link rel="icon" href="../../favicon.ico">
+      <link rel="stylesheet" href="../../public/docfx.min.css">
+      <link rel="stylesheet" href="../../public/main.css">
+      <meta name="docfx:navrel" content="../../toc.html">
+      <meta name="docfx:tocrel" content="../toc.html">
+      
+      <meta name="docfx:rel" content="../../">
+      
+      
+      
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../../index.html">
+            <img id="logo" class="svg" src="../../logo.svg" alt="Metatron">
+            Metatron
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+<h1 id="two-writers-one-stream">Two writers, one stream</h1>
+
+<p>When two writers decide something from the same state at the same moment, the second decision can rest on a state
+that is already out of date. Append with an expected version, and the store accepts exactly one of the two. The
+other gets a <a class="xref" href="../../api/Metatron.ConcurrencyException.html">ConcurrencyException</a>, reloads, decides again and retries.</p>
+<h2 id="when-you-need-it">When you need it</h2>
+<p>A plain <code>Append</code> checks no version: the last writer wins. That is right for events that record facts nobody can contradict, such as &quot;the
+user clicked Save&quot;. It is wrong when the event depends on a decision made from earlier state: two requests that
+each spend the last 10 credits of an account must not both succeed. For those, pass the version you read.</p>
+<h2 id="the-stream-version">The stream version</h2>
+<p>A stream's version is the sequence of its last event in the whole log, not a count of its events. Other streams'
+events share the same sequence numbers, so the version of one stream can jump from 2 to 7. A stream with no events
+is at version 0. Get the version from <code>store.StreamVersion(streamId)</code>, or from the <code>Sequence</code> of the event an
+append returned. Never compute it yourself.</p>
+<h2 id="append-with-an-expected-version">Append with an expected version</h2>
+<p><code>Append(data, expectedStreamVersion)</code> checks the version and appends in one atomic step. That holds against a
+writer in another process too. When the stream has moved on, it writes nothing and throws <code>ConcurrencyException</code>,
+which carries <code>StreamId</code>, <code>ExpectedStreamVersion</code> and <code>ActualStreamVersion</code>.</p>
+<p>In sample 05, two writers read the same cart at version 0. The first one wins; the second one's append is refused:</p>
+<pre><code class="lang-csharp">// Two actors both read the cart at version 0 and intend to append. (In real life they'd be on different
+// threads/processes; we interleave them by hand so the race is deterministic and easy to follow.)
+var versionSeenByA = store.StreamVersion(stream); // 0
+var versionSeenByB = store.StreamVersion(stream); // 0: B read before A committed
+
+// Actor A wins the race: the stream really is at version 0, so the append commits and it becomes version 1.
+var first = store.Append(Item(stream, &quot;add apples&quot;), expectedStreamVersion: versionSeenByA);
+Console.WriteLine($&quot;Actor A appended at expected version {versionSeenByA} -&gt; committed as seq {first.Sequence} (stream now v{store.StreamVersion(stream)}).&quot;);
+
+// Actor B now tries with its stale expectation of version 0, but the stream advanced to 1. This must
+// throw ConcurrencyException and write nothing.
+var conflictDetected = false;
+long observedActual = -1;
+try
+{
+    store.Append(Item(stream, &quot;add bananas&quot;), expectedStreamVersion: versionSeenByB);
+}
+catch (ConcurrencyException ex)
+{
+    conflictDetected = true;
+    observedActual = ex.ActualStreamVersion;
+    Console.WriteLine($&quot;Actor B's stale append was rejected: {ex.Message}&quot;);
+}
+</code></pre><h2 id="reload-and-retry">Reload and retry</h2>
+<p>Metatron has no automatic retry, because only your code knows whether its decision still holds. On a conflict:</p>
+<ol>
+<li>read the stream again (or rebuild the projection the decision came from);</li>
+<li>decide again from the new state, because the right answer may now be &quot;no&quot;;</li>
+<li>append with the new version.</li>
+</ol>
+<pre><code class="lang-csharp">// The retry: reload the current version and append against it. This is the whole optimistic-concurrency
+// recipe: on conflict, refresh and try again.
+var freshVersion = store.StreamVersion(stream);
+var retried = store.Append(Item(stream, &quot;add bananas&quot;), expectedStreamVersion: freshVersion);
+Console.WriteLine($&quot;Actor B reloaded version {freshVersion} and retried -&gt; committed as seq {retried.Sequence} (stream now v{store.StreamVersion(stream)}).&quot;);
+</code></pre>
+<p>Put a limit on the number of retries. When other writers keep appending to the same stream, a retry loop with no
+limit can run for a long time.</p>
+<h2 id="retry-after-an-unclear-failure-the-idempotency-key">Retry after an unclear failure: the idempotency key</h2>
+<p>Sometimes you cannot tell whether an append committed: the process stopped, or the call failed after the write.
+Set <code>IdempotencyKey</code> on the <code>EventData</code> to an id that you reuse for every retry of the same append. If an event with
+that key is already in the stream, a single-event append writes nothing and returns the stored event. The key is checked
+before the version, so a retry of an append that did commit returns that event instead of a conflict.</p>
+<h2 id="contention-is-not-a-conflict">Contention is not a conflict</h2>
+<p><a class="xref" href="../../api/Metatron.StoreBusyException.html">StoreBusyException</a> is a different failure. It means another connection, usually a writer in another
+process, held the database lock for longer than the busy timeout (<code>SqliteDatabaseOptions.BusyTimeoutMs</code>). Nothing
+was written and your state is not stale: wait, then retry the same call. <a href="errors.html">Errors and what to do</a> lists
+it with the others.</p>
+<h2 id="things-to-know">Things to know</h2>
+<ul>
+<li>A batch append, <code>Append(IReadOnlyList&lt;EventData&gt;)</code>, is all or nothing, but it has no expected-version form.</li>
+<li>Several threads can share one store: the store already serializes its own appends. The expected version guards
+the decision your code makes from what it read, which no lock inside the store can see.</li>
+</ul>
+<p>The deeper reasons are in
+<a href="https://github.com/Architekt909/Metatron/blob/main/docs/adr/0013-expected-version-append.md">ADR-0013</a> (the
+expected-version append) and
+<a href="https://github.com/Architekt909/Metatron/blob/main/docs/adr/0033-stream-version-is-the-head-sequence.md">ADR-0033</a>
+(why a version is a sequence, not a count).</p>
+
+</article>
+
+        <div class="contribution d-print-none">
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Metatron · <a href="https://opensource.org/license/mit">MIT License</a> · <a href="https://github.com/Architekt909/Metatron">GitHub</a> · made by <a href="https://jeffweinstein.net">Jeff Weinstein</a> · <a href="https://lockgroove.dev">lockgroove.dev</a> · <a href="https://imaginationcompiler.com">imaginationcompiler.com</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

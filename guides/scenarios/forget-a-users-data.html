@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>Forget a user&#39;s data | Metatron </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Forget a user&#39;s data | Metatron ">
+      
+      
+      <link rel="icon" href="../../favicon.ico">
+      <link rel="stylesheet" href="../../public/docfx.min.css">
+      <link rel="stylesheet" href="../../public/main.css">
+      <meta name="docfx:navrel" content="../../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../../">
+      
+      
+      
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../../index.html">
+            <img id="logo" class="svg" src="../../logo.svg" alt="Metatron">
+            Metatron
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+<h1 id="forget-a-users-data">Forget a user's data</h1>
+
+<p>A user asks you to delete their data, or a player deletes a profile. The log is append-only, so you cannot remove
+their events without breaking the history. Instead, you destroy the key their events are encrypted under. This is
+called crypto-shredding: the events stay in the log, but nobody can read their payloads again.</p>
+<p>The code comes from <a href="https://github.com/Architekt909/Metatron/tree/main/samples/13-crypto-shredding">sample 13</a>.</p>
+<h2 id="steps">Steps</h2>
+<h3 id="1-encrypt-payloads-per-stream-from-the-start">1. Encrypt payloads per stream from the start</h3>
+<p>Pass a key provider as <code>payloadKeyProvider</code>. The store then encrypts every payload with AES-256-GCM under a data
+key of its own stream. Each data key is stored in the database, wrapped by a master key from your key provider.</p>
+<pre><code class="lang-csharp">var payloadKeys = new UnprotectedFileKeyProvider(keyDir);
+
+using var store = new SqliteEventStore(factory, new SystemClock(), new GuidIdGenerator(), payloadKeyProvider: payloadKeys);
+</code></pre>
+<p>Give each user their own stream (for example <code>user-42</code>), because the stream is what you can forget. Shredding works
+only for payloads that were encrypted this way when they were appended.</p>
+<h3 id="2-shred-the-streams-key">2. Shred the stream's key</h3>
+<p>Call <code>Maintenance.ShredStreamKey</code> with the stream id:</p>
+<pre><code class="lang-csharp">store.Maintenance.ShredStreamKey(&quot;user-42&quot;);
+Console.WriteLine(&quot;Shredded the data key for stream 'user-42'.&quot;);
+
+// The shredded stream's payloads now read back as the defined marker; its envelopes are still readable.
+var shredded = store.ReadStream(&quot;user-42&quot;);
+Console.WriteLine($&quot;Stream 'user-42' after shred ({shredded.Count} events, envelopes intact):&quot;);
+foreach (var e in shredded)
+{
+    Console.WriteLine($&quot;  #{e.Sequence} {e.Kind} -&gt; {e.Payload}&quot;);
+}
+var allShredded = shredded.All(e =&gt; ShreddedPayload.IsShredded(e.Payload));
+</code></pre>
+<p>After the shred:</p>
+<ul>
+<li>Reads of the stream return the marker <code>{&quot;metatron.shredded&quot;:true}</code> for each payload, never garbage.
+<code>ShreddedPayload.IsShredded</code> tests for it.</li>
+<li>The envelope of each event stays readable: sequence, stream id, kind and timestamps.</li>
+<li>A new append to the stream fails with an <code>InvalidOperationException</code>. Write to a new stream instead.</li>
+<li>Other streams are untouched.</li>
+<li>The hash chain still verifies, because the chain covers the stored ciphertext and the shred does not change it.</li>
+</ul>
+<h2 id="how-far-the-shred-reaches">How far the shred reaches</h2>
+<p>The key provider that was in place when the stream's key was created decides that. There is no flag.</p>
+<ul>
+<li><strong>A stream created under a provider that cannot revoke</strong> (a plain-file provider, for example) gets a local shred.
+The shred destroys the key in this database file. Copies of the file, such as replicas, backups and the
+write-ahead log, keep their own wrapped key and stay readable. You erase each copy yourself. In return, a backup
+stays self-contained.</li>
+<li><strong>A stream created under a revocable provider</strong> (a <code>DelegateKeyProvider</code> over a key management service or vault,
+or an operating system key store) has its key also wrapped under an external key, one per stream.
+<code>ShredStreamKey</code>, on a store opened with that provider, then also revokes that external key, so every copy
+becomes unreadable at once.</li>
+<li><strong>Turning on revocation later does not cover old streams.</strong> A stream whose key was created before the provider
+could revoke has no external key. <code>ShredStreamKey</code> on it is a local shred only, and it does not say so: a backup
+taken before the shred still reads the stream. The offline re-key, <code>SqliteEventStore.RekeyAsync</code> with a revocable
+provider as the new one, wraps the existing stream keys under external keys in the re-keyed file. Copies made
+before the re-key keep the old wrapping, so a later revoke does not reach them.</li>
+</ul>
+<p>To require a shred that reaches every copy, call <code>Maintenance.RevokeScopeKey</code> instead. It throws
+<code>RevocationNotSupportedException</code> and shreds nothing when it cannot reach the copies. Its <code>Reason</code> is
+<code>ProviderNotRevocable</code> when the provider cannot revoke, and <code>ScopeNotEscrowed</code> when the stream has no external key,
+such as a stream created before revocation was turned on.</p>
+<p>To forget part of a stream instead of all of it, append those events with an <code>EventData.KeyScope</code> label. Then
+<code>Maintenance.ShredKeyScope(streamId, keyScope)</code> makes only the events with that label unreadable.</p>
+<h2 id="pitfalls">Pitfalls</h2>
+<ul>
+<li><strong>Secrets in the envelope.</strong> Only the payload is encrypted. The stream id, kind, timestamps, metadata and
+correlation ids stay in plain text after a shred. Do not put a name or an email address in a stream id.</li>
+<li><strong>Copies you made yourself.</strong> A plaintext archive exported before the shred, or a snapshot of yours that holds the
+payload, is not reached by any shred. Erase those yourself.</li>
+<li><strong>Another store already open on the same file</strong> can still read through a key it has cached. Its appends read the
+key row and fail closed.</li>
+<li><strong>Not a compliance guarantee.</strong> European data-protection regulators hold that encrypted personal data is still
+personal data, so destroying a key alone may not be enough for erasure under the GDPR. Crypto-shredding is defense
+in depth. <code>Maintenance.RewritePayload</code> is the hard-delete companion: it rewrites the stored payload through the
+guarded maintenance door.</li>
+<li><strong>Record the forgetting.</strong> Append an event that says the stream was shredded, so the shred itself is in the
+audit trail.</li>
+</ul>
+<h2 id="read-next">Read next</h2>
+<ul>
+<li><a href="audit-log.html">An audit log someone can trust</a>: why the chain survives the shred.</li>
+<li><a href="your-own-key-source.html">Use your own key source</a>: a <code>DelegateKeyProvider</code> over your own vault.</li>
+<li>The data-lifetime table in the
+<a href="https://github.com/Architekt909/Metatron/blob/main/docs/specs/metatron-crypto-shredding.md">crypto-shredding spec</a>
+lists where each copy of the data lives and how to erase it.</li>
+<li>The design: <a href="https://github.com/Architekt909/Metatron/blob/main/docs/adr/0018-crypto-shredding-per-stream-keys.md">ADR-0018</a>.</li>
+</ul>
+
+</article>
+
+        <div class="contribution d-print-none">
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Metatron · <a href="https://opensource.org/license/mit">MIT License</a> · <a href="https://github.com/Architekt909/Metatron">GitHub</a> · made by <a href="https://jeffweinstein.net">Jeff Weinstein</a> · <a href="https://lockgroove.dev">lockgroove.dev</a> · <a href="https://imaginationcompiler.com">imaginationcompiler.com</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

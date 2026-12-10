@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>Class SynchronizedEventWriter | Metatron </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Class SynchronizedEventWriter | Metatron ">
+      
+      <meta name="description" content="A synchronous, serializing decorator over an inner : it holds one private  for the whole of each , so concurrent callers can safely share a single, not-thread-safe writer. It is one of Metatron&#39;s four writer modes: the synchronous , this serializing decorator, the fire-and-forget , and the awaitable . It serves the consumer that has concurrent writers over a writer implementation of its own that is not thread-safe, yet still needs an append failure surfaced now: an exception from the inner writer propagates to the caller; it is never swallowed the way  degrades (ADR-0006). Note that Metatron.Sqlite.SqliteEventStore serializes its own appends (ADR-0012) and does not need this wrapper — the decorator remains for any other single-writer .">
+      <link rel="icon" href="../favicon.ico">
+      <link rel="stylesheet" href="../public/docfx.min.css">
+      <link rel="stylesheet" href="../public/main.css">
+      <meta name="docfx:navrel" content="../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../">
+      
+      
+      
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="ManagedReference">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../index.html">
+            <img id="logo" class="svg" src="../logo.svg" alt="Metatron">
+            Metatron
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="Metatron.SynchronizedEventWriter">
+
+
+
+  <h1 id="Metatron_SynchronizedEventWriter" data-uid="Metatron.SynchronizedEventWriter" class="text-break">
+    <span dir="auto">Class SynchronizedEventWriter</span>
+  
+  </h1>
+
+  <div class="facts text-secondary">
+    <dl><dt>Namespace</dt><dd><a class="xref" href="Metatron.html">Metatron</a></dd></dl>
+  <dl><dt>Assembly</dt><dd>Metatron.dll</dd></dl>
+  </div>
+
+  <div class="markdown summary"><p>A synchronous, serializing decorator over an inner <a class="xref" href="Metatron.IEventWriter.html">IEventWriter</a>: it holds one private
+<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.lock">Lock</a> for the whole of each <a class="xref" href="Metatron.SynchronizedEventWriter.html#Metatron_SynchronizedEventWriter_Append_Metatron_EventData_">Append(EventData)</a>, so concurrent callers can safely share a
+single, <b>not-thread-safe</b> writer. It is one of Metatron's four writer modes: the synchronous
+<a class="xref" href="Metatron.IEventWriter.html">IEventWriter</a>, this serializing decorator, the fire-and-forget <a class="xref" href="Metatron.IEventSink.html">IEventSink</a>, and the
+awaitable <a class="xref" href="Metatron.IAsyncEventWriter.html">IAsyncEventWriter</a>. It serves the consumer that has concurrent
+writers over a writer implementation of its own that is not thread-safe, yet still needs an append
+failure surfaced <b>now</b>: an exception from the inner writer <b>propagates</b> to the caller; it is
+never swallowed the way <a class="xref" href="Metatron.ChannelEventSink.html">ChannelEventSink</a> degrades (ADR-0006). Note that
+<code>Metatron.Sqlite.SqliteEventStore</code> serializes its own appends (ADR-0012) and does not need
+this wrapper — the decorator remains for any other single-writer <a class="xref" href="Metatron.IEventWriter.html">IEventWriter</a>.</p>
+</div>
+  <div class="markdown conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public sealed class SynchronizedEventWriter : IEventWriter</code></pre>
+  </div>
+
+
+
+
+  <dl class="typelist inheritance">
+    <dt>Inheritance</dt>
+    <dd>
+      <div><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object">object</a></div>
+      <div><span class="xref">SynchronizedEventWriter</span></div>
+    </dd>
+  </dl>
+
+  <dl class="typelist implements">
+    <dt>Implements</dt>
+    <dd>
+      <div><a class="xref" href="Metatron.IEventWriter.html">IEventWriter</a></div>
+    </dd>
+  </dl>
+
+
+  <dl class="typelist inheritedMembers">
+    <dt>Inherited Members</dt>
+    <dd>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.equals#system-object-equals(system-object)">object.Equals(object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.equals#system-object-equals(system-object-system-object)">object.Equals(object, object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.gethashcode">object.GetHashCode()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.gettype">object.GetType()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.referenceequals">object.ReferenceEquals(object, object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.tostring">object.ToString()</a>
+    </div>
+  </dd></dl>
+
+
+
+
+  <h2 id="Metatron_SynchronizedEventWriter_remarks">Remarks</h2>
+  <div class="markdown level0 remarks"><p><b>Scope — one writer resource.</b> This serializes exactly ONE writer resource. A consumer that
+must atomically guard the event store <b>plus a sidecar</b> (e.g. appending to the log and
+updating a correlation metadata table inside one critical section, via its own combined lock) must
+keep that combined lock — wrapping only the store here would leave the sidecar update outside the critical
+section. The decorator covers the common single-resource case; it does <b>not</b> make a multi-resource
+transaction atomic, so such a consumer keeps its own combined lock and is not retrofitted.</p>
+<p>Not reentrant: an inner writer that calls back into the same instance from the locked thread would
+deadlock. Appends are serialized, not parallelized — throughput is that of the inner writer.</p>
+</div>
+
+
+  <h2 class="section" id="constructors">Constructors
+</h2>
+
+
+  <a id="Metatron_SynchronizedEventWriter__ctor_" data-uid="Metatron.SynchronizedEventWriter.#ctor*" data-overload></a>
+
+  <h3 id="Metatron_SynchronizedEventWriter__ctor_Metatron_IEventWriter_Metatron_IEventNotifier_" data-uid="Metatron.SynchronizedEventWriter.#ctor(Metatron.IEventWriter,Metatron.IEventNotifier)">
+    <span dir="auto">SynchronizedEventWriter(IEventWriter, IEventNotifier?)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Creates a writer that serializes every append to <code class="paramref">inner</code>. When a
+<code class="paramref">notifier</code> is supplied, it is signalled after each successful append (ADR-0015) —
+don't also wire one into the inner writer, or every append notifies twice (harmless under the
+monotonic-watermark semantics, but pointless).</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public SynchronizedEventWriter(IEventWriter inner, IEventNotifier? notifier = null)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>inner</code> <a class="xref" href="Metatron.IEventWriter.html">IEventWriter</a></dt>
+    <dd><p>The underlying writer whose appends must be serialized. Must not be null.</p>
+</dd>
+    <dt><code>notifier</code> <a class="xref" href="Metatron.IEventNotifier.html">IEventNotifier</a></dt>
+    <dd><p>Optional in-process append notification target (ADR-0015).</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
+    <dd><p><code class="paramref">inner</code> is null.</p>
+</dd>
+  </dl>
+
+
+
+  <h2 class="section" id="methods">Methods
+</h2>
+
+
+  <a id="Metatron_SynchronizedEventWriter_Append_" data-uid="Metatron.SynchronizedEventWriter.Append*" data-overload></a>
+
+  <h3 id="Metatron_SynchronizedEventWriter_Append_Metatron_EventData_" data-uid="Metatron.SynchronizedEventWriter.Append(Metatron.EventData)">
+    <span dir="auto">Append(EventData)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Durably appends <code class="paramref">data</code> and returns the stamped, sequenced envelope.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public EventEnvelope Append(EventData data)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>data</code> <a class="xref" href="Metatron.EventData.html">EventData</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Metatron.EventEnvelope.html">EventEnvelope</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+  <h4 class="section" id="Metatron_SynchronizedEventWriter_Append_Metatron_EventData__remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>When <a class="xref" href="Metatron.EventData.html#Metatron_EventData_IdempotencyKey">IdempotencyKey</a> is set and an event with the same (stream, key) is already
+stored, this is a defined no-op (Metatron ADR-0066): nothing is written and the already-stored event's
+envelope is returned, so a retry of an append that did commit stays write-once.</p>
+</div>
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
+    <dd><p><code class="paramref">data</code> is null.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></dt>
+    <dd><p><code class="paramref">data</code> fails <a class="xref" href="Metatron.EventData.html#Metatron_EventData_ValidateForAppend_Metatron_EventData_">ValidateForAppend(EventData)</a>:
+for example, its <a class="xref" href="Metatron.EventData.html#Metatron_EventData_StreamId">StreamId</a> or <a class="xref" href="Metatron.EventData.html#Metatron_EventData_Kind">Kind</a> is empty or
+whitespace-only, or its <a class="xref" href="Metatron.EventData.html#Metatron_EventData_StreamId">StreamId</a> fails
+<a class="xref" href="Metatron.EventData.html#Metatron_EventData_ValidateStreamId_System_String_System_String_">ValidateStreamId(string, string?)</a>.</p>
+</dd>
+  </dl>
+
+
+
+  <a id="Metatron_SynchronizedEventWriter_Append_" data-uid="Metatron.SynchronizedEventWriter.Append*" data-overload></a>
+
+  <h3 id="Metatron_SynchronizedEventWriter_Append_Metatron_EventData_System_Int64_" data-uid="Metatron.SynchronizedEventWriter.Append(Metatron.EventData,System.Int64)">
+    <span dir="auto">Append(EventData, long)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Optimistic-concurrency append (Metatron ADR-0013): durably appends <code class="paramref">data</code> only if
+its stream is still at <code class="paramref">expectedStreamVersion</code>. The stream version is the larger of the global
+<a class="xref" href="Metatron.EventEnvelope.html#Metatron_EventEnvelope_Sequence">Sequence</a> of the stream's last event and the floor a truncation recorded for it (see
+<a class="xref" href="Metatron.IEventLog.html#Metatron_IEventLog_StreamVersion_System_String_">StreamVersion(string)</a>); the version check passes expected version <code>0</code> only for a stream with
+no event and no recorded floor. The check runs after the idempotency dedup (Metatron ADR-0066): when
+<a class="xref" href="Metatron.EventData.html#Metatron_EventData_IdempotencyKey">IdempotencyKey</a> is set and the stream already holds an event with that key, nothing is
+written and that event's envelope is returned with no version check. A negative
+<code class="paramref">expectedStreamVersion</code> throws <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentoutofrangeexception">ArgumentOutOfRangeException</a> before both. Reading
+the version back from a
+freshly-appended envelope's <a class="xref" href="Metatron.EventEnvelope.html#Metatron_EventEnvelope_Sequence">Sequence</a>, or from
+<a class="xref" href="Metatron.IEventLog.html#Metatron_IEventLog_StreamVersion_System_String_">StreamVersion(string)</a>, is the supported way to obtain the next expected value — do not
+assume it counts up by one per stream (other streams' appends interleave the global sequence, and a
+prefix truncation leaves the surviving head's version unchanged rather than renumbering it; ADR-0033).
+The check and the append are atomic. Plain <a class="xref" href="Metatron.IEventWriter.html#Metatron_IEventWriter_Append_Metatron_EventData_">Append(EventData)</a> keeps last-write-wins
+semantics; expected-version is opt-in per call.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public EventEnvelope Append(EventData data, long expectedStreamVersion)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>data</code> <a class="xref" href="Metatron.EventData.html">EventData</a></dt>
+    <dd></dd>
+    <dt><code>expectedStreamVersion</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Metatron.EventEnvelope.html">EventEnvelope</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+  <h4 class="section" id="Metatron_SynchronizedEventWriter_Append_Metatron_EventData_System_Int64__remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>Forwarded under the same lock as the plain append, so an expected-version check against a
+not-thread-safe inner is serialized with every other append through this decorator. A
+<a class="xref" href="Metatron.ConcurrencyException.html">ConcurrencyException</a> from the inner writer propagates like any other failure
+(and nothing is notified — only successful appends advance the head).</p>
+</div>
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Metatron.ConcurrencyException.html">ConcurrencyException</a></dt>
+    <dd><p>The stream's actual version differs from
+<code class="paramref">expectedStreamVersion</code> — reload fresh state and retry (retry policy is the
+caller's).</p>
+</dd>
+  </dl>
+
+
+
+  <a id="Metatron_SynchronizedEventWriter_Append_" data-uid="Metatron.SynchronizedEventWriter.Append*" data-overload></a>
+
+  <h3 id="Metatron_SynchronizedEventWriter_Append_System_Collections_Generic_IReadOnlyList_Metatron_EventData__" data-uid="Metatron.SynchronizedEventWriter.Append(System.Collections.Generic.IReadOnlyList{Metatron.EventData})">
+    <span dir="auto">Append(IReadOnlyList&lt;EventData&gt;)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Durably appends every event in <code class="paramref">batch</code> as ONE atomic unit (Metatron ADR-0056) and
+returns the stamped, sequenced envelopes in the same order. The batch commits under a single
+transaction / chain-walk / head-anchor update / fsync, so a high-rate producer (a game loop, a
+multi-event agent turn) is not capped at the disk's per-event fsync rate. Sequencing within the
+batch is <b>contiguous</b> and assigned by the single writer, so replay determinism is identical to
+appending the same events one by one. The append is <b>all-or-nothing</b>: if any event fails (e.g. a
+crypto-shredded stream), the whole batch rolls back and the log is unchanged. An empty batch is a no-op
+and returns an empty list. This overload keeps last-write-wins semantics (no expected-version variant).</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public IReadOnlyList&lt;EventEnvelope&gt; Append(IReadOnlyList&lt;EventData&gt; batch)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>batch</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1">IReadOnlyList</a>&lt;<a class="xref" href="Metatron.EventData.html">EventData</a>&gt;</dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1">IReadOnlyList</a>&lt;<a class="xref" href="Metatron.EventEnvelope.html">EventEnvelope</a>&gt;</dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+  <h4 class="section" id="Metatron_SynchronizedEventWriter_Append_System_Collections_Generic_IReadOnlyList_Metatron_EventData___remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>The whole batch commits under one hold of this decorator's lock, so the inner writer's atomic
+batch (ADR-0056) is also serialized against every other append through this decorator. One head
+notification fires after the lock, for the batch's last event — matching the inner store's own
+single-notify-per-batch (don't wire a notifier into both, or each batch notifies twice). An empty
+batch notifies nothing.</p>
+</div>
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
+    <dd><p><code class="paramref">batch</code> — or any element — is null.</p>
+</dd>
+  </dl>
+
+
+
+
+</article>
+
+        <div class="contribution d-print-none">
+        </div>
+
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Metatron · <a href="https://opensource.org/license/mit">MIT License</a> · <a href="https://github.com/Architekt909/Metatron">GitHub</a> · made by <a href="https://jeffweinstein.net">Jeff Weinstein</a> · <a href="https://lockgroove.dev">lockgroove.dev</a> · <a href="https://imaginationcompiler.com">imaginationcompiler.com</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

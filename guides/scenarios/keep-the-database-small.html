@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>Keep the database small over years | Metatron </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Keep the database small over years | Metatron ">
+      
+      
+      <link rel="icon" href="../../favicon.ico">
+      <link rel="stylesheet" href="../../public/docfx.min.css">
+      <link rel="stylesheet" href="../../public/main.css">
+      <meta name="docfx:navrel" content="../../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../../">
+      
+      
+      
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../../index.html">
+            <img id="logo" class="svg" src="../../logo.svg" alt="Metatron">
+            Metatron
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+<h1 id="keep-the-database-small-over-years">Keep the database small over years</h1>
+
+<p>An append-only log only grows. Over months or years, a log of large payloads or millions of events gets slow to
+copy and slow to load. Metatron has two tools for this. Compression shrinks payloads as they are written, with no
+change to your code. Maintenance removes old events on purpose, after a snapshot and an archive keep them
+recoverable.</p>
+<p>The code comes from <a href="https://github.com/Architekt909/Metatron/tree/main/samples/14-compression">sample 14</a> and
+<a href="https://github.com/Architekt909/Metatron/tree/main/samples/15-maintenance">sample 15</a>.</p>
+<h2 id="compress-payloads">Compress payloads</h2>
+<p>Pass a <a class="xref" href="../../api/Metatron.Sqlite.ZstdPayloadCodec.html">ZstdPayloadCodec</a> to the store. Every payload of at least <code>compressionMinBytes</code> UTF-8
+bytes is compressed with zstd before it is stored:</p>
+<pre><code class="lang-csharp">using var store = new SqliteEventStore(
+    factory, new SystemClock(), new GuidIdGenerator(),
+    payloadCodec: new ZstdPayloadCodec(), compressionMinBytes: 256);
+</code></pre>
+<p>Reads return the original string, so your folds, replays and tests see no difference. Only the size on disk
+changes. Compression runs before encryption, because encrypted bytes do not compress.</p>
+<p>To see how large the log is, and which streams make it large, ask the maintenance API. It reports the stored bytes
+after compression:</p>
+<pre><code class="lang-csharp">var storedBytes = store.Maintenance.GetStreamSizes().Single(s =&gt; s.StreamId == &quot;logs&quot;).PayloadBytes;
+var stats = store.Maintenance.GetStorageStats();
+</code></pre>
+<p>Use these numbers to decide when to run the maintenance below.</p>
+<h2 id="remove-old-events-safely">Remove old events safely</h2>
+<p>History leaves the log only through the maintenance API (<code>store.Maintenance</code>), never through the everyday append and
+read calls. The safe order is snapshot, archive, truncate, reclaim:</p>
+<pre><code class="lang-csharp">// 1. Snapshot at sequence 5 (covers the prefix 1..5 we intend to drop).
+const long watermark = 5;
+var atWatermark = new RunningSum();
+replayer.RebuildTo(atWatermark, throughSequence: watermark);
+snapshots.Save(new Snapshot
+{
+    ProjectionName = atWatermark.Name,
+    ThroughSequence = atWatermark.Position,
+    State = atWatermark.CaptureState(),
+    CreatedAt = clock.UtcNow,
+});
+Console.WriteLine($&quot;Snapshotted '{atWatermark.Name}' at seq {watermark} (total {atWatermark.Total}).&quot;);
+
+// 2. Archive the prefix [1..5] to a segment file beside the DB, before dropping it.
+var archive = store.Maintenance.ArchiveSegment(fromSequence: 1, toSequence: watermark, allowPlaintextExport: true);
+Console.WriteLine($&quot;Archived events {archive.FromSequence}..{archive.ToSequence} ({archive.EventCount} events, {archive.FileBytes:N0} bytes) -&gt; {archive.Path}&quot;);
+
+// 3. Truncate below 6 (drop 1..5). The store first reads the snapshot rows: the projection named here must have a
+// snapshot covering through at least keepFrom - 1 = 5, or nothing is deleted. The snapshot saved in step 1 does.
+var removed = store.Maintenance.TruncateBelow(keepFromSequence: watermark + 1, coveredProjections: [atWatermark.Name]);
+Console.WriteLine($&quot;Truncated below seq {watermark + 1}: removed {removed} events.&quot;);
+
+// 4. Reclaim the freed pages back to the OS (VACUUM + WAL checkpoint).
+store.Maintenance.Reclaim();
+</code></pre>
+<ol>
+<li><strong>Snapshot</strong> each projection at the watermark, so its state up to there survives without the old events.</li>
+<li><strong>Archive</strong> the old events to a file beside the database, so the history is moved, not lost. The archive is
+newline-delimited JSON compressed with zstd.</li>
+<li><strong>Truncate</strong> the events below the watermark. The overload that takes projection names reads their stored
+snapshots first. If any named projection has no snapshot that covers the removed events, it deletes nothing and
+names that projection.</li>
+<li><strong>Reclaim</strong> the freed space. Truncation alone only frees pages for reuse inside the file; <code>Reclaim</code> gives them
+back to the operating system.</li>
+</ol>
+<p>Afterwards, a rebuild from the snapshot still reaches the exact state, and the archive can still be read:</p>
+<pre><code class="lang-csharp">var afterTruncate = new RunningSum();
+replayer.RebuildTo(afterTruncate, throughSequence: 8, snapshots);
+Console.WriteLine($&quot;Replay-via-snapshot to head: total {afterTruncate.Total} (head seq {afterTruncate.Position}).&quot;);
+
+// Prove the archived prefix is still readable.
+var archived = SegmentArchive.Read(archive.Path);
+</code></pre><h2 id="pitfalls">Pitfalls</h2>
+<ul>
+<li><strong>Rebuilding without the snapshot store.</strong> After a truncation, a rebuild that needs removed events throws
+<code>TruncatedHistoryException</code> rather than return a state with a missing start. Pass the snapshot store to
+<code>RebuildTo</code> or <code>RebuildEphemeral</code>.</li>
+<li><strong>The archive is plain text.</strong> <code>ArchiveSegment</code> decodes the events into a readable file. On an encrypted store it
+refuses unless you pass <code>allowPlaintextExport: true</code>, which says you will protect the file yourself, for example on
+an encrypted volume. The key stays in your key store and never travels with the archive.</li>
+<li><strong>The other truncation overload trusts you.</strong> <code>TruncateBelow(keepFromSequence, coveredThroughSequence)</code> checks only
+the number you pass. A number that is too high deletes history no snapshot covers. Prefer the overload that takes
+projection names.</li>
+<li><strong>Maintenance re-chains the log.</strong> Truncation and payload rewrites recompute the hash chain, so <code>verify</code> passes
+afterwards and the log keeps no copy of what was removed. Append an event that records the maintenance if you need
+an audit trail.</li>
+<li><strong>Snapshots in an old format.</strong> When you change a projection's state format or its fold, raise its
+<code>ISnapshotable.StateVersion</code> and copy it into <code>Snapshot.StateVersion</code> when you save. A rebuild then refuses an old
+snapshot with <code>SnapshotStateVersionMismatchException</code>: rebuild in full and take a new snapshot. With the default
+version, 0, there is no such check. After a truncation, a full rebuild from the log alone is no longer possible:
+the removed events are only in the archive.</li>
+</ul>
+<h2 id="read-next">Read next</h2>
+<ul>
+<li><a href="time-travel.html">Look at the past</a>: rebuilds that cross a truncated range.</li>
+<li><a href="replicate-and-restore.html">Replicate to durable storage</a>: copies that survive a lost disk.</li>
+<li>The design: <a href="https://github.com/Architekt909/Metatron/blob/main/docs/adr/0007-substrate-lifecycle.md">ADR-0007</a>
+(compression, snapshots, truncation and archives) and
+<a href="https://github.com/Architekt909/Metatron/blob/main/docs/adr/0070-snapshot-verified-truncation-guard.md">ADR-0070</a>
+(snapshot-verified truncation).</li>
+</ul>
+
+</article>
+
+        <div class="contribution d-print-none">
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Metatron · <a href="https://opensource.org/license/mit">MIT License</a> · <a href="https://github.com/Architekt909/Metatron">GitHub</a> · made by <a href="https://jeffweinstein.net">Jeff Weinstein</a> · <a href="https://lockgroove.dev">lockgroove.dev</a> · <a href="https://imaginationcompiler.com">imaginationcompiler.com</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

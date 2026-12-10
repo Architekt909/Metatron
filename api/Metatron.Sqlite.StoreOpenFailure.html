@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>Enum StoreOpenFailure | Metatron </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Enum StoreOpenFailure | Metatron ">
+      
+      <meta name="description" content="Why a SQLite store&#39;s database could not be opened; see .">
+      <link rel="icon" href="../favicon.ico">
+      <link rel="stylesheet" href="../public/docfx.min.css">
+      <link rel="stylesheet" href="../public/main.css">
+      <meta name="docfx:navrel" content="../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../">
+      
+      
+      
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="ManagedReference">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../index.html">
+            <img id="logo" class="svg" src="../logo.svg" alt="Metatron">
+            Metatron
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="Metatron.Sqlite.StoreOpenFailure">
+
+
+
+
+  <h1 id="Metatron_Sqlite_StoreOpenFailure" data-uid="Metatron.Sqlite.StoreOpenFailure" class="text-break">
+    <span dir="auto">Enum StoreOpenFailure</span>
+  
+  </h1>
+
+  <div class="facts text-secondary">
+    <dl><dt>Namespace</dt><dd><a class="xref" href="Metatron.html">Metatron</a>.<a class="xref" href="Metatron.Sqlite.html">Sqlite</a></dd></dl>
+  <dl><dt>Assembly</dt><dd>Metatron.Sqlite.dll</dd></dl>
+  </div>
+
+  <div class="markdown summary"><p>Why a SQLite store's database could not be opened; see <a class="xref" href="Metatron.Sqlite.StoreOpenException.html#Metatron_Sqlite_StoreOpenException_Failure">Failure</a>.</p>
+</div>
+  <div class="markdown conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public enum StoreOpenFailure</code></pre>
+  </div>
+
+
+
+
+
+
+
+
+
+  <h2 id="fields">Fields
+</h2>
+  <dl class="parameters">
+    <dt id="Metatron_Sqlite_StoreOpenFailure_CannotOpen"><code>CannotOpen = 1</code></dt>
+  
+  <dd><p>The path could not be opened at all: its directory is missing, a directory sits where the file should be, or
+this process may not read or write there. Also the operating system refusing to read the file: another process
+has locked it, or the disk or network share failed. The message names the cause, and
+<a class="xref" href="Metatron.Sqlite.StoreOpenException.html#Metatron_Sqlite_StoreOpenException_FileAccessCause">FileAccessCause</a> tells a lock and a missing permission apart where the operating
+system gives the evidence (Windows).</p>
+</dd>
+    <dt id="Metatron_Sqlite_StoreOpenFailure_NetworkFilesystem"><code>NetworkFilesystem = 2</code></dt>
+  
+  <dd><p>The path appears to be on a network file system, where SQLite's write-ahead log can corrupt the database, and
+the options refuse to open it in that mode. The message names the settings that allow it.</p>
+</dd>
+    <dt id="Metatron_Sqlite_StoreOpenFailure_NotADatabaseOrWrongKey"><code>NotADatabaseOrWrongKey = 0</code></dt>
+  
+  <dd><p>The file is not a SQLite database, or it is encrypted and the key is wrong or missing. SQLite cannot tell the
+two apart: a page read with the wrong key looks exactly like a file that is not a database. Also a SQLite database
+at a nonzero schema version this release knows that has no events table, so it holds no Metatron log; the path
+may name another program's database.</p>
+</dd>
+    <dt id="Metatron_Sqlite_StoreOpenFailure_RecoveryRequired"><code>RecoveryRequired = 3</code></dt>
+  
+  <dd><p>A read-only open (<a class="xref" href="Metatron.Sqlite.SqliteDatabaseOptions.html#Metatron_Sqlite_SqliteDatabaseOptions_ReadOnly">ReadOnly</a>, Metatron ADR-0101) found a log that needs crash
+recovery first: a rollback journal left by an interrupted writer, or a write-ahead-log index it cannot rebuild.
+Only a writable open can finish that. Nothing was changed.</p>
+</dd>
+  </dl>
+
+
+
+</article>
+
+        <div class="contribution d-print-none">
+        </div>
+
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Metatron · <a href="https://opensource.org/license/mit">MIT License</a> · <a href="https://github.com/Architekt909/Metatron">GitHub</a> · made by <a href="https://jeffweinstein.net">Jeff Weinstein</a> · <a href="https://lockgroove.dev">lockgroove.dev</a> · <a href="https://imaginationcompiler.com">imaginationcompiler.com</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

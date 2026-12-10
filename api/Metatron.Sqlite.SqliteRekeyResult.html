@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>Class SqliteRekeyResult | Metatron </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Class SqliteRekeyResult | Metatron ">
+      
+      <meta name="description" content="The outcome of  (Metatron ADR-0075) and  (ADR-0102). A completed re-key reports  = true with the head/event counts of the re-verified target; a re-run that finds the ledger already re-keyed under the new keys reports  = false (a clean idempotent no-op). The opaque key-version labels supplied in the request are echoed back so a consumer can record its own key-version history (Metatron persists none).">
+      <link rel="icon" href="../favicon.ico">
+      <link rel="stylesheet" href="../public/docfx.min.css">
+      <link rel="stylesheet" href="../public/main.css">
+      <meta name="docfx:navrel" content="../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../">
+      
+      
+      
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="ManagedReference">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../index.html">
+            <img id="logo" class="svg" src="../logo.svg" alt="Metatron">
+            Metatron
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="Metatron.Sqlite.SqliteRekeyResult">
+
+
+
+  <h1 id="Metatron_Sqlite_SqliteRekeyResult" data-uid="Metatron.Sqlite.SqliteRekeyResult" class="text-break">
+    <span dir="auto">Class SqliteRekeyResult</span>
+  
+  </h1>
+
+  <div class="facts text-secondary">
+    <dl><dt>Namespace</dt><dd><a class="xref" href="Metatron.html">Metatron</a>.<a class="xref" href="Metatron.Sqlite.html">Sqlite</a></dd></dl>
+  <dl><dt>Assembly</dt><dd>Metatron.Sqlite.dll</dd></dl>
+  </div>
+
+  <div class="markdown summary"><p>The outcome of <a class="xref" href="Metatron.Sqlite.SqliteEventStore.html#Metatron_Sqlite_SqliteEventStore_RekeyAsync_Metatron_Sqlite_SqliteRekeyRequest_Metatron_IClock_Metatron_IIdGenerator_System_Threading_CancellationToken_">RekeyAsync(SqliteRekeyRequest, IClock, IIdGenerator, CancellationToken)</a> (Metatron ADR-0075) and
+<a class="xref" href="Metatron.Sqlite.SqliteEventStore.html#Metatron_Sqlite_SqliteEventStore_MigrateToRawKeyAsync_Metatron_Sqlite_SqliteDatabaseOptions_System_ReadOnlyMemory_System_Byte__System_Threading_CancellationToken_">MigrateToRawKeyAsync(SqliteDatabaseOptions, ReadOnlyMemory&lt;byte&gt;, CancellationToken)</a> (ADR-0102). A completed re-key reports
+<a class="xref" href="Metatron.Sqlite.SqliteRekeyResult.html#Metatron_Sqlite_SqliteRekeyResult_Performed">Performed</a> = <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/bool">true</a> with the head/event counts of the re-verified target; a re-run that
+finds the ledger already re-keyed under the new keys reports <a class="xref" href="Metatron.Sqlite.SqliteRekeyResult.html#Metatron_Sqlite_SqliteRekeyResult_Performed">Performed</a> = <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/bool">false</a> (a
+clean idempotent no-op). The opaque key-version labels supplied in the request are echoed back so a consumer can
+record its own key-version history (Metatron persists none).</p>
+</div>
+  <div class="markdown conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public sealed record SqliteRekeyResult : IEquatable&lt;SqliteRekeyResult&gt;</code></pre>
+  </div>
+
+
+
+
+  <dl class="typelist inheritance">
+    <dt>Inheritance</dt>
+    <dd>
+      <div><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object">object</a></div>
+      <div><span class="xref">SqliteRekeyResult</span></div>
+    </dd>
+  </dl>
+
+  <dl class="typelist implements">
+    <dt>Implements</dt>
+    <dd>
+      <div><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.iequatable-1">IEquatable</a>&lt;<a class="xref" href="Metatron.Sqlite.SqliteRekeyResult.html">SqliteRekeyResult</a>&gt;</div>
+    </dd>
+  </dl>
+
+
+  <dl class="typelist inheritedMembers">
+    <dt>Inherited Members</dt>
+    <dd>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.equals#system-object-equals(system-object)">object.Equals(object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.equals#system-object-equals(system-object-system-object)">object.Equals(object, object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.gethashcode">object.GetHashCode()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.gettype">object.GetType()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.referenceequals">object.ReferenceEquals(object, object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.tostring">object.ToString()</a>
+    </div>
+  </dd></dl>
+
+
+
+
+
+
+  <h2 class="section" id="properties">Properties
+</h2>
+
+
+  <a id="Metatron_Sqlite_SqliteRekeyResult_EventCount_" data-uid="Metatron.Sqlite.SqliteRekeyResult.EventCount*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_SqliteRekeyResult_EventCount" data-uid="Metatron.Sqlite.SqliteRekeyResult.EventCount">
+    <span dir="auto">EventCount</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>The number of events in the re-keyed (or already-re-keyed) ledger.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public required long EventCount { get; init; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <a id="Metatron_Sqlite_SqliteRekeyResult_HeadSequence_" data-uid="Metatron.Sqlite.SqliteRekeyResult.HeadSequence*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_SqliteRekeyResult_HeadSequence" data-uid="Metatron.Sqlite.SqliteRekeyResult.HeadSequence">
+    <span dir="auto">HeadSequence</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>The ledger's head sequence (its highest global sequence), unchanged by the re-key — the identity invariant.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public required long HeadSequence { get; init; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <a id="Metatron_Sqlite_SqliteRekeyResult_NewKeyVersion_" data-uid="Metatron.Sqlite.SqliteRekeyResult.NewKeyVersion*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_SqliteRekeyResult_NewKeyVersion" data-uid="Metatron.Sqlite.SqliteRekeyResult.NewKeyVersion">
+    <span dir="auto">NewKeyVersion</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>The opaque <code>NewKeyVersion</code> label from the request, echoed verbatim (null if none was supplied).</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public string? NewKeyVersion { get; init; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <a id="Metatron_Sqlite_SqliteRekeyResult_Performed_" data-uid="Metatron.Sqlite.SqliteRekeyResult.Performed*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_SqliteRekeyResult_Performed" data-uid="Metatron.Sqlite.SqliteRekeyResult.Performed">
+    <span dir="auto">Performed</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>True when this call re-keyed the ledger; false when it was an idempotent no-op because the ledger was already
+re-keyed under the new keys — either an in-place re-run (the source no longer opens under the current keys) or a
+distinct target that already exists, verifies under the new keys, and matches the source in six facts: the
+replayed events, stream versions, schema version, sequence high-water, head sequence and event count. Snapshots,
+checkpoints, the tombstones of shredded streams and idempotency keys are not compared, so false does not prove the
+target holds them.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public required bool Performed { get; init; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <a id="Metatron_Sqlite_SqliteRekeyResult_PriorKeyVersion_" data-uid="Metatron.Sqlite.SqliteRekeyResult.PriorKeyVersion*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_SqliteRekeyResult_PriorKeyVersion" data-uid="Metatron.Sqlite.SqliteRekeyResult.PriorKeyVersion">
+    <span dir="auto">PriorKeyVersion</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>The opaque <code>PriorKeyVersion</code> label from the request, echoed verbatim (null if none was supplied).</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public string? PriorKeyVersion { get; init; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <a id="Metatron_Sqlite_SqliteRekeyResult_StreamKeysRewrapped_" data-uid="Metatron.Sqlite.SqliteRekeyResult.StreamKeysRewrapped*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_SqliteRekeyResult_StreamKeysRewrapped" data-uid="Metatron.Sqlite.SqliteRekeyResult.StreamKeysRewrapped">
+    <span dir="auto">StreamKeysRewrapped</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>How many per-stream wrapped data keys were re-wrapped from the old payload master to the new
+one (0 when payloads are unencrypted or on an idempotent no-op).</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public required long StreamKeysRewrapped { get; init; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+</article>
+
+        <div class="contribution d-print-none">
+        </div>
+
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Metatron · <a href="https://opensource.org/license/mit">MIT License</a> · <a href="https://github.com/Architekt909/Metatron">GitHub</a> · made by <a href="https://jeffweinstein.net">Jeff Weinstein</a> · <a href="https://lockgroove.dev">lockgroove.dev</a> · <a href="https://imaginationcompiler.com">imaginationcompiler.com</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

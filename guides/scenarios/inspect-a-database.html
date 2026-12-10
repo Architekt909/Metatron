@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>Inspect a database from the command line | Metatron </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Inspect a database from the command line | Metatron ">
+      
+      
+      <link rel="icon" href="../../favicon.ico">
+      <link rel="stylesheet" href="../../public/docfx.min.css">
+      <link rel="stylesheet" href="../../public/main.css">
+      <meta name="docfx:navrel" content="../../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../../">
+      
+      
+      
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../../index.html">
+            <img id="logo" class="svg" src="../../logo.svg" alt="Metatron">
+            Metatron
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+<h1 id="inspect-a-database-from-the-command-line">Inspect a database from the command line</h1>
+
+<p>A number on screen looks wrong, a save will not load, or you want to know how big a log has grown. The <code>metatron</code>
+inspector opens a Metatron database read-only and shows you what is in it, with no code to write.</p>
+<h2 id="install-it">Install it</h2>
+<p>The inspector ships as the <code>Metatron.Tool</code> package, a .NET tool:</p>
+<pre><code class="lang-sh">dotnet tool install --global Metatron.Tool
+</code></pre>
+<p>Then run <code>metatron --help</code> for every verb, option and exit code. If your shell cannot find <code>metatron</code>, add the .NET
+global tools folder (<code>~/.dotnet/tools</code>) to your <code>PATH</code>.</p>
+<h2 id="pass-the-key-without-leaking-it">Pass the key without leaking it</h2>
+<p>An encrypted database needs its key. Put it in an environment variable and pass the variable's name with
+<code>--password-env</code>. A key typed on the command line lands in your shell history.</p>
+<p>For a database opened with a <code>RawKey</code>, the value is the text <code>raw:</code> followed by the key's 64 hex digits. For a
+<code>Password</code>, it is the same text your code passes.</p>
+<h2 id="the-four-verbs">The four verbs</h2>
+<p>List the events of one stream, in order:</p>
+<pre><code class="lang-sh">metatron inspect save.db --password-env SAVE_KEY --stream acct-1
+</code></pre>
+<p><code>inspect</code> also takes <code>--last N</code> for the newest N events, <code>--from SEQ</code> for events after a sequence, and <code>--limit N</code>.
+Timestamps print in your local time zone.</p>
+<p>Show the size, the event count, the sequence range and the stored bytes of each stream:</p>
+<pre><code class="lang-sh">metatron stats save.db --password-env SAVE_KEY
+</code></pre>
+<p>Check the hash chain and the head anchor:</p>
+<pre><code class="lang-sh">metatron verify save.db --password-env SAVE_KEY --chain-key-env CHAIN_KEY
+</code></pre>
+<p><code>--chain-key-env</code> names a variable that holds the hex-encoded chain key. Leave it out for a log with an unkeyed
+chain. <code>--head</code> runs only the quick check of the head anchor.</p>
+<p>Write the whole log as newline-delimited JSON (NDJSON), one event per line:</p>
+<pre><code class="lang-sh">metatron export save.db --password-env SAVE_KEY --allow-plaintext-export --output run.ndjson
+</code></pre>
+<p>An export of an encrypted database writes decrypted text, so it needs <code>--allow-plaintext-export</code>. Writing that text
+to the terminal instead of a file also needs <code>--force</code>.</p>
+<h2 id="what-it-can-and-cannot-show">What it can and cannot show</h2>
+<ul>
+<li>It never writes to the database. It opens it in SQLite's read-only mode. In WAL mode, SQLite may still create the
+<code>-wal</code> and <code>-shm</code> files beside it.</li>
+<li>It holds no payload keys. A payload encrypted per stream (for crypto-shredding) shows as
+<code>{&quot;metatron.encrypted&quot;:true}</code>, while the event's other fields and the chain check still work.</li>
+<li>It refuses a database with an unfinished write (a write-ahead log or a journal to recover), because recovering
+means writing. It tells you how to recover it.</li>
+</ul>
+<h2 id="exit-codes">Exit codes</h2>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>OK.</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Usage error.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Failure: a locked or unreadable file, a refused plaintext export, or an unexpected error.</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>verify</code> found an integrity problem.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>The database file was not found.</td>
+</tr>
+<tr>
+<td>5</td>
+<td>The file looks encrypted, and the key is missing or wrong.</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Not a Metatron database.</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>verify</code> cannot run: the log has no hash chain.</td>
+</tr>
+<tr>
+<td>8</td>
+<td>The database is corrupt.</td>
+</tr>
+<tr>
+<td>9</td>
+<td><code>verify</code> cannot run: the chain is keyed and no chain key was given.</td>
+</tr>
+</tbody>
+</table>
+<p><code>metatron --help</code> gives the full meaning of each code. A script can branch on them.</p>
+<h2 id="run-it-from-a-clone">Run it from a clone</h2>
+<p>From a clone of the repository, you can run the inspector with nothing to install:</p>
+<pre><code class="lang-sh">dotnet run --project src/Metatron.Tool -- inspect save.db --password-env SAVE_KEY
+</code></pre>
+<h2 id="read-next">Read next</h2>
+<ul>
+<li><a href="audit-log.html">An audit log someone can trust</a>: what <code>verify</code> checks.</li>
+<li><a href="time-travel.html">Look at the past</a>: rebuild the state at any sequence in code.</li>
+<li>The repository's README, section <em>The <code>metatron</code> inspector</em>, covers every option and exit code.</li>
+</ul>
+
+</article>
+
+        <div class="contribution d-print-none">
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Metatron · <a href="https://opensource.org/license/mit">MIT License</a> · <a href="https://github.com/Architekt909/Metatron">GitHub</a> · made by <a href="https://jeffweinstein.net">Jeff Weinstein</a> · <a href="https://lockgroove.dev">lockgroove.dev</a> · <a href="https://imaginationcompiler.com">imaginationcompiler.com</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

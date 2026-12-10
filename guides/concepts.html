@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>Concepts | Metatron </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Concepts | Metatron ">
+      
+      
+      <link rel="icon" href="../favicon.ico">
+      <link rel="stylesheet" href="../public/docfx.min.css">
+      <link rel="stylesheet" href="../public/main.css">
+      <meta name="docfx:navrel" content="../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../">
+      
+      
+      
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../index.html">
+            <img id="logo" class="svg" src="../logo.svg" alt="Metatron">
+            Metatron
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+<h1 id="concepts">Concepts</h1>
+
+<p>This page explains the ideas behind Metatron and why it works the way it does. It has no steps to follow: for
+those, see the <a href="scenarios/index.html">Scenarios</a>. Each section links the architecture decision record (ADR) that holds
+the full reasoning, for when you want more depth.</p>
+<h2 id="store-what-happened-not-where-things-stand">Store what happened, not where things stand</h2>
+<p>Most apps store the current state: a balance of 120, a hero at level 7. When the state changes, the old value is
+overwritten and lost.</p>
+<p>Event sourcing stores what happened instead: &quot;100 deposited&quot;, &quot;50 deposited&quot;, &quot;30 withdrawn&quot;. Each of these records
+is an <strong>event</strong>. The events are kept in order in a <strong>log</strong>, and the current state is computed from them. You keep
+the whole history, so you can see how any state came about, rebuild the state as it was at any earlier moment, and
+check that nobody changed the record.</p>
+<p>Metatron is an event-sourcing library that runs inside your process. The log is one SQLite file on the same machine.
+There is no server, no daemon and no network.</p>
+<h2 id="events-and-streams">Events and streams</h2>
+<p>An <strong>event</strong> is a record that something happened. You never change an event once it is written.</p>
+<p>A <strong>stream</strong> is the events of one thing: one account, one game, one agent session. You name it with a stream id.
+Reading one stream gives you that thing's history alone.</p>
+<p>Every event also has a <strong>sequence</strong>: its place in the whole log, across all streams, starting at 1. The store
+assigns it when it appends the event, and it only increases. A sequence is how you say &quot;the log as it was after event
+N&quot;.</p>
+<h2 id="the-log-is-the-source-of-truth">The log is the source of truth</h2>
+<p>The log is the only thing Metatron stores as truth. Everything else, such as a balance, a leaderboard or a game
+board, is derived from it and can be rebuilt from it.</p>
+<p>That is why the everyday API can only append and read. There is no update and no delete. A history you can quietly
+rewrite is not a history you can trust, and a rebuild from a rewritten log would give a different answer than it
+gave yesterday.</p>
+<p>Logs still need housekeeping over years. Rewriting a payload and removing old events are possible, but only through a
+separate, guarded maintenance API. Its safe truncation refuses to remove events that no stored snapshot covers. See
+<a href="scenarios/keep-the-database-small.html">Keep the database small over years</a>.
+<a href="https://github.com/Architekt909/Metatron/blob/main/docs/adr/0001-metatron-scope.md">ADR-0001</a> sets out these rules.</p>
+<h2 id="kinds-and-payloads">Kinds and payloads</h2>
+<p>Each event has a <strong>kind</strong> and a <strong>payload</strong>. The kind is the name of what happened, such as <code>demo.deposited.v1</code>.
+The payload is the event's data, as JSON text.</p>
+<p>Metatron never reads the payload. It stores the JSON as you gave it and returns it unchanged. Your code decides what
+each kind means. This is what keeps Metatron free of your domain: it knows nothing about accounts, heroes or agents.</p>
+<p>A kind is a promise. Once events with a kind are in a log, that kind must keep its meaning forever, because those
+events will be read again by every later version of your code. So you never rename a kind. When a payload's shape
+must change, you add a new kind with a new suffix (<code>.v2</code>) and register a converter, an <strong>upcaster</strong>, that turns old
+payloads into the new shape as they are read. See <a href="scenarios/change-an-event-shape.html">Change an event's shape later</a>.</p>
+<p>A kind your code does not know is not an error. It reads as a <code>RawUnknownEvent</code> that keeps the JSON intact, so an
+older build of your app can still read a log that a newer build wrote.</p>
+<h2 id="the-envelope">The envelope</h2>
+<p>You append an <a class="xref" href="../api/Metatron.EventData.html">EventData</a>: the stream id, the kind, the payload and a schema version. The store adds
+what only it can know and hands back an <a class="xref" href="../api/Metatron.EventEnvelope.html">EventEnvelope</a>:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Set by</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Sequence</code></td>
+<td>the store</td>
+<td>The event's place in the whole log.</td>
+</tr>
+<tr>
+<td><code>Id</code></td>
+<td>the store, from your <code>IIdGenerator</code></td>
+<td>A unique id for this event.</td>
+</tr>
+<tr>
+<td><code>OccurredAt</code></td>
+<td>the store, from your <code>IClock</code></td>
+<td>When the event was <strong>appended</strong>. Put the time something happened in your domain in the payload.</td>
+</tr>
+<tr>
+<td><code>StreamId</code>, <code>Kind</code>, <code>Payload</code>, <code>SchemaVersion</code></td>
+<td>you</td>
+<td>What you appended.</td>
+</tr>
+<tr>
+<td><code>CorrelationId</code>, <code>CausationId</code>, <code>Metadata</code></td>
+<td>you, optional</td>
+<td>Which request or run the event belongs to, which earlier event caused it, and your own annotations.</td>
+</tr>
+</tbody>
+</table>
+<p>The store takes the clock and the id generator as ports (interfaces you pass in) instead of reading the system
+clock itself. A test can then pass a fixed clock and fixed ids, and get byte-identical events on every run.</p>
+<h2 id="folding-and-projections">Folding and projections</h2>
+<p>A <strong>projection</strong> is the class you write that turns events into state. It implements
+<a class="xref" href="../api/Metatron.Projections.IProjection.html">IProjection</a>: <code>Reset</code> empties it, and <code>Apply</code> folds one event into it. To <strong>fold</strong> is to
+apply events one at a time, in order.</p>
+<p>One log can feed many projections, each computing a different view of the same history: a balance, a monthly
+report, an audit list. Adding a new view later needs no migration. You write the projection and fold the existing
+log through it.</p>
+<p>A <a class="xref" href="../api/Metatron.Projections.Replayer.html">Replayer</a> rebuilds a projection from the log. A
+<a class="xref" href="../api/Metatron.Projections.CatchUpPump.html">CatchUpPump</a> keeps one current: it folds only the events after the projection's
+<strong>checkpoint</strong>, the sequence it has already folded, and saves the checkpoint as it goes. An
+<a class="xref" href="../api/Metatron.EventNotifier.html">EventNotifier</a> tells your code the moment the log advances, so nothing has to poll. See
+<a href="scenarios/react-to-new-events.html">React to new events</a>.</p>
+<p>A <strong>snapshot</strong> saves a projection's state at one sequence. A rebuild can then start from the snapshot and fold only
+the events after it. A snapshot is a shortcut, never a second source of truth: the result equals a full fold.</p>
+<h2 id="replay-is-exact-if-your-fold-is-pure">Replay is exact, if your fold is pure</h2>
+<p>Replaying the same events through the same projection gives the same state every time, but only when <code>Apply</code> is
+deterministic: no clock, no random numbers, no network and no AI model call inside it. Metatron guarantees its own
+side of replay. It cannot check what your <code>Apply</code> does.</p>
+<p>When replay is exact, three things follow. Loading a save is a fold. A recorded run is a regression test: fold it
+again after a code change, and any difference is a change in behaviour. And a bug report can be a log: replay it in
+a debugger and stop at the event where things went wrong.
+<a href="https://github.com/Architekt909/Metatron/blob/main/docs/adr/0002-flight-recorder.md">ADR-0002</a> describes this
+&quot;flight recorder&quot; use.</p>
+<h2 id="replay-to-a-sequence">Replay to a sequence</h2>
+<p>Because the log keeps every event in order, you can fold only the events up to sequence N. The result is the exact
+state as it was right after event N, not an estimate. This is time travel. It powers undo, kill cams, &quot;the board at
+turn 30&quot; and &quot;what did the agent know at step 3&quot;. See <a href="scenarios/time-travel.html">Look at the past</a> and
+<a href="https://github.com/Architekt909/Metatron/blob/main/docs/adr/0009-replay-to-sequence-time-travel.md">ADR-0009</a>.</p>
+<h2 id="concurrent-writers">Concurrent writers</h2>
+<p>The store is thread-safe. Appends are serialized by one writer, and in the default WAL (write-ahead log) mode,
+readers use their own connections and do not block it.</p>
+<p>When two writers decide something from the same state at once, such as two purchases with the same gold, an
+append can carry the <strong>expected version</strong> of its stream. The append succeeds only if the stream has not moved since
+the writer read it. Otherwise it throws a <code>ConcurrencyException</code>, and the writer reloads and tries again.
+<a href="https://github.com/Architekt909/Metatron/blob/main/docs/adr/0013-expected-version-append.md">ADR-0013</a> explains it.</p>
+<h2 id="encryption-at-rest-and-keys">Encryption at rest and keys</h2>
+<p>A file-backed store is encrypted by default. There are two layers:</p>
+<ul>
+<li><strong>The whole file.</strong> Give the store a <code>Password</code> (a passphrase) or a <code>RawKey</code> (32 random bytes). SQLite3MultipleCiphers
+encrypts every page of the file with ChaCha20-Poly1305. A store with neither refuses to open, unless you set
+<code>AllowUnencryptedAtRest = true</code> on purpose.</li>
+<li><strong>Each stream's payloads, optionally.</strong> With a payload key provider, each payload is also encrypted with AES-256-GCM
+under a key of its own stream. Destroying that one key makes that stream unreadable while the log stays intact.
+This is crypto-shredding: see <a href="scenarios/forget-a-users-data.html">Forget a user's data</a>.</li>
+</ul>
+<p>Keys come from a <strong>key provider</strong>. The first request for a name creates a random key, and every later request
+returns the same one. The shipped providers keep keys in the operating system's key store: DPAPI on Windows, the
+Keychain on macOS, the Secret Service on Linux. Where there is none, you can supply keys from your own source (see
+<a href="scenarios/your-own-key-source.html">Use your own key source</a>), or accept a plain-file provider whose name,
+<code>UnprotectedFileKeyProvider</code>, is the warning. Keys never enter the log.</p>
+<p>Every guarantee depends on where the key is kept. Nobody outside the project has audited the cryptography. Read the
+README section <em>What the cryptography does and does not give you</em> before you rely on it.</p>
+<h2 id="the-hash-chain">The hash chain</h2>
+<p>Each event carries a hash computed over its own stored bytes and the hash of the event before it. Changing
+or removing an event breaks the chain from that point on, and a separate head anchor catches events cut
+off the end. <code>VerifyIntegrity</code> walks the chain and names the first sequence where it stops matching.</p>
+<p>Without a chain key, the chain uses SHA-256: it catches corruption and careless edits, but anyone who can edit the
+file can recompute it. With a chain key, it uses HMAC-SHA256, and only a key holder can produce a chain that
+verifies. Because the chain covers the stored bytes, someone with the chain key but no payload key can verify a log
+without reading it. See <a href="scenarios/audit-log.html">An audit log someone can trust</a> and
+<a href="https://github.com/Architekt909/Metatron/blob/main/docs/adr/0017-tamper-evident-hash-chain.md">ADR-0017</a>.</p>
+<h2 id="ports-the-core-does-no-io">Ports: the core does no I/O</h2>
+<p>The <code>Metatron</code> package is the core: events, folding, replay, serialization and the ports. It does no I/O of its own.
+Everything from outside comes through a <strong>port</strong>, an interface you pass in: the clock, the id generator, the key
+provider, the log sink, the event store itself. <code>Metatron.Sqlite</code> supplies the real implementations, and
+<code>Metatron.Testing</code> supplies in-memory doubles. That split is why your logic can be tested with no database and the
+same events give the same result on every run.</p>
+<h2 id="what-metatron-deliberately-does-not-do">What Metatron deliberately does not do</h2>
+<p>Metatron is the bottom layer: events, log, replay, encryption, keys, serialization and ports. It stops there on
+purpose.</p>
+<ul>
+<li><strong>It holds no domain types.</strong> It has no notion of an account, a hero, an order or an agent. Your app owns its kinds
+and its payload schema. This keeps the library usable by any app, and keeps your schema under your control.</li>
+<li><strong>It is not a server.</strong> No daemon, no hosting, no network protocol. If many machines must write to one shared log
+over a network, a server-based event store suits that better.</li>
+<li><strong>It has no cross-process subscriptions.</strong> The notifier works inside one process. Delivery to other processes or
+machines is something you build on top.</li>
+<li><strong>It has no aggregate framework, sagas, process managers or command bus.</strong> Expected-version appends are as close
+to aggregates as it gets.</li>
+<li><strong>It has no query language.</strong> It reads by sequence, stream, correlation id and event id. A richer view is a
+projection you fold.</li>
+<li><strong>It has no other database adapters.</strong> SQLite is the only store.</li>
+</ul>
+<p>The roadmap in the repository lists what Metatron will never do, and the ADRs linked above give the reasons.</p>
+
+</article>
+
+        <div class="contribution d-print-none">
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Metatron · <a href="https://opensource.org/license/mit">MIT License</a> · <a href="https://github.com/Architekt909/Metatron">GitHub</a> · made by <a href="https://jeffweinstein.net">Jeff Weinstein</a> · <a href="https://lockgroove.dev">lockgroove.dev</a> · <a href="https://imaginationcompiler.com">imaginationcompiler.com</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

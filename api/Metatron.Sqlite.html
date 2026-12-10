@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>Namespace Metatron.Sqlite | Metatron </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Namespace Metatron.Sqlite | Metatron ">
+      
+      
+      <link rel="icon" href="../favicon.ico">
+      <link rel="stylesheet" href="../public/docfx.min.css">
+      <link rel="stylesheet" href="../public/main.css">
+      <meta name="docfx:navrel" content="../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../">
+      
+      
+      
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="ManagedReference">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../index.html">
+            <img id="logo" class="svg" src="../logo.svg" alt="Metatron">
+            Metatron
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="Metatron.Sqlite">
+
+  <h1 id="Metatron_Sqlite" data-uid="Metatron.Sqlite" class="text-break">Namespace Metatron.Sqlite</h1>
+  <div class="markdown level0 summary"></div>
+  <div class="markdown level0 conceptual"></div>
+  <div class="markdown level0 remarks"></div>
+
+    <h3 id="classes">
+Classes
+</h3>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.Sqlite.CachingKeyProvider.html">CachingKeyProvider</a></dt>
+      <dd><p>An <a class="xref" href="Metatron.IKeyProvider.html">IKeyProvider</a> decorator that memoizes each key by name, so the OS keystore (DPAPI /
+Keychain / Secret Service) is unlocked once per key name for the life of this instance instead of on every
+store-open (Metatron ADR-0085). A process that opens many stores sharing a key — or reopens one repeatedly —
+pays the keystore round-trip once, not per open.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.Sqlite.DelegateKeyProvider.html">DelegateKeyProvider</a></dt>
+      <dd><p>An <a class="xref" href="Metatron.IKeyProvider.html">IKeyProvider</a> that resolves key material through a caller-supplied function, so a consumer
+can source keys from anywhere — a cloud secret manager (Azure Key Vault, AWS Secrets Manager), an injected
+environment variable, a KMS, an HSM, or an already-loaded byte array — without authoring a whole provider
+class (Metatron ADR-0031). This is the cross-platform escape hatch the OS-keystore providers
+(<a class="xref" href="Metatron.Sqlite.DpapiKeyProvider.html">DpapiKeyProvider</a> is Windows-only; <a class="xref" href="Metatron.Sqlite.MacKeychainKeyProvider.html">MacKeychainKeyProvider</a> macOS-only;
+<a class="xref" href="Metatron.Sqlite.LibsecretKeyProvider.html">LibsecretKeyProvider</a> Linux-only) cannot be: it runs anywhere and defers where the bytes come
+from entirely to the consumer.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.Sqlite.DpapiKeyProvider.html">DpapiKeyProvider</a></dt>
+      <dd><p>Windows <a class="xref" href="Metatron.IKeyProvider.html">IKeyProvider</a> backed by DPAPI (<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.security.cryptography.protecteddata">ProtectedData</a>, current-user scope).
+Each key is a fresh CSPRNG value stored as a DPAPI-protected blob under a per-name file; the raw key
+never touches disk in the clear (Metatron ADR-0001 / ADR-0006). This provider is Windows-only; on macOS
+use <a class="xref" href="Metatron.Sqlite.MacKeychainKeyProvider.html">MacKeychainKeyProvider</a> and on Linux <a class="xref" href="Metatron.Sqlite.LibsecretKeyProvider.html">LibsecretKeyProvider</a> — both ship in
+this package (ADR-0014).</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.Sqlite.FileSystemReplicationSink.html">FileSystemReplicationSink</a></dt>
+      <dd><p>The reference <a class="xref" href="Metatron.Sqlite.IDurableReplicationSink.html">IDurableReplicationSink</a>: durable physical replication to a local (or mounted)
+directory tree (Metatron ADR-0029). Each generation is a subdirectory holding the base snapshot
+(<code>base.db</code>), the appended WAL bytes (<code>frames.wal</code>), and a completeness
+watermark (<code>manifest</code>, ADR-0053); it can also hold a temp file that a put cut off by a crash left. It is the
+simplest durable target (a mounted network share, an attached volume) and the worked example a cloud sink (Azure
+Blob, S3) follows: put the base object, append the frame runs, record the manifest, list and read them back for
+restore.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.Sqlite.GuidIdGenerator.html">GuidIdGenerator</a></dt>
+      <dd><p>The production <a class="xref" href="Metatron.IIdGenerator.html">IIdGenerator</a>: mints a UUIDv7 (<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.guid.createversion7#system-guid-createversion7">CreateVersion7()</a>) per
+event — globally unique AND time-ordered, so ids sort by creation order. It lives in the adapter — NOT the
+pure <code>Metatron</code> core, where <code>Guid.NewGuid</code> is banned so replay stays deterministic — so a
+consumer does not have to hand-write one to append a single event (ADR-0024, superseding ADR-0006's
+&quot;don't ship these&quot;). For replay and tests, inject a deterministic generator instead (e.g.
+Metatron.Testing's <code>MonotonicIdGenerator</code>).</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.Sqlite.IncompleteRestoreException.html">IncompleteRestoreException</a></dt>
+      <dd><p>Thrown by <a class="xref" href="Metatron.Sqlite.SqliteEventStore.html#Metatron_Sqlite_SqliteEventStore_RestoreFromArchiveAsync_Metatron_Sqlite_SqliteDatabaseOptions_System_Threading_CancellationToken_">RestoreFromArchiveAsync(SqliteDatabaseOptions, CancellationToken)</a> when the chosen generation's base is empty, or its
+restored copy falls short of the generation's manifest (Metatron ADR-0053): a highest assigned sequence below its
+<a class="xref" href="Metatron.Sqlite.ReplicationManifest.html#Metatron_Sqlite_ReplicationManifest_HeadSequence">HeadSequence</a>, frames shorter than its <a class="xref" href="Metatron.Sqlite.ReplicationManifest.html#Metatron_Sqlite_ReplicationManifest_CommittedWalBytes">CommittedWalBytes</a>,
+or a frame SQLite could not apply before the frames' last commit; or when a manifest records a head that no generation
+with a base reaches. The replica is incomplete or stale, typically a base restored without all its WAL frames, so the restore fails closed rather than
+silently coming up at an older, internally consistent state.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.Sqlite.KeyProviderSelector.html">KeyProviderSelector</a></dt>
+      <dd><p>Selects the right <a class="xref" href="Metatron.IKeyProvider.html">IKeyProvider</a> for the current operating system — a fail-closed switch over
+Metatron's OS-native providers (<a class="xref" href="Metatron.Sqlite.DpapiKeyProvider.html">DpapiKeyProvider</a> on Windows, <a class="xref" href="Metatron.Sqlite.MacKeychainKeyProvider.html">MacKeychainKeyProvider</a>
+on macOS, <a class="xref" href="Metatron.Sqlite.LibsecretKeyProvider.html">LibsecretKeyProvider</a> on Linux), with an explicit &quot;unprotected&quot; posture that opts into
+the insecure <a class="xref" href="Metatron.Sqlite.UnprotectedFileKeyProvider.html">UnprotectedFileKeyProvider</a> for headless/CI hosts with no OS keystore (Metatron
+ADR-0014 / ADR-0083).</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.Sqlite.KeyProviderSelectorOptions.html">KeyProviderSelectorOptions</a></dt>
+      <dd><p>Inputs for <a class="xref" href="Metatron.Sqlite.KeyProviderSelector.html#Metatron_Sqlite_KeyProviderSelector_Select_Metatron_Sqlite_KeyProviderSelectorOptions_">Select(KeyProviderSelectorOptions)</a> and <a class="xref" href="Metatron.Sqlite.KeyProviderSelector.html#Metatron_Sqlite_KeyProviderSelector_Describe_Metatron_Sqlite_KeyProviderSelectorOptions_">Describe(KeyProviderSelectorOptions)</a>.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.Sqlite.LedgerRekeyAbortedException.html">LedgerRekeyAbortedException</a></dt>
+      <dd><p>Thrown by <a class="xref" href="Metatron.Sqlite.SqliteEventStore.html#Metatron_Sqlite_SqliteEventStore_RekeyAsync_Metatron_Sqlite_SqliteRekeyRequest_Metatron_IClock_Metatron_IIdGenerator_System_Threading_CancellationToken_">RekeyAsync(SqliteRekeyRequest, IClock, IIdGenerator, CancellationToken)</a> when a faithful, identity-preserving ledger re-key cannot be
+completed (Metatron ADR-0075). The operation is fail-closed and build-then-swap: it verifies the source first and
+only ever places a target that re-verifies, so this exception always means <b>no target was produced (or the
+half-built target was discarded) and the source is intact</b>. <a class="xref" href="Metatron.Sqlite.LedgerRekeyAbortedException.html#Metatron_Sqlite_LedgerRekeyAbortedException_Reason">Reason</a> classifies the abort and
+<a class="xref" href="Metatron.Sqlite.LedgerRekeyAbortedException.html#Metatron_Sqlite_LedgerRekeyAbortedException_FirstDivergenceSequence">FirstDivergenceSequence</a> carries the first failing sequence when the cause is an integrity check.
+Vendor errors (SQLite3MultipleCiphers / SQLite) are translated into an actionable message and never leak raw.
+<a class="xref" href="Metatron.Sqlite.SqliteEventStore.html#Metatron_Sqlite_SqliteEventStore_MigrateToRawKeyAsync_Metatron_Sqlite_SqliteDatabaseOptions_System_ReadOnlyMemory_System_Byte__System_Threading_CancellationToken_">MigrateToRawKeyAsync(SqliteDatabaseOptions, ReadOnlyMemory&lt;byte&gt;, CancellationToken)</a> (ADR-0102) raises it too; it rewrites the file in place, so its
+message states whether the log is still under the current key or already under the new one.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.Sqlite.LibsecretKeyProvider.html">LibsecretKeyProvider</a></dt>
+      <dd><p>Linux <a class="xref" href="Metatron.IKeyProvider.html">IKeyProvider</a> backed by the freedesktop Secret Service via libsecret
+(Metatron ADR-0014). Each key is a fresh CSPRNG value stored — base64-encoded, since Secret Service
+passwords are NUL-terminated UTF-8 — as a secret in the user's default collection, attributed by the
+key name under a Metatron schema. Same contract as <code>DpapiKeyProvider</code>: mint on first request per
+name, return the same key thereafter, fail closed (no running Secret Service — e.g. a headless box
+without a keyring daemon — throws; it never silently degrades to an unprotected store).</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.Sqlite.MacKeychainKeyProvider.html">MacKeychainKeyProvider</a></dt>
+      <dd><p>macOS <a class="xref" href="Metatron.IKeyProvider.html">IKeyProvider</a> backed by the user's Keychain (Metatron ADR-0014). Each key is a
+fresh CSPRNG value stored as a generic-password item (service = the configured service name,
+account = the key name); the raw key never touches disk in the clear — the Keychain owns at-rest
+protection. Same contract as <code>DpapiKeyProvider</code>: mint on first request per name, return the same
+key thereafter, fail closed (a locked or unavailable Keychain throws — it never silently degrades).</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.Sqlite.ReplicationManifest.html">ReplicationManifest</a></dt>
+      <dd><p>The per-generation completeness watermark a durable replication sink records (Metatron ADR-0053, building on
+ADR-0029): what a complete restore of that generation must reach. Restore fails closed when the database it
+reconstructs falls short of it, the signal that a generation's WAL frames were lost or only its base was restored,
+which would otherwise come up as an older but internally consistent state that
+<a class="xref" href="Metatron.Sqlite.SqliteEventStore.html#Metatron_Sqlite_SqliteEventStore_VerifyIntegrity_System_Int64_System_Int64_">VerifyIntegrity(long, long)</a> accepts.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.Sqlite.ReplicationStatus.html">ReplicationStatus</a></dt>
+      <dd><p>A read-only snapshot of durable-replication health (Metatron ADR-0030), from
+<a class="xref" href="Metatron.Sqlite.SqliteEventStore.html#Metatron_Sqlite_SqliteEventStore_GetReplicationStatus">GetReplicationStatus()</a>. Replication is asynchronous (ADR-0029), so the durable
+copy lags the local store; this is what a host's readiness probe reads to answer &quot;is the ledger durable
+enough right now?&quot;, and what surfaces a background replication fault (which never disturbs the append path). A
+closed store still reports it: the durable position its close reached and the head it recorded.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.Sqlite.ScopedKeyProvider.html">ScopedKeyProvider</a></dt>
+      <dd><p>An <a class="xref" href="Metatron.IKeyProvider.html">IKeyProvider</a> decorator that namespaces every key name by a caller-supplied scope
+before delegating to an inner provider (Metatron ADR-0076), so stores under different scopes land on
+disjoint OS-keystore entries and one scope's keys are unreachable from another. This is the
+domain-agnostic mechanism for project isolation: the scope is an arbitrary string Metatron attaches
+no meaning to; a consumer chooses the policy of what a scope is (a project identity).</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.Sqlite.SegmentArchive.html">SegmentArchive</a></dt>
+      <dd><p>The on-disk cold-archive segment format and its read-back path (Metatron ADR-0007). A segment is the
+greppable NDJSON event dump (<a class="xref" href="Metatron.Trace.NdjsonEventFormat.html">NdjsonEventFormat</a>) of a contiguous sequence range, zstd-
+compressed as a whole, written as <code>&lt;db&gt;.seg-&lt;from&gt;-&lt;to&gt;.ndjson.zst</code> beside the
+database. Archives are read-only history: sequences are immutable global positions, so a segment is for
+reading old events back, never for re-appending them into a live log.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.Sqlite.SqliteCheckpointStore.html">SqliteCheckpointStore</a></dt>
+      <dd><p>The SQLite-backed <a class="xref" href="Metatron.Projections.ICheckpointStore.html">ICheckpointStore</a> (Metatron ADR-0008). Checkpoints live in the
+<code>checkpoints</code> table inside the same encrypted database file as the log (created by
+<a class="xref" href="Metatron.Sqlite.SqliteEventStore.html">SqliteEventStore</a>'s migrations), so a projection's resume cursor is encrypted at rest and
+travels with the database it indexes into. Thread-safe (ADR-0012): writes serialize through the owning
+store's writer gate; reads run on per-operation read connections.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.Sqlite.SqliteConnectionFactory.html">SqliteConnectionFactory</a></dt>
+      <dd><p>Opens Metatron SQLite connections: keyed (encrypted at rest under the ChaCha20 cipher pinned explicitly — ADR-0063 —
+with either the SQLite3MultipleCiphers <code>Password</code> keyword or, for a raw key, its native keying call — ADR-0102 —
+when configured), set to the configured
+journaling + durability pragmas (WAL + <code>synchronous=FULL</code> by default,
+ADR-0028), with the consumer's extension-load hook invoked on each new connection (Metatron ADR-0001). An
+unencrypted file opens through SQLite's own operating-system file layer, so a read the system refuses is an error,
+never data (ADR-0096). The native provider is initialized once before the first open.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.Sqlite.SqliteDatabaseKey.html">SqliteDatabaseKey</a></dt>
+      <dd><p>Builds the password for an encrypted store's <a class="xref" href="Metatron.Sqlite.SqliteDatabaseOptions.html#Metatron_Sqlite_SqliteDatabaseOptions_Password">Password</a> from an existing key
+(Metatron ADR-0100). The password is derived by the composition before the store exists, so
+<a class="xref" href="Metatron.Sqlite.SqliteDatabaseOptions.html#Metatron_Sqlite_SqliteDatabaseOptions_NeverMintKeys">NeverMintKeys</a> cannot stop a mint made while deriving it. A reader that must never
+create key material derives the password here instead of through <a class="xref" href="Metatron.IKeyProvider.html#Metatron_IKeyProvider_GetOrCreateKey_System_String_System_Int32_">GetOrCreateKey(string, int)</a>.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.Sqlite.SqliteDatabaseOptions.html">SqliteDatabaseOptions</a></dt>
+      <dd><p>Configuration for opening a Metatron SQLite database (Metatron ADR-0001).</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.Sqlite.SqliteEventStore.html">SqliteEventStore</a></dt>
+      <dd><p>The append-only WAL SQLite event store (Metatron ADR-0001). Implements the durable write port
+(<a class="xref" href="Metatron.IEventWriter.html">IEventWriter</a>) and the read port (<a class="xref" href="Metatron.IEventLog.html">IEventLog</a>) with an explicit
+thread-safety contract (ADR-0012): <a class="xref" href="Metatron.Sqlite.SqliteEventStore.html#Metatron_Sqlite_SqliteEventStore_Append_Metatron_EventData_">Append(EventData)</a> assigns the globally monotonic
+<a class="xref" href="Metatron.EventEnvelope.html#Metatron_EventEnvelope_Sequence">Sequence</a> via <code>INSERT … RETURNING</code> on one internally-serialized writer
+connection, stamps the id from <a class="xref" href="Metatron.IIdGenerator.html">IIdGenerator</a> and the time from <a class="xref" href="Metatron.IClock.html">IClock</a>, and
+never updates or deletes a row; reads run on per-operation pooled connections so WAL readers proceed
+concurrently with the writer. The schema is applied as tracked migrations (<a class="xref" href="Metatron.Sqlite.SqliteMigrator.html">SqliteMigrator</a>).</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.Sqlite.SqliteMigrator.html">SqliteMigrator</a></dt>
+      <dd><p>Applies ordered schema migrations to a SQLite database, tracked by <code>PRAGMA user_version</code>. Migration
+<code>i</code> (0-based) advances <code>user_version</code> to <code>i + 1</code>; only migrations above the current version
+run, so it is idempotent. Each migration runs in its own transaction (Metatron ADR-0001).</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.Sqlite.SqliteProjectionContext.html">SqliteProjectionContext</a></dt>
+      <dd><p>The write context handed to a co-located transactional projection's apply callback (Metatron ADR-0065). It
+carries the same connection and transaction that <a class="xref" href="Metatron.Sqlite.SqliteTransactionalProjectionPump.html">SqliteTransactionalProjectionPump</a> uses to
+advance the checkpoint, so the projection's read-model write and the checkpoint advance commit (or roll
+back) as one SQLite transaction — genuine exactly-once processing for a read model co-located in Metatron's
+database. Issue every read-model statement through <a class="xref" href="Metatron.Sqlite.SqliteProjectionContext.html#Metatron_Sqlite_SqliteProjectionContext_Command">Command()</a>; do not commit, roll back, or
+dispose the transaction yourself — the pump owns its lifetime.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.Sqlite.SqliteRekeyRequest.html">SqliteRekeyRequest</a></dt>
+      <dd><p>The inputs to a faithful, identity-preserving ledger re-key (Metatron ADR-0075): the current key material needed
+to open and verify the source, and the new key material to seal the target under. A re-key rotates all three of
+Metatron's independent key layers at once — the whole-DB at-rest password, the crypto-shredding payload master
+that wraps per-stream data keys, and the tamper-evident chain HMAC key — while preserving event identity exactly
+(id, sequence, timestamp, stream, correlation/causation, schema version and payload plaintext are unchanged).</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.Sqlite.SqliteRekeyResult.html">SqliteRekeyResult</a></dt>
+      <dd><p>The outcome of <a class="xref" href="Metatron.Sqlite.SqliteEventStore.html#Metatron_Sqlite_SqliteEventStore_RekeyAsync_Metatron_Sqlite_SqliteRekeyRequest_Metatron_IClock_Metatron_IIdGenerator_System_Threading_CancellationToken_">RekeyAsync(SqliteRekeyRequest, IClock, IIdGenerator, CancellationToken)</a> (Metatron ADR-0075) and
+<a class="xref" href="Metatron.Sqlite.SqliteEventStore.html#Metatron_Sqlite_SqliteEventStore_MigrateToRawKeyAsync_Metatron_Sqlite_SqliteDatabaseOptions_System_ReadOnlyMemory_System_Byte__System_Threading_CancellationToken_">MigrateToRawKeyAsync(SqliteDatabaseOptions, ReadOnlyMemory&lt;byte&gt;, CancellationToken)</a> (ADR-0102). A completed re-key reports
+<a class="xref" href="Metatron.Sqlite.SqliteRekeyResult.html#Metatron_Sqlite_SqliteRekeyResult_Performed">Performed</a> = <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/bool">true</a> with the head/event counts of the re-verified target; a re-run that
+finds the ledger already re-keyed under the new keys reports <a class="xref" href="Metatron.Sqlite.SqliteRekeyResult.html#Metatron_Sqlite_SqliteRekeyResult_Performed">Performed</a> = <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/bool">false</a> (a
+clean idempotent no-op). The opaque key-version labels supplied in the request are echoed back so a consumer can
+record its own key-version history (Metatron persists none).</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.Sqlite.SqliteSnapshotStore.html">SqliteSnapshotStore</a></dt>
+      <dd><p>The SQLite-backed <a class="xref" href="Metatron.Snapshots.ISnapshotStore.html">ISnapshotStore</a> (Metatron ADR-0007). Snapshots live in the <code>snapshots</code>
+table inside the same encrypted database file as the log (created by <a class="xref" href="Metatron.Sqlite.SqliteEventStore.html">SqliteEventStore</a>'s
+migrations), so they are encrypted at rest and travel with the database. The <a class="xref" href="Metatron.Snapshots.Snapshot.html#Metatron_Snapshots_Snapshot_State">State</a>
+blob is opaque — stored and returned verbatim, never inspected. Thread-safe (ADR-0012): writes serialize
+through the owning store's writer gate; reads run on per-operation read connections.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.Sqlite.SqliteTransactionalProjectionPump.html">SqliteTransactionalProjectionPump</a></dt>
+      <dd><p>The exactly-once catch-up pump for a read model co-located in Metatron's SQLite database (Metatron
+ADR-0065). Like <a class="xref" href="Metatron.Projections.CatchUpPump.html">CatchUpPump</a> it pages forward from the stored checkpoint and folds each page,
+but it commits the projection's read-model writes and the checkpoint advance in one SQLite transaction:
+either every write in the page and the checkpoint land, or none do. A crash mid-page rolls back both, so the
+next run re-reads from the durable checkpoint with no double-apply — genuine exactly-once processing, which
+is only achievable when the read model and the checkpoint share one transactional store.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.Sqlite.StoreChainMismatchException.html">StoreChainMismatchException</a></dt>
+      <dd><p>Thrown by a chain write (an append, a payload rewrite or a truncation that removes events) when the newest links
+of the committed log do not recompute under this store's chain configuration, or when the head anchor (ADR-0025)
+does not name the newest event or is missing from a non-empty log, as after the newest events or the anchor were
+deleted outside the store. A payload rewrite or a truncation also throws it when a stored link it would sign again
+does not verify, and the message names that row. The transaction that threw rolls back.
+<a class="xref" href="Metatron.Maintenance.ICompactionMaintenance.html#Metatron_Maintenance_ICompactionMaintenance_RechainLog">RechainLog()</a> is not refused.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.Sqlite.StoreFileAccessException.html">StoreFileAccessException</a></dt>
+      <dd><p>Thrown when the operating system refuses a read or a write of a SQLite store's database file (or its write-ahead log
+or rollback journal) after the store opened, with the cause in <a class="xref" href="Metatron.Sqlite.StoreFileAccessException.html#Metatron_Sqlite_StoreFileAccessException_Cause">Cause</a> (ADR-0096, ADR-0098). A consumer
+can retry only on <a class="xref" href="Metatron.Sqlite.StoreFileAccessCause.html#Metatron_Sqlite_StoreFileAccessCause_Locked">Locked</a>, or report
+<a class="xref" href="Metatron.Sqlite.StoreFileAccessCause.html#Metatron_Sqlite_StoreFileAccessCause_PermissionDenied">PermissionDenied</a> differently, by one property instead of by message text. The
+message names the file and what to do; the SQLite error is the inner exception. Derives from
+<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.io.ioexception">IOException</a>, the type these failures have been since 0.49.0, so an existing <code>catch</code> of the base
+type still catches it.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.Sqlite.StoreKeyMissingException.html">StoreKeyMissingException</a></dt>
+      <dd><p>Thrown when a store (or a consumer resolving its database password) needs a key that does not exist, and it was told
+never to create one (<a class="xref" href="Metatron.Sqlite.SqliteDatabaseOptions.html#Metatron_Sqlite_SqliteDatabaseOptions_NeverMintKeys">NeverMintKeys</a>, <a class="xref" href="Metatron.Sqlite.SqliteDatabaseKey.html#Metatron_Sqlite_SqliteDatabaseKey_GetExistingPassword_Metatron_IKeyProvider_System_String_System_String_System_Int32_">GetExistingPassword(IKeyProvider, string, string, int)</a>,
+Metatron ADR-0100). Nothing was created. The message and <a class="xref" href="Metatron.Sqlite.StoreKeyMissingException.html#Metatron_Sqlite_StoreKeyMissingException_KeyName">KeyName</a> name the key, never its bytes, and never
+the database password. Derives from <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.security.cryptography.cryptographicexception">CryptographicException</a>, the type every &quot;could not obtain the key&quot;
+failure in this package already has, so a <code>catch</code> written for a locked or unreachable keystore still catches it.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.Sqlite.StoreOpenException.html">StoreOpenException</a></dt>
+      <dd><p>Thrown when a SQLite store's database cannot be opened, with the reason in <a class="xref" href="Metatron.Sqlite.StoreOpenException.html#Metatron_Sqlite_StoreOpenException_Failure">Failure</a>, so a consumer
+can tell a wrong key from a bad path from a refused network share by one property instead of by message text or
+SQLite result codes. The message is actionable on its own; the underlying driver error, when there is one, is the
+inner exception. Derives from <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.invalidoperationexception">InvalidOperationException</a>, which the wrong-key and network-share cases
+have always been, so an existing <code>catch</code> of the base type still catches them.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.Sqlite.StoreReadOnlyException.html">StoreReadOnlyException</a></dt>
+      <dd><p>Thrown when something tries to write through a store opened with <a class="xref" href="Metatron.Sqlite.SqliteDatabaseOptions.html#Metatron_Sqlite_SqliteDatabaseOptions_ReadOnly">ReadOnly</a>
+(Metatron ADR-0101): an append, a maintenance operation, a snapshot or checkpoint write, a transactional projection
+run, or an offline re-key or restore given read-only options. Thrown before anything is changed. Derives from
+<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.invalidoperationexception">InvalidOperationException</a>, the type of the store's other refusals.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.Sqlite.StoreSchemaVersionException.html">StoreSchemaVersionException</a></dt>
+      <dd><p>Thrown when a <a class="xref" href="Metatron.Sqlite.SqliteEventStore.html">SqliteEventStore</a> opens a log whose schema version (<code>PRAGMA user_version</code>) this
+release of Metatron does not read. A store stops when it finds a schema newer than this release's, so a newer log is
+reported instead of misread: it checks the version it reads at open, before it fetches a key or sets the journal
+mode, and the migrator checks every version it reads again, under its write lock too. A read-only open
+(<a class="xref" href="Metatron.Sqlite.SqliteDatabaseOptions.html#Metatron_Sqlite_SqliteDatabaseOptions_ReadOnly">ReadOnly</a>, Metatron ADR-0101) never runs a migration, so it also reports an
+older log instead of upgrading it; a version of 0 is also a file that holds no Metatron log yet. Derives from
+<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.invalidoperationexception">InvalidOperationException</a>, the base of <a class="xref" href="Metatron.Sqlite.StoreOpenException.html">StoreOpenException</a>.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.Sqlite.SystemClock.html">SystemClock</a></dt>
+      <dd><p>The production <a class="xref" href="Metatron.IClock.html">IClock</a>: returns the real wall-clock UTC instant. It lives in the adapter —
+NOT the pure <code>Metatron</code> core, where wall-clock APIs are banned so replay stays deterministic — so a
+consumer does not have to hand-write one to append a single event (ADR-0024, superseding ADR-0006's
+&quot;don't ship these&quot;). For replay and tests, inject a fixed/scripted clock instead (e.g. Metatron.Testing's
+<code>ManualClock</code>).</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.Sqlite.UnprotectedFileKeyProvider.html">UnprotectedFileKeyProvider</a></dt>
+      <dd><p><b>Insecure by design — the name is the warning.</b> An <a class="xref" href="Metatron.IKeyProvider.html">IKeyProvider</a> that stores raw key
+bytes in plain files with no operating-system protection (Metatron ADR-0014). Anyone who can read the
+directory can read every key. It exists for exactly one situation: containers/CI where no OS keystore
+(DPAPI, Keychain, Secret Service) is available and the threat model accepts filesystem-level exposure.
+On Unix the key files are created owner-read/write only (0600) — a courtesy, not protection. Never
+choose this where <code>DpapiKeyProvider</code>, <code>MacKeychainKeyProvider</code>, or
+<code>LibsecretKeyProvider</code> can run.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.Sqlite.ZstdPayloadCodec.html">ZstdPayloadCodec</a></dt>
+      <dd><p>A zstd (Zstandard) <a class="xref" href="Metatron.IPayloadCodec.html">IPayloadCodec</a> for transparent payload compression at rest (Metatron
+ADR-0007). Backed by ZstdSharp.Port (a pure-managed zstd implementation). Typical JSON payloads shrink
+~5–10×. The codec is pure bytes-in/bytes-out; the store compresses the payload value before SQLite's
+page-level encryption, since compressing ciphertext would not shrink it.</p>
+</dd>
+    </dl>
+    <h3 id="interfaces">
+Interfaces
+</h3>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.Sqlite.IDurableReplicationSink.html">IDurableReplicationSink</a></dt>
+      <dd><p>Durable destination for the encrypted store's physical bytes (Metatron ADR-0029) — the substrate-level port
+the replication pump ships to and that <a class="xref" href="Metatron.Sqlite.SqliteEventStore.html#Metatron_Sqlite_SqliteEventStore_RestoreFromArchiveAsync_Metatron_Sqlite_SqliteDatabaseOptions_System_Threading_CancellationToken_">RestoreFromArchiveAsync(SqliteDatabaseOptions, CancellationToken)</a> reads back. It deals
+in opaque byte segments, never <code>EventEnvelope</code>s: shipping the physical SQLite file/WAL bytes preserves
+at-rest encryption (ADR-0018) and the tamper-evident chain (hashed over the stored ciphertext, ADR-0017)
+byte-for-byte, whereas a logical event sink would re-chain on restore and leak plaintext. So this is a
+substrate concern living in <code>Metatron.Sqlite</code>, and the pure core never sees these bytes.</p>
+</dd>
+    </dl>
+    <h3 id="enums">
+Enums
+</h3>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.Sqlite.RekeyAbortReason.html">RekeyAbortReason</a></dt>
+      <dd><p>Why a <a class="xref" href="Metatron.Sqlite.SqliteEventStore.html#Metatron_Sqlite_SqliteEventStore_RekeyAsync_Metatron_Sqlite_SqliteRekeyRequest_Metatron_IClock_Metatron_IIdGenerator_System_Threading_CancellationToken_">RekeyAsync(SqliteRekeyRequest, IClock, IIdGenerator, CancellationToken)</a> refused to produce a re-keyed ledger (Metatron ADR-0075).</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.Sqlite.SqliteJournalMode.html">SqliteJournalMode</a></dt>
+      <dd><p>The SQLite <code>PRAGMA journal_mode</code> applied to every opened connection — it governs how a transaction is
+made atomic and crash-safe. The default is <a class="xref" href="Metatron.Sqlite.SqliteJournalMode.html#Metatron_Sqlite_SqliteJournalMode_Wal">Wal</a> (write-ahead logging): readers never block the
+single writer and an acknowledged commit is durable without rewriting the whole file. Change it only for a
+substrate where WAL is unsafe or unavailable — most importantly a <strong>network filesystem</strong> (SMB/CIFS/NFS),
+where SQLite's WAL relies on shared-memory the network layer doesn't provide; there, the recommended profile
+is a single long-lived writer with <a class="xref" href="Metatron.Sqlite.SqliteLockingMode.html#Metatron_Sqlite_SqliteLockingMode_Exclusive">Exclusive</a> locking and the
+<a class="xref" href="Metatron.Sqlite.SqliteJournalMode.html#Metatron_Sqlite_SqliteJournalMode_Truncate">Truncate</a> journal.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.Sqlite.SqliteLockingMode.html">SqliteLockingMode</a></dt>
+      <dd><p>The SQLite <code>PRAGMA locking_mode</code> applied to every opened connection. <a class="xref" href="Metatron.Sqlite.SqliteLockingMode.html#Metatron_Sqlite_SqliteLockingMode_Normal">Normal</a> (the default)
+acquires and releases file locks per transaction, so other processes can open the database between
+transactions. <a class="xref" href="Metatron.Sqlite.SqliteLockingMode.html#Metatron_Sqlite_SqliteLockingMode_Exclusive">Exclusive</a> takes the database lock on first access and holds it until the
+connection closes — no other process can open the file meanwhile. Exclusive is the recommended mode for the
+single-long-lived-writer profile on a network filesystem: it avoids repeated lock churn over the network and
+matches the rollback-journal modes (<a class="xref" href="Metatron.Sqlite.SqliteJournalMode.html#Metatron_Sqlite_SqliteJournalMode_Truncate">Truncate</a>/<a class="xref" href="Metatron.Sqlite.SqliteJournalMode.html#Metatron_Sqlite_SqliteJournalMode_Delete">Delete</a>).</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.Sqlite.SqliteSynchronous.html">SqliteSynchronous</a></dt>
+      <dd><p>The SQLite <code>PRAGMA synchronous</code> durability level applied to every opened connection — it governs
+whether a commit fsyncs the write-ahead log before returning. For an append-only audit log the safe
+default is <a class="xref" href="Metatron.Sqlite.SqliteSynchronous.html#Metatron_Sqlite_SqliteSynchronous_Full">Full</a>: an acknowledged <code>Append</code> survives an OS crash or a power loss.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.Sqlite.StoreFileAccessCause.html">StoreFileAccessCause</a></dt>
+      <dd><p>What made the operating system refuse access to a SQLite store's files, as far as the store has evidence of it
+(ADR-0098); see <a class="xref" href="Metatron.Sqlite.StoreFileAccessException.html#Metatron_Sqlite_StoreFileAccessException_Cause">Cause</a> and <a class="xref" href="Metatron.Sqlite.StoreOpenException.html#Metatron_Sqlite_StoreOpenException_FileAccessCause">FileAccessCause</a>. The
+store names a cause only from an error the operating system gave its own open or read of the file, which it attempts
+on Windows alone; on Linux and macOS every refused access is <a class="xref" href="Metatron.Sqlite.StoreFileAccessCause.html#Metatron_Sqlite_StoreFileAccessCause_NotDetermined">NotDetermined</a>. New members may be added in
+a later version, so a <code>switch</code> over this type keeps a default arm.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.Sqlite.StoreOpenFailure.html">StoreOpenFailure</a></dt>
+      <dd><p>Why a SQLite store's database could not be opened; see <a class="xref" href="Metatron.Sqlite.StoreOpenException.html#Metatron_Sqlite_StoreOpenException_Failure">Failure</a>.</p>
+</dd>
+    </dl>
+
+
+</article>
+
+        <div class="contribution d-print-none">
+        </div>
+
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Metatron · <a href="https://opensource.org/license/mit">MIT License</a> · <a href="https://github.com/Architekt909/Metatron">GitHub</a> · made by <a href="https://jeffweinstein.net">Jeff Weinstein</a> · <a href="https://lockgroove.dev">lockgroove.dev</a> · <a href="https://imaginationcompiler.com">imaginationcompiler.com</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

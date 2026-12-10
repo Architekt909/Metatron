@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>Class UnprotectedFileKeyProvider | Metatron </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Class UnprotectedFileKeyProvider | Metatron ">
+      
+      <meta name="description" content="Insecure by design — the name is the warning. An  that stores raw key bytes in plain files with no operating-system protection (Metatron ADR-0014). Anyone who can read the directory can read every key. It exists for exactly one situation: containers/CI where no OS keystore (DPAPI, Keychain, Secret Service) is available and the threat model accepts filesystem-level exposure. On Unix the key files are created owner-read/write only (0600) — a courtesy, not protection. Never choose this where DpapiKeyProvider, MacKeychainKeyProvider, or LibsecretKeyProvider can run.">
+      <link rel="icon" href="../favicon.ico">
+      <link rel="stylesheet" href="../public/docfx.min.css">
+      <link rel="stylesheet" href="../public/main.css">
+      <meta name="docfx:navrel" content="../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../">
+      
+      
+      
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="ManagedReference">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../index.html">
+            <img id="logo" class="svg" src="../logo.svg" alt="Metatron">
+            Metatron
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="Metatron.Sqlite.UnprotectedFileKeyProvider">
+
+
+
+  <h1 id="Metatron_Sqlite_UnprotectedFileKeyProvider" data-uid="Metatron.Sqlite.UnprotectedFileKeyProvider" class="text-break">
+    <span dir="auto">Class UnprotectedFileKeyProvider</span>
+  
+  </h1>
+
+  <div class="facts text-secondary">
+    <dl><dt>Namespace</dt><dd><a class="xref" href="Metatron.html">Metatron</a>.<a class="xref" href="Metatron.Sqlite.html">Sqlite</a></dd></dl>
+  <dl><dt>Assembly</dt><dd>Metatron.Sqlite.dll</dd></dl>
+  </div>
+
+  <div class="markdown summary"><p><b>Insecure by design — the name is the warning.</b> An <a class="xref" href="Metatron.IKeyProvider.html">IKeyProvider</a> that stores raw key
+bytes in plain files with no operating-system protection (Metatron ADR-0014). Anyone who can read the
+directory can read every key. It exists for exactly one situation: containers/CI where no OS keystore
+(DPAPI, Keychain, Secret Service) is available and the threat model accepts filesystem-level exposure.
+On Unix the key files are created owner-read/write only (0600) — a courtesy, not protection. Never
+choose this where <code>DpapiKeyProvider</code>, <code>MacKeychainKeyProvider</code>, or
+<code>LibsecretKeyProvider</code> can run.</p>
+</div>
+  <div class="markdown conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public sealed class UnprotectedFileKeyProvider : IKeyLookup, IKeyProvider</code></pre>
+  </div>
+
+
+
+
+  <dl class="typelist inheritance">
+    <dt>Inheritance</dt>
+    <dd>
+      <div><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object">object</a></div>
+      <div><span class="xref">UnprotectedFileKeyProvider</span></div>
+    </dd>
+  </dl>
+
+  <dl class="typelist implements">
+    <dt>Implements</dt>
+    <dd>
+      <div><a class="xref" href="Metatron.IKeyLookup.html">IKeyLookup</a></div>
+      <div><a class="xref" href="Metatron.IKeyProvider.html">IKeyProvider</a></div>
+    </dd>
+  </dl>
+
+
+  <dl class="typelist inheritedMembers">
+    <dt>Inherited Members</dt>
+    <dd>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.equals#system-object-equals(system-object)">object.Equals(object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.equals#system-object-equals(system-object-system-object)">object.Equals(object, object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.gethashcode">object.GetHashCode()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.gettype">object.GetType()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.referenceequals">object.ReferenceEquals(object, object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.tostring">object.ToString()</a>
+    </div>
+  </dd></dl>
+
+
+
+
+  <h2 id="Metatron_Sqlite_UnprotectedFileKeyProvider_remarks">Remarks</h2>
+  <div class="markdown level0 remarks"><p>The class name is the only warning by default. Supply an <a class="xref" href="Metatron.ILogSink.html">ILogSink</a> to also get a one-time
+runtime <a class="xref" href="Metatron.LogLevel.html#Metatron_LogLevel_Warning">Warning</a> the first time a key is read, naming the risk — useful for
+spotting an accidental production wiring in logs. The warning is best-effort diagnostics and never
+blocks key access.</p>
+</div>
+
+
+  <h2 class="section" id="constructors">Constructors
+</h2>
+
+
+  <a id="Metatron_Sqlite_UnprotectedFileKeyProvider__ctor_" data-uid="Metatron.Sqlite.UnprotectedFileKeyProvider.#ctor*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_UnprotectedFileKeyProvider__ctor_System_String_Metatron_ILogSink_" data-uid="Metatron.Sqlite.UnprotectedFileKeyProvider.#ctor(System.String,Metatron.ILogSink)">
+    <span dir="auto">UnprotectedFileKeyProvider(string, ILogSink?)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Creates a provider that stores raw, unprotected key files under <code class="paramref">directory</code>.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public UnprotectedFileKeyProvider(string directory, ILogSink? logSink = null)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>directory</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd><p>Directory for the raw key files (created if absent).</p>
+</dd>
+    <dt><code>logSink</code> <a class="xref" href="Metatron.ILogSink.html">ILogSink</a></dt>
+    <dd><p>Optional diagnostic sink (Metatron's <a class="xref" href="Metatron.ILogSink.html">ILogSink</a> port). When supplied, the provider emits a
+one-time <a class="xref" href="Metatron.LogLevel.html#Metatron_LogLevel_Warning">Warning</a> on first key use naming the insecurity. <code>null</code> (the
+default) keeps the historical behavior — the class name is the only warning — so existing consumers are
+unaffected.</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+
+  <h2 class="section" id="properties">Properties
+</h2>
+
+
+  <a id="Metatron_Sqlite_UnprotectedFileKeyProvider_CanLookUp_" data-uid="Metatron.Sqlite.UnprotectedFileKeyProvider.CanLookUp*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_UnprotectedFileKeyProvider_CanLookUp" data-uid="Metatron.Sqlite.UnprotectedFileKeyProvider.CanLookUp">
+    <span dir="auto">CanLookUp</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Whether this provider can answer <a class="xref" href="Metatron.IKeyLookup.html#Metatron_IKeyLookup_TryGetKey_System_String_System_Int32_System_Byte____">TryGetKey(string, int, out byte[]?)</a> right now. Verified at run time, because a decorator
+implements this interface whatever it wraps. A caller that must not mint checks this first and fails loud when
+it is <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/bool">false</a>; it never falls back to <a class="xref" href="Metatron.IKeyProvider.html#Metatron_IKeyProvider_GetOrCreateKey_System_String_System_Int32_">GetOrCreateKey(string, int)</a>.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public bool CanLookUp { get; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <h2 class="section" id="methods">Methods
+</h2>
+
+
+  <a id="Metatron_Sqlite_UnprotectedFileKeyProvider_GetOrCreateKey_" data-uid="Metatron.Sqlite.UnprotectedFileKeyProvider.GetOrCreateKey*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_UnprotectedFileKeyProvider_GetOrCreateKey_System_String_System_Int32_" data-uid="Metatron.Sqlite.UnprotectedFileKeyProvider.GetOrCreateKey(System.String,System.Int32)">
+    <span dir="auto">GetOrCreateKey(string, int)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Returns the key bytes stored under <code class="paramref">name</code>, creating and persisting a new
+cryptographically-random key of <code class="paramref">sizeInBytes</code> bytes on first use.
+<code class="paramref">sizeInBytes</code> is the size a new key is minted with. For an existing key, implementations
+differ: the in-memory test provider returns it as stored, while an OS-keystore provider may refuse a stored
+key of another size as corrupt. Ask for the same size under a name every time.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public byte[] GetOrCreateKey(string name, int sizeInBytes = 32)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>name</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+    <dt><code>sizeInBytes</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.byte">byte</a>[]</dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+  <h4 class="section" id="Metatron_Sqlite_UnprotectedFileKeyProvider_GetOrCreateKey_System_String_System_Int32__remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>GetOrCreateKey creates a missing key folder and mints a new key whenever no key file is found there, so a
+key folder whose volume is not mounted can receive a new key; an existing deployment should open with the lookup
+that refuses an absent key (<a class="xref" href="Metatron.Sqlite.UnprotectedFileKeyProvider.html#Metatron_Sqlite_UnprotectedFileKeyProvider_TryGetKey_System_String_System_Int32_System_Byte____">TryGetKey(string, int, out byte[]?)</a>, which <a class="xref" href="Metatron.Sqlite.SqliteDatabaseOptions.html#Metatron_Sqlite_SqliteDatabaseOptions_NeverMintKeys">NeverMintKeys</a>
+uses).</p>
+</div>
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.security.cryptography.cryptographicexception">CryptographicException</a></dt>
+    <dd><p>The shipped OS-keystore providers
+throw this when the key cannot be read or stored; see the fail-closed obligation in the remarks.</p>
+</dd>
+  </dl>
+
+
+
+  <a id="Metatron_Sqlite_UnprotectedFileKeyProvider_TryGetKey_" data-uid="Metatron.Sqlite.UnprotectedFileKeyProvider.TryGetKey*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_UnprotectedFileKeyProvider_TryGetKey_System_String_System_Int32_System_Byte____" data-uid="Metatron.Sqlite.UnprotectedFileKeyProvider.TryGetKey(System.String,System.Int32,System.Byte[]@)">
+    <span dir="auto">TryGetKey(string, int, out byte[]?)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Gets the key already stored under <code class="paramref">name</code> without creating, or modifying, anything.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public bool TryGetKey(string name, int sizeInBytes, out byte[]? key)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>name</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd><p>The key name, in the same name space as <a class="xref" href="Metatron.IKeyProvider.html#Metatron_IKeyProvider_GetOrCreateKey_System_String_System_Int32_">GetOrCreateKey(string, int)</a>.</p>
+</dd>
+    <dt><code>sizeInBytes</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></dt>
+    <dd><p>The size the key must have. A stored key of another size is refused as corrupt;
+it is neither returned nor reported as absent.</p>
+</dd>
+    <dt><code>key</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.byte">byte</a>[]</dt>
+    <dd><p>The stored key on <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/bool">true</a>; <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a> on <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/bool">false</a>.
+May be the provider's own cached buffer (see the remarks).</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></dt>
+    <dd><p><a href="https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/bool">true</a> when the key exists; <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/bool">false</a> when the keystore reports it does
+not. Nothing is created in either case: no key, no directory, no lock file.</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+  <h4 class="section" id="Metatron_Sqlite_UnprotectedFileKeyProvider_TryGetKey_System_String_System_Int32_System_Byte_____remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>Reads the file without creating the key folder or a file (ADR-0100). Absence is what the operating
+system reports for this exact path, never an existence check, so a denied or held file is not reported as
+absent; a key file that is a link through which no file was found throws, naming the link and its target. A file
+of the wrong length throws, exactly as on <a class="xref" href="Metatron.Sqlite.UnprotectedFileKeyProvider.html#Metatron_Sqlite_UnprotectedFileKeyProvider_GetOrCreateKey_System_String_System_Int32_">GetOrCreateKey(string, int)</a>.</p>
+</div>
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.security.cryptography.cryptographicexception">CryptographicException</a></dt>
+    <dd><p>The shipped OS-keystore and key-file
+providers throw this when the keystore is locked or unreachable, when access to the key is denied or fails, and
+when the stored key is damaged or has the wrong size. A <code>DelegateKeyProvider</code> lets its delegate's own
+exception propagate unwrapped (ADR-0031).</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.invalidoperationexception">InvalidOperationException</a></dt>
+    <dd><p><a class="xref" href="Metatron.IKeyLookup.html#Metatron_IKeyLookup_CanLookUp">CanLookUp</a> is <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/bool">false</a>.</p>
+</dd>
+  </dl>
+
+
+
+
+</article>
+
+        <div class="contribution d-print-none">
+        </div>
+
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Metatron · <a href="https://opensource.org/license/mit">MIT License</a> · <a href="https://github.com/Architekt909/Metatron">GitHub</a> · made by <a href="https://jeffweinstein.net">Jeff Weinstein</a> · <a href="https://lockgroove.dev">lockgroove.dev</a> · <a href="https://imaginationcompiler.com">imaginationcompiler.com</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

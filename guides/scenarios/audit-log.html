@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>An audit log someone can trust | Metatron </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="An audit log someone can trust | Metatron ">
+      
+      
+      <link rel="icon" href="../../favicon.ico">
+      <link rel="stylesheet" href="../../public/docfx.min.css">
+      <link rel="stylesheet" href="../../public/main.css">
+      <meta name="docfx:navrel" content="../../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../../">
+      
+      
+      
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../../index.html">
+            <img id="logo" class="svg" src="../../logo.svg" alt="Metatron">
+            Metatron
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+<h1 id="an-audit-log-someone-can-trust">An audit log someone can trust</h1>
+
+<p>You keep a record of what happened, such as an agent's actions, a ledger or a match history. You, or someone you
+give the log to, must be able to check that nobody changed it afterwards. Metatron gives every log a hash chain, and
+with a chain key the chain becomes something only a key holder can recompute.</p>
+<p>The code comes from <a href="https://github.com/Architekt909/Metatron/tree/main/samples/12-hash-chain-verify">sample 12</a>
+and <a href="https://github.com/Architekt909/Metatron/tree/main/samples/17-verify-without-reading">sample 17</a>.</p>
+<h2 id="how-the-chain-works">How the chain works</h2>
+<p>Each stored event carries a hash computed over its own stored bytes and the hash of the event before it. Change one byte of
+one event, and its hash no longer matches. Remove an event from the middle, and the next event's link breaks. A
+separate head anchor records which event is the newest, so cutting events off the end is caught too.</p>
+<p>Without a chain key, the chain uses plain SHA-256. It catches disk damage and any edit made without recomputing the
+chain, but anyone who can edit the file can also recompute it. With a chain key, the chain uses HMAC-SHA256, a hash
+that needs the key. Then only a key holder can change events and leave a chain that still verifies.</p>
+<h2 id="steps">Steps</h2>
+<h3 id="1-open-the-store-with-a-chain-key">1. Open the store with a chain key</h3>
+<p>Pass a key provider as <code>chainKeyProvider</code>. The store asks it for the chain key. In a new log, every event is chained
+under that key as it is appended:</p>
+<pre><code class="lang-csharp">var chainKeys = new UnprotectedFileKeyProvider(keyDir);
+
+using var store = new SqliteEventStore(factory, new SystemClock(), new GuidIdGenerator(), chainKeyProvider: chainKeys);
+</code></pre>
+<p>The sample keeps the key in a plain file, which suits a demo. In production, keep it in the operating system's key
+store. The key never enters the log.</p>
+<h3 id="2-verify">2. Verify</h3>
+<p><a class="xref" href="../../api/Metatron.Sqlite.SqliteEventStore.html#Metatron_Sqlite_SqliteEventStore_VerifyIntegrity_">VerifyIntegrity</a> walks the chain and returns an
+<a class="xref" href="../../api/Metatron.Security.IntegrityReport.html">IntegrityReport</a>. Sample 12 edits row 3 directly with SQL, around the store, and then
+verifies:</p>
+<pre><code class="lang-csharp">var afterTamper = store.VerifyIntegrity();
+Console.WriteLine($&quot;Re-verify: IsValid={afterTamper.IsValid}, firstDivergence={afterTamper.FirstDivergenceSequence}, reason: {afterTamper.Failure}&quot;);
+</code></pre>
+<p>The report says the log is not valid and names sequence 3 as the first place it stops matching.</p>
+<p><code>VerifyIntegrity()</code> reads the whole log, so its cost grows with the log. For a check on every request or every
+tick, pair two cheaper calls:</p>
+<ul>
+<li><a class="xref" href="../../api/Metatron.Sqlite.SqliteEventStore.html#Metatron_Sqlite_SqliteEventStore_VerifyHead">VerifyHead()</a> costs the same at any log size. It compares the newest event
+with the head anchor stored in the same file, so it catches a tail cut off inside the file.</li>
+<li><code>VerifyIntegrity(watermark + 1)</code> checks only the events after the last point you verified. It catches a rewrite of
+any of them.</li>
+</ul>
+<p>Neither call catches a rollback. If someone puts back an older copy of the whole file, such as a backup, that copy
+is intact in itself: its head matches its own anchor, <code>VerifyHead</code> passes, and <code>VerifyIntegrity(watermark + 1)</code>
+checks no rows. To catch it, keep the result of <code>VerifyHead</code> from your last clean check outside the database file,
+and compare each new head with it. Sample 12 does this:</p>
+<pre><code class="lang-csharp">// The cheap check for every tick and every start. `verified` is the VerifyHead result of your last clean check,
+// kept outside the database file. VerifyHead compares the head with an anchor in the same file, so an older but
+// intact copy of the file passes it. Only the comparison with `verified` shows that the log went back.
+static string? CheckHead(SqliteEventStore log, HeadVerification verified)
+{
+    var head = log.VerifyHead();
+    if (!head.IsIntact)
+        return head.Failure;
+    if (head.HeadSequence &lt; verified.HeadSequence)
+        return $&quot;The head is at sequence {head.HeadSequence}, below the {verified.HeadSequence} you verified: an older copy of the log is in place.&quot;;
+    if (head.HeadSequence == verified.HeadSequence &amp;&amp; !head.HeadChainHash.AsSpan().SequenceEqual(verified.HeadChainHash))
+        return $&quot;The event at sequence {head.HeadSequence} is not the one you verified.&quot;;
+
+    var newer = log.VerifyIntegrity(verified.HeadSequence + 1);
+    return newer.IsValid ? null : newer.Failure;
+}
+</code></pre>
+<p>It records the watermark after the clean check, then runs the same check on the live file and on a copy taken after
+event 2. <code>VerifyHead</code> alone passes on the copy; the comparison with the watermark refuses it:</p>
+<pre><code class="lang-csharp">// After a clean full check, record the head as the watermark. Keep it where the file cannot take it back with
+// it: your app's settings, another machine, or a note you sign.
+var verified = store.VerifyHead();
+
+var liveProblem = CheckHead(store, verified);
+Console.WriteLine($&quot;Live log against the watermark at {verified.HeadSequence}: {liveProblem ?? &quot;intact&quot;}&quot;);
+
+// The earlier copy is intact in itself, so VerifyHead passes on it. The watermark catches the step back.
+HeadVerification copyHead;
+string? copyProblem;
+using (var earlier = new SqliteEventStore(earlierCopyFactory, new SystemClock(), new GuidIdGenerator(), chainKeyProvider: chainKeys))
+{
+    copyHead = earlier.VerifyHead();
+    copyProblem = CheckHead(earlier, verified);
+}
+
+Console.WriteLine($&quot;Earlier copy: VerifyHead intact={copyHead.IsIntact} at {copyHead.HeadSequence}; against the watermark: {copyProblem ?? &quot;intact&quot;}&quot;);
+</code></pre>
+<p>Run this check when the store opens, before the first append. Once new appends carry the head past the watermark,
+the check can no longer see that the events below it were replaced.</p>
+<p>An edit at or below your watermark is caught only by a full <code>VerifyIntegrity()</code>. Keep that as a periodic backstop.</p>
+<h3 id="3-verify-from-the-command-line">3. Verify from the command line</h3>
+<p>The <code>metatron</code> inspector checks the same chain without any code. For a keyed chain, put the hex-encoded chain key in
+an environment variable and pass its name:</p>
+<pre><code class="lang-sh">metatron verify ledger.db --chain-key-env METATRON_CHAIN_KEY
+</code></pre>
+<p>Add <code>--password-env VAR</code> when the file is encrypted. <code>verify</code> exits 0 when the log is intact and 3 when it found a
+problem. Like <code>VerifyHead</code>, it passes an older but intact copy of the file. <code>metatron verify --head</code> prints the head
+sequence: compare it with your watermark. It exits 9 when the chain is keyed and you gave no key, which is not reported as tampering. See
+<a href="inspect-a-database.html">Inspect a database</a> for the other codes.</p>
+<h2 id="let-someone-verify-without-reading">Let someone verify without reading</h2>
+<p>An auditor may need to check your log without seeing what is in it. Sample 17 combines three features for that:</p>
+<ul>
+<li>The payloads are encrypted, each stream under its own key, through a <code>payloadKeyProvider</code>.</li>
+<li>The file itself is not encrypted, so anyone can open it.</li>
+<li>The chain covers the stored, encrypted bytes, so checking it needs only the chain key.</li>
+</ul>
+<p>The owner writes with both keys:</p>
+<pre><code class="lang-csharp">using (var owner = new SqliteEventStore(
+    factory, new SystemClock(), new GuidIdGenerator(),
+    chainKeyProvider: chainKeys, payloadKeyProvider: contentKeys))
+</code></pre>
+<p>The verifier opens the same file with the chain key only. The chain verifies, and a read fails with a clear error
+instead of returning plaintext or garbage:</p>
+<pre><code class="lang-csharp">using (var verifier = new SqliteEventStore(
+    factory, new SystemClock(), new GuidIdGenerator(),
+    chainKeyProvider: chainKeys, payloadKeyProvider: null))
+{
+    clean = verifier.VerifyIntegrity();
+    Console.WriteLine($&quot;Verifier (chain key only): IsValid={clean.IsValid} over {clean.CheckedCount} rows, preChain={clean.PreChainCount}.&quot;);
+
+    // A read must fail loud: decoding an encrypted payload without the content key never returns
+    // plaintext or garbage; it throws an actionable InvalidOperationException.
+    try
+    {
+        _ = verifier.ReadFrom();
+    }
+    catch (InvalidOperationException ex)
+    {
+        readFailedLoud = true;
+        readError = ex.Message;
+        Console.WriteLine($&quot;Read without the content key failed loud, as it must:\n  {ex.Message}&quot;);
+    }
+}
+</code></pre>
+<p>Hand out the chain key; keep the payload key.</p>
+<h2 id="pitfalls">Pitfalls</h2>
+<ul>
+<li><strong>Only the payload is encrypted.</strong> The kind, stream id, timestamps, metadata and correlation ids are stored in
+plain text, and the verifier reads them. Keep secrets in the payload.</li>
+<li><strong>The chain proves integrity, not authorship.</strong> Anyone with the chain key, the verifier included, can build a
+different log that also verifies. To prove to the public which log you wrote, record the chain's head somewhere
+outside your control, such as a git commit.</li>
+<li><strong>A log with no chain key verifies only against accidents.</strong> Anyone who can edit the file can recompute an
+unkeyed chain.</li>
+<li><strong>Maintenance rewrites the chain.</strong> Rewriting a payload or truncating old events goes through the guarded
+maintenance door, which re-chains the log, so <code>verify</code> passes afterwards. If you need a record that it happened,
+append an event that says so.</li>
+<li><strong>Not a compliance claim.</strong> Nobody outside the project has audited the cryptography. Read the README section <em>What
+the cryptography does and does not give you</em> before you rely on it.</li>
+</ul>
+<h2 id="read-next">Read next</h2>
+<ul>
+<li><a href="forget-a-users-data.html">Forget a user's data</a>: crypto-shredding keeps the chain intact.</li>
+<li><a href="inspect-a-database.html">Inspect a database</a>: the <code>metatron</code> tool.</li>
+<li>The design: <a href="https://github.com/Architekt909/Metatron/blob/main/docs/adr/0017-tamper-evident-hash-chain.md">ADR-0017</a>
+(the hash chain) and
+<a href="https://github.com/Architekt909/Metatron/blob/main/docs/adr/0026-verify-without-reading.md">ADR-0026</a> (verify
+without reading).</li>
+</ul>
+
+</article>
+
+        <div class="contribution d-print-none">
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Metatron · <a href="https://opensource.org/license/mit">MIT License</a> · <a href="https://github.com/Architekt909/Metatron">GitHub</a> · made by <a href="https://jeffweinstein.net">Jeff Weinstein</a> · <a href="https://lockgroove.dev">lockgroove.dev</a> · <a href="https://imaginationcompiler.com">imaginationcompiler.com</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>Class Replayer | Metatron </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Class Replayer | Metatron ">
+      
+      <meta name="description" content="Rebuilds projections by folding the event log from empty. Replay-to-sequence reconstructs a projection&#39;s exact state as of any past point (Metatron ADR-0001) — consumers&#39; versioning and drift-signal features ride this. Each rebuild is deterministic:  then  in ascending sequence order.">
+      <link rel="icon" href="../favicon.ico">
+      <link rel="stylesheet" href="../public/docfx.min.css">
+      <link rel="stylesheet" href="../public/main.css">
+      <meta name="docfx:navrel" content="../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../">
+      
+      
+      
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="ManagedReference">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../index.html">
+            <img id="logo" class="svg" src="../logo.svg" alt="Metatron">
+            Metatron
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="Metatron.Projections.Replayer">
+
+
+
+  <h1 id="Metatron_Projections_Replayer" data-uid="Metatron.Projections.Replayer" class="text-break">
+    <span dir="auto">Class Replayer</span>
+  
+  </h1>
+
+  <div class="facts text-secondary">
+    <dl><dt>Namespace</dt><dd><a class="xref" href="Metatron.html">Metatron</a>.<a class="xref" href="Metatron.Projections.html">Projections</a></dd></dl>
+  <dl><dt>Assembly</dt><dd>Metatron.dll</dd></dl>
+  </div>
+
+  <div class="markdown summary"><p>Rebuilds projections by folding the event log from empty. <b>Replay-to-sequence</b> reconstructs a
+projection's exact state as of any past point (Metatron ADR-0001) — consumers' versioning and
+drift-signal features ride this. Each rebuild is deterministic: <a class="xref" href="Metatron.Projections.IProjection.html#Metatron_Projections_IProjection_Reset">Reset()</a> then
+<a class="xref" href="Metatron.Projections.IProjection.html#Metatron_Projections_IProjection_Apply_Metatron_EventEnvelope_">Apply(EventEnvelope)</a> in ascending sequence order.</p>
+</div>
+  <div class="markdown conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public sealed class Replayer</code></pre>
+  </div>
+
+
+
+
+  <dl class="typelist inheritance">
+    <dt>Inheritance</dt>
+    <dd>
+      <div><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object">object</a></div>
+      <div><span class="xref">Replayer</span></div>
+    </dd>
+  </dl>
+
+
+
+  <dl class="typelist inheritedMembers">
+    <dt>Inherited Members</dt>
+    <dd>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.equals#system-object-equals(system-object)">object.Equals(object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.equals#system-object-equals(system-object-system-object)">object.Equals(object, object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.gethashcode">object.GetHashCode()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.gettype">object.GetType()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.referenceequals">object.ReferenceEquals(object, object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.tostring">object.ToString()</a>
+    </div>
+  </dd></dl>
+
+
+
+
+  <h2 id="Metatron_Projections_Replayer_remarks">Remarks</h2>
+  <div class="markdown level0 remarks"><p>A rebuild that throws <a class="xref" href="Metatron.Projections.TruncatedHistoryException.html">TruncatedHistoryException</a> after its fold began leaves the projection holding
+the restored snapshot's state, if any, and the events it applied before the refusal.</p>
+</div>
+
+
+  <h2 class="section" id="constructors">Constructors
+</h2>
+
+
+  <a id="Metatron_Projections_Replayer__ctor_" data-uid="Metatron.Projections.Replayer.#ctor*" data-overload></a>
+
+  <h3 id="Metatron_Projections_Replayer__ctor_Metatron_IEventLog_" data-uid="Metatron.Projections.Replayer.#ctor(Metatron.IEventLog)">
+    <span dir="auto">Replayer(IEventLog)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Rebuilds projections by folding the event log from empty. <b>Replay-to-sequence</b> reconstructs a
+projection's exact state as of any past point (Metatron ADR-0001) — consumers' versioning and
+drift-signal features ride this. Each rebuild is deterministic: <a class="xref" href="Metatron.Projections.IProjection.html#Metatron_Projections_IProjection_Reset">Reset()</a> then
+<a class="xref" href="Metatron.Projections.IProjection.html#Metatron_Projections_IProjection_Apply_Metatron_EventEnvelope_">Apply(EventEnvelope)</a> in ascending sequence order.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public Replayer(IEventLog log)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>log</code> <a class="xref" href="Metatron.IEventLog.html">IEventLog</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <h4 class="section" id="Metatron_Projections_Replayer__ctor_Metatron_IEventLog__remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>A rebuild that throws <a class="xref" href="Metatron.Projections.TruncatedHistoryException.html">TruncatedHistoryException</a> after its fold began leaves the projection holding
+the restored snapshot's state, if any, and the events it applied before the refusal.</p>
+</div>
+
+
+
+
+  <h2 class="section" id="methods">Methods
+</h2>
+
+
+  <a id="Metatron_Projections_Replayer_Rebuild_" data-uid="Metatron.Projections.Replayer.Rebuild*" data-overload></a>
+
+  <h3 id="Metatron_Projections_Replayer_Rebuild_Metatron_Projections_IProjection_System_Int64_" data-uid="Metatron.Projections.Replayer.Rebuild(Metatron.Projections.IProjection,System.Int64)">
+    <span dir="auto">Rebuild(IProjection, long)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Rebuilds <code class="paramref">projection</code> from empty, folding every event whose sequence is less than or
+equal to <code class="paramref">throughSequence</code> and to the log's last sequence as the rebuild reads it before its
+fold, in ascending order. The default rebuilds to that last sequence.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public void Rebuild(IProjection projection, long throughSequence = 9223372036854775807)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>projection</code> <a class="xref" href="Metatron.Projections.IProjection.html">IProjection</a></dt>
+    <dd></dd>
+    <dt><code>throughSequence</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <h4 class="section" id="Metatron_Projections_Replayer_Rebuild_Metatron_Projections_IProjection_System_Int64__remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>Carries the same retention guard as <a class="xref" href="Metatron.Projections.Replayer.html#Metatron_Projections_Replayer_RebuildTo_Metatron_Projections_IProjection_System_Int64_Metatron_Snapshots_ISnapshotStore_">RebuildTo(IProjection, long, ISnapshotStore?)</a> (ADR-0048): a from-scratch fold needs
+sequence 1 intact, so if maintenance truncation has scavenged the prefix this refuses rather than
+silently folding from the lowest surviving event and returning prefix-missing state. To rebuild over a
+truncated log, resume from a covering snapshot via <a class="xref" href="Metatron.Projections.Replayer.html#Metatron_Projections_Replayer_RebuildFromSnapshot_Metatron_Projections_IProjection_Metatron_Snapshots_ISnapshotStore_System_Int64_">RebuildFromSnapshot(IProjection, ISnapshotStore, long)</a>. Folding to the
+empty state (<code class="paramref">throughSequence</code> 0) needs no events and is always allowed.</p>
+</div>
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Metatron.Projections.TruncatedHistoryException.html">TruncatedHistoryException</a></dt>
+    <dd><p>Events the fold owes are not in the log: the lowest retained
+sequence is above 1 before the fold begins, or, on a page that falls short of owed events, it is past the
+fold's position or the log holds no event. The same dedicated type <a class="xref" href="Metatron.Projections.Replayer.html#Metatron_Projections_Replayer_RebuildTo_Metatron_Projections_IProjection_System_Int64_Metatron_Snapshots_ISnapshotStore_">RebuildTo(IProjection, long, ISnapshotStore?)</a> throws, so a
+consumer can catch &quot;beyond retained history&quot; precisely.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentoutofrangeexception">ArgumentOutOfRangeException</a></dt>
+    <dd><p><code class="paramref">throughSequence</code> is negative.</p>
+</dd>
+  </dl>
+
+
+
+  <a id="Metatron_Projections_Replayer_RebuildAll_" data-uid="Metatron.Projections.Replayer.RebuildAll*" data-overload></a>
+
+  <h3 id="Metatron_Projections_Replayer_RebuildAll_System_Collections_Generic_IEnumerable_Metatron_Projections_IProjection__System_Int64_" data-uid="Metatron.Projections.Replayer.RebuildAll(System.Collections.Generic.IEnumerable{Metatron.Projections.IProjection},System.Int64)">
+    <span dir="auto">RebuildAll(IEnumerable&lt;IProjection&gt;, long)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Rebuilds every projection in <code class="paramref">projections</code> to the same point.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public void RebuildAll(IEnumerable&lt;IProjection&gt; projections, long throughSequence = 9223372036854775807)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>projections</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1">IEnumerable</a>&lt;<a class="xref" href="Metatron.Projections.IProjection.html">IProjection</a>&gt;</dt>
+    <dd></dd>
+    <dt><code>throughSequence</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <h4 class="section" id="Metatron_Projections_Replayer_RebuildAll_System_Collections_Generic_IEnumerable_Metatron_Projections_IProjection__System_Int64__remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>The log's last sequence is read once, before the first projection, and every projection is folded against it,
+as <a class="xref" href="Metatron.Projections.Replayer.html#Metatron_Projections_Replayer_Rebuild_Metatron_Projections_IProjection_System_Int64_">Rebuild(IProjection, long)</a> folds one.</p>
+</div>
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Metatron.Projections.TruncatedHistoryException.html">TruncatedHistoryException</a></dt>
+    <dd><p>The fold of one projection refused, as <a class="xref" href="Metatron.Projections.Replayer.html#Metatron_Projections_Replayer_Rebuild_Metatron_Projections_IProjection_System_Int64_">Rebuild(IProjection, long)</a>
+refuses; the projections before it are rebuilt, and the ones after it are untouched.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
+    <dd><p><code class="paramref">projections</code> is null, or holds a null entry; the
+projections before that entry are rebuilt.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentoutofrangeexception">ArgumentOutOfRangeException</a></dt>
+    <dd><p><code class="paramref">throughSequence</code> is negative; checked before any
+projection is reset.</p>
+</dd>
+  </dl>
+
+
+
+  <a id="Metatron_Projections_Replayer_RebuildEphemeral_" data-uid="Metatron.Projections.Replayer.RebuildEphemeral*" data-overload></a>
+
+  <h3 id="Metatron_Projections_Replayer_RebuildEphemeral__1_System_Func___0__System_Int64_Metatron_Snapshots_ISnapshotStore_" data-uid="Metatron.Projections.Replayer.RebuildEphemeral``1(System.Func{``0},System.Int64,Metatron.Snapshots.ISnapshotStore)">
+    <span dir="auto">RebuildEphemeral&lt;TProjection&gt;(Func&lt;TProjection&gt;, long, ISnapshotStore?)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Ephemeral time-travel (Metatron ADR-0009): creates a throwaway projection via
+<code class="paramref">projectionFactory</code>, rebuilds it to <code class="paramref">throughSequence</code> with
+<a class="xref" href="Metatron.Projections.Replayer.html#Metatron_Projections_Replayer_RebuildTo_Metatron_Projections_IProjection_System_Int64_Metatron_Snapshots_ISnapshotStore_">RebuildTo(IProjection, long, ISnapshotStore?)</a> (same fastest-correct-path choice and retention guard), and returns it —
+the &quot;fresh instance, fold to N, read, discard&quot; pattern without keeping a long-lived projection.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public TProjection RebuildEphemeral&lt;TProjection&gt;(Func&lt;TProjection&gt; projectionFactory, long throughSequence, ISnapshotStore? snapshots = null) where TProjection : class, IProjection</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>projectionFactory</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.func-1">Func</a>&lt;TProjection&gt;</dt>
+    <dd></dd>
+    <dt><code>throughSequence</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></dt>
+    <dd></dd>
+    <dt><code>snapshots</code> <a class="xref" href="Metatron.Snapshots.ISnapshotStore.html">ISnapshotStore</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><span class="xref">TProjection</span></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Type Parameters</h4>
+  <dl class="parameters">
+    <dt><code>TProjection</code></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.invalidoperationexception">InvalidOperationException</a></dt>
+    <dd><p><code class="paramref">projectionFactory</code> returned
+<a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a>.</p>
+</dd>
+    <dt><a class="xref" href="Metatron.Projections.TruncatedHistoryException.html">TruncatedHistoryException</a></dt>
+    <dd><p><a class="xref" href="Metatron.Projections.Replayer.html#Metatron_Projections_Replayer_RebuildTo_Metatron_Projections_IProjection_System_Int64_Metatron_Snapshots_ISnapshotStore_">RebuildTo(IProjection, long, ISnapshotStore?)</a> refused the rebuild.</p>
+</dd>
+  </dl>
+
+
+
+  <a id="Metatron_Projections_Replayer_RebuildFromSnapshot_" data-uid="Metatron.Projections.Replayer.RebuildFromSnapshot*" data-overload></a>
+
+  <h3 id="Metatron_Projections_Replayer_RebuildFromSnapshot_Metatron_Projections_IProjection_Metatron_Snapshots_ISnapshotStore_System_Int64_" data-uid="Metatron.Projections.Replayer.RebuildFromSnapshot(Metatron.Projections.IProjection,Metatron.Snapshots.ISnapshotStore,System.Int64)">
+    <span dir="auto">RebuildFromSnapshot(IProjection, ISnapshotStore, long)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Rebuilds <code class="paramref">projection</code> by resuming from the newest snapshot in <code class="paramref">snapshots</code>
+that does not overshoot <code class="paramref">throughSequence</code>, then folding only the events after that
+snapshot's watermark (Metatron ADR-0007). This is what lets replay — and startup — skip the truncated
+prefix of a very large log. Falls back to a full <a class="xref" href="Metatron.Projections.Replayer.html#Metatron_Projections_Replayer_Rebuild_Metatron_Projections_IProjection_System_Int64_">Rebuild(IProjection, long)</a> when the projection cannot restore
+state (does not implement <a class="xref" href="Metatron.Snapshots.ISnapshotable.html">ISnapshotable</a>) or no usable snapshot exists.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public void RebuildFromSnapshot(IProjection projection, ISnapshotStore snapshots, long throughSequence = 9223372036854775807)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>projection</code> <a class="xref" href="Metatron.Projections.IProjection.html">IProjection</a></dt>
+    <dd></dd>
+    <dt><code>snapshots</code> <a class="xref" href="Metatron.Snapshots.ISnapshotStore.html">ISnapshotStore</a></dt>
+    <dd></dd>
+    <dt><code>throughSequence</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <h4 class="section" id="Metatron_Projections_Replayer_RebuildFromSnapshot_Metatron_Projections_IProjection_Metatron_Snapshots_ISnapshotStore_System_Int64__remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>The result is identical to a full rebuild: restoring a snapshot taken at sequence <code>w</code> and folding
+events <code>w+1..throughSequence</code> yields the same deterministic state as folding <code>1..throughSequence</code>
+from empty. After a truncation that removed the prefix, the snapshot is the only way to reach that state.</p>
+</div>
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Metatron.Snapshots.SnapshotStateVersionMismatchException.html">SnapshotStateVersionMismatchException</a></dt>
+    <dd><p>The newest usable snapshot's
+<a class="xref" href="Metatron.Snapshots.Snapshot.html#Metatron_Snapshots_Snapshot_StateVersion">StateVersion</a> does not match the projection's current
+<a class="xref" href="Metatron.Snapshots.ISnapshotable.html#Metatron_Snapshots_ISnapshotable_StateVersion">StateVersion</a> (ADR-0064): the snapshot is stale-format and refused loudly rather
+than restored into changed code. Recover with a full <a class="xref" href="Metatron.Projections.Replayer.html#Metatron_Projections_Replayer_Rebuild_Metatron_Projections_IProjection_System_Int64_">Rebuild(IProjection, long)</a> (and re-snapshot).</p>
+</dd>
+    <dt><a class="xref" href="Metatron.Projections.TruncatedHistoryException.html">TruncatedHistoryException</a></dt>
+    <dd><p>Events the rebuild owes are not in the log and no usable snapshot
+covers them, before the fold begins or while it reads; the same conditions as
+<a class="xref" href="Metatron.Projections.Replayer.html#Metatron_Projections_Replayer_RebuildTo_Metatron_Projections_IProjection_System_Int64_Metatron_Snapshots_ISnapshotStore_">RebuildTo(IProjection, long, ISnapshotStore?)</a>.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentoutofrangeexception">ArgumentOutOfRangeException</a></dt>
+    <dd><p><code class="paramref">throughSequence</code> is negative.</p>
+</dd>
+  </dl>
+
+
+
+  <a id="Metatron_Projections_Replayer_RebuildTo_" data-uid="Metatron.Projections.Replayer.RebuildTo*" data-overload></a>
+
+  <h3 id="Metatron_Projections_Replayer_RebuildTo_Metatron_Projections_IProjection_System_Int64_Metatron_Snapshots_ISnapshotStore_" data-uid="Metatron.Projections.Replayer.RebuildTo(Metatron.Projections.IProjection,System.Int64,Metatron.Snapshots.ISnapshotStore)">
+    <span dir="auto">RebuildTo(IProjection, long, ISnapshotStore?)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Time-travel (Metatron ADR-0009): rebuilds <code class="paramref">projection</code> to its exact state as of
+<code class="paramref">throughSequence</code>, picking the fastest correct path automatically — resuming from
+the newest usable snapshot in <code class="paramref">snapshots</code> when one exists, otherwise folding from
+scratch — and refusing loudly when truncation has scavenged events below the target with no covering
+snapshot, rather than silently producing a state that is missing its prefix.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public void RebuildTo(IProjection projection, long throughSequence, ISnapshotStore? snapshots = null)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>projection</code> <a class="xref" href="Metatron.Projections.IProjection.html">IProjection</a></dt>
+    <dd></dd>
+    <dt><code>throughSequence</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></dt>
+    <dd></dd>
+    <dt><code>snapshots</code> <a class="xref" href="Metatron.Snapshots.ISnapshotStore.html">ISnapshotStore</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <h4 class="section" id="Metatron_Projections_Replayer_RebuildTo_Metatron_Projections_IProjection_System_Int64_Metatron_Snapshots_ISnapshotStore__remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>Before any read of events, the rebuild reads the log's last sequence, and, when the log holds no event and
+<code class="paramref">snapshots</code> is passed, the watermark of the projection's newest snapshot. Every page the fold
+reads is checked against those values and the target, so events that leave the log while the rebuild reads
+are refused, not skipped. Sequences past the head are an upper bound, not a requirement: rebuilding &quot;to&quot; a
+sequence beyond the newest event yields the head state, mirroring <a class="xref" href="Metatron.Projections.Replayer.html#Metatron_Projections_Replayer_Rebuild_Metatron_Projections_IProjection_System_Int64_">Rebuild(IProjection, long)</a>.</p>
+</div>
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Metatron.Projections.TruncatedHistoryException.html">TruncatedHistoryException</a></dt>
+    <dd><p>Events at or below <code class="paramref">throughSequence</code> that the
+rebuild owes are not in the log and no snapshot at or below the target covers them: before the fold begins,
+the lowest retained sequence leaves a gap after the start it chose; or, on a page that falls short of owed
+events, it is past the fold's position or the log holds no event. Owed events reach as far as the log's last
+sequence, or, over a log that held no event when the rebuild began, the newest snapshot's watermark. A
+dedicated type (derived from <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.invalidoperationexception">InvalidOperationException</a>) so consumers can map &quot;beyond retained
+history&quot; to a structured response by catching precisely.</p>
+</dd>
+    <dt><a class="xref" href="Metatron.Snapshots.SnapshotStateVersionMismatchException.html">SnapshotStateVersionMismatchException</a></dt>
+    <dd><p>The newest usable snapshot's stored state version
+does not match the projection's current <a class="xref" href="Metatron.Snapshots.ISnapshotable.html#Metatron_Snapshots_ISnapshotable_StateVersion">StateVersion</a> (ADR-0064) — stale-format,
+refused loudly; recover with a full <a class="xref" href="Metatron.Projections.Replayer.html#Metatron_Projections_Replayer_Rebuild_Metatron_Projections_IProjection_System_Int64_">Rebuild(IProjection, long)</a> (and re-snapshot).</p>
+</dd>
+  </dl>
+
+
+
+
+</article>
+
+        <div class="contribution d-print-none">
+        </div>
+
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Metatron · <a href="https://opensource.org/license/mit">MIT License</a> · <a href="https://github.com/Architekt909/Metatron">GitHub</a> · made by <a href="https://jeffweinstein.net">Jeff Weinstein</a> · <a href="https://lockgroove.dev">lockgroove.dev</a> · <a href="https://imaginationcompiler.com">imaginationcompiler.com</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

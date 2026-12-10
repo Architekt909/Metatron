@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>Enum SqliteJournalMode | Metatron </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Enum SqliteJournalMode | Metatron ">
+      
+      <meta name="description" content="The SQLite PRAGMA journal_mode applied to every opened connection — it governs how a transaction is made atomic and crash-safe. The default is  (write-ahead logging): readers never block the single writer and an acknowledged commit is durable without rewriting the whole file. Change it only for a substrate where WAL is unsafe or unavailable — most importantly a network filesystem (SMB/CIFS/NFS), where SQLite&#39;s WAL relies on shared-memory the network layer doesn&#39;t provide; there, the recommended profile is a single long-lived writer with  locking and the  journal.">
+      <link rel="icon" href="../favicon.ico">
+      <link rel="stylesheet" href="../public/docfx.min.css">
+      <link rel="stylesheet" href="../public/main.css">
+      <meta name="docfx:navrel" content="../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../">
+      
+      
+      
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="ManagedReference">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../index.html">
+            <img id="logo" class="svg" src="../logo.svg" alt="Metatron">
+            Metatron
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="Metatron.Sqlite.SqliteJournalMode">
+
+
+
+
+  <h1 id="Metatron_Sqlite_SqliteJournalMode" data-uid="Metatron.Sqlite.SqliteJournalMode" class="text-break">
+    <span dir="auto">Enum SqliteJournalMode</span>
+  
+  </h1>
+
+  <div class="facts text-secondary">
+    <dl><dt>Namespace</dt><dd><a class="xref" href="Metatron.html">Metatron</a>.<a class="xref" href="Metatron.Sqlite.html">Sqlite</a></dd></dl>
+  <dl><dt>Assembly</dt><dd>Metatron.Sqlite.dll</dd></dl>
+  </div>
+
+  <div class="markdown summary"><p>The SQLite <code>PRAGMA journal_mode</code> applied to every opened connection — it governs how a transaction is
+made atomic and crash-safe. The default is <a class="xref" href="Metatron.Sqlite.SqliteJournalMode.html#Metatron_Sqlite_SqliteJournalMode_Wal">Wal</a> (write-ahead logging): readers never block the
+single writer and an acknowledged commit is durable without rewriting the whole file. Change it only for a
+substrate where WAL is unsafe or unavailable — most importantly a <strong>network filesystem</strong> (SMB/CIFS/NFS),
+where SQLite's WAL relies on shared-memory the network layer doesn't provide; there, the recommended profile
+is a single long-lived writer with <a class="xref" href="Metatron.Sqlite.SqliteLockingMode.html#Metatron_Sqlite_SqliteLockingMode_Exclusive">Exclusive</a> locking and the
+<a class="xref" href="Metatron.Sqlite.SqliteJournalMode.html#Metatron_Sqlite_SqliteJournalMode_Truncate">Truncate</a> journal.</p>
+</div>
+  <div class="markdown conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public enum SqliteJournalMode</code></pre>
+  </div>
+
+
+
+
+
+
+
+
+
+  <h2 id="fields">Fields
+</h2>
+  <dl class="parameters">
+    <dt id="Metatron_Sqlite_SqliteJournalMode_Delete"><code>Delete = 1</code></dt>
+  
+  <dd><p>Classic rollback journal: a <code>-journal</code> sidecar is created per transaction and deleted on commit.
+Works on a network filesystem. No concurrent-reader/writer benefit; a single writer is assumed.</p>
+</dd>
+    <dt id="Metatron_Sqlite_SqliteJournalMode_Memory"><code>Memory = 3</code></dt>
+  
+  <dd><p>The rollback journal is held in RAM. Faster, but a crash mid-transaction can corrupt the database — NOT
+crash-safe. Use only for a rebuildable store, never a system of record.</p>
+</dd>
+    <dt id="Metatron_Sqlite_SqliteJournalMode_Truncate"><code>Truncate = 2</code></dt>
+  
+  <dd><p>Like <a class="xref" href="Metatron.Sqlite.SqliteJournalMode.html#Metatron_Sqlite_SqliteJournalMode_Delete">Delete</a> but the rollback journal is truncated to zero length on commit instead of
+deleted — usually faster than <a class="xref" href="Metatron.Sqlite.SqliteJournalMode.html#Metatron_Sqlite_SqliteJournalMode_Delete">Delete</a> and the recommended rollback mode on a network share.</p>
+</dd>
+    <dt id="Metatron_Sqlite_SqliteJournalMode_Wal"><code>Wal = 0</code></dt>
+  
+  <dd><p>Write-ahead logging (the Metatron default). Concurrent readers + one writer, per-commit durability at
+<a class="xref" href="Metatron.Sqlite.SqliteSynchronous.html#Metatron_Sqlite_SqliteSynchronous_Full">Full</a>. Relies on a <code>-wal</code>/<code>-shm</code> sidecar and shared memory, so it
+is unsafe on a network filesystem — see the network-share guidance above.</p>
+</dd>
+  </dl>
+
+
+
+</article>
+
+        <div class="contribution d-print-none">
+        </div>
+
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Metatron · <a href="https://opensource.org/license/mit">MIT License</a> · <a href="https://github.com/Architekt909/Metatron">GitHub</a> · made by <a href="https://jeffweinstein.net">Jeff Weinstein</a> · <a href="https://lockgroove.dev">lockgroove.dev</a> · <a href="https://imaginationcompiler.com">imaginationcompiler.com</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

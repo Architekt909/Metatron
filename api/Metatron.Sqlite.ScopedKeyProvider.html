@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>Class ScopedKeyProvider | Metatron </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Class ScopedKeyProvider | Metatron ">
+      
+      <meta name="description" content="An  decorator that namespaces every key name by a caller-supplied scope before delegating to an inner provider (Metatron ADR-0076), so stores under different scopes land on disjoint OS-keystore entries and one scope&#39;s keys are unreachable from another. This is the domain-agnostic mechanism for project isolation: the scope is an arbitrary string Metatron attaches no meaning to; a consumer chooses the policy of what a scope is (a project identity).">
+      <link rel="icon" href="../favicon.ico">
+      <link rel="stylesheet" href="../public/docfx.min.css">
+      <link rel="stylesheet" href="../public/main.css">
+      <meta name="docfx:navrel" content="../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../">
+      
+      
+      
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="ManagedReference">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../index.html">
+            <img id="logo" class="svg" src="../logo.svg" alt="Metatron">
+            Metatron
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="Metatron.Sqlite.ScopedKeyProvider">
+
+
+
+  <h1 id="Metatron_Sqlite_ScopedKeyProvider" data-uid="Metatron.Sqlite.ScopedKeyProvider" class="text-break">
+    <span dir="auto">Class ScopedKeyProvider</span>
+  
+  </h1>
+
+  <div class="facts text-secondary">
+    <dl><dt>Namespace</dt><dd><a class="xref" href="Metatron.html">Metatron</a>.<a class="xref" href="Metatron.Sqlite.html">Sqlite</a></dd></dl>
+  <dl><dt>Assembly</dt><dd>Metatron.Sqlite.dll</dd></dl>
+  </div>
+
+  <div class="markdown summary"><p>An <a class="xref" href="Metatron.IKeyProvider.html">IKeyProvider</a> decorator that namespaces every key name by a caller-supplied scope
+before delegating to an inner provider (Metatron ADR-0076), so stores under different scopes land on
+disjoint OS-keystore entries and one scope's keys are unreachable from another. This is the
+domain-agnostic mechanism for project isolation: the scope is an arbitrary string Metatron attaches
+no meaning to; a consumer chooses the policy of what a scope is (a project identity).</p>
+</div>
+  <div class="markdown conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public sealed class ScopedKeyProvider : IRevocableKeyProvider, IKeyLookup, IKeyProvider</code></pre>
+  </div>
+
+
+
+
+  <dl class="typelist inheritance">
+    <dt>Inheritance</dt>
+    <dd>
+      <div><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object">object</a></div>
+      <div><span class="xref">ScopedKeyProvider</span></div>
+    </dd>
+  </dl>
+
+  <dl class="typelist implements">
+    <dt>Implements</dt>
+    <dd>
+      <div><a class="xref" href="Metatron.IRevocableKeyProvider.html">IRevocableKeyProvider</a></div>
+      <div><a class="xref" href="Metatron.IKeyLookup.html">IKeyLookup</a></div>
+      <div><a class="xref" href="Metatron.IKeyProvider.html">IKeyProvider</a></div>
+    </dd>
+  </dl>
+
+
+  <dl class="typelist inheritedMembers">
+    <dt>Inherited Members</dt>
+    <dd>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.equals#system-object-equals(system-object)">object.Equals(object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.equals#system-object-equals(system-object-system-object)">object.Equals(object, object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.gethashcode">object.GetHashCode()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.gettype">object.GetType()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.referenceequals">object.ReferenceEquals(object, object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.tostring">object.ToString()</a>
+    </div>
+  </dd></dl>
+
+
+
+
+  <h2 id="Metatron_Sqlite_ScopedKeyProvider_remarks">Remarks</h2>
+  <div class="markdown level0 remarks"><p>
+<b>Additive and opt-in.</b> A provider you do not wrap is byte-for-byte unchanged — this decorator
+adds isolation only where a consumer deliberately constructs it. It never changes any existing
+provider's default. The flip side is the headline footgun: wrapping the provider of a live,
+previously-unscoped store makes that store unopenable, because its key names no longer resolve to the
+keys they were minted under — which is correct fail-closed behavior, not a bug. A consumer migrating
+an existing store under a scope must re-key it (ADR-0075) or start a fresh scoped store; it must never
+silently swap a live ledger's provider for a scoped one and expect the old data back.
+</p>
+<p>
+<b>The name scheme is frozen and collision-proof.</b> Every name flows through
+<a class="xref" href="Metatron.Security.KeyNameScope.html#Metatron_Security_KeyNameScope_Resolve_System_String_System_String_">Resolve(string, string)</a>, whose <code>(scope, name) → name</code> mapping is deterministic and
+identical across processes, OSes, and architectures, length-framed so distinct inputs can never
+collide, and shaped to be a valid keystore identifier on every supported platform. See that type
+for the frozen layout and the known-answer golden that guards it.
+</p>
+<p>
+<b>Full-surface forwarding, fail-loud.</b> The two name-bearing entry points —
+<a class="xref" href="Metatron.Sqlite.ScopedKeyProvider.html#Metatron_Sqlite_ScopedKeyProvider_GetOrCreateKey_System_String_System_Int32_">GetOrCreateKey(string, int)</a>, <a class="xref" href="Metatron.Sqlite.ScopedKeyProvider.html#Metatron_Sqlite_ScopedKeyProvider_RevokeKey_System_String_">RevokeKey(string)</a> and <a class="xref" href="Metatron.Sqlite.ScopedKeyProvider.html#Metatron_Sqlite_ScopedKeyProvider_TryGetKey_System_String_System_Int32_System_Byte____">TryGetKey(string, int, out byte[]?)</a> — all scope the name before
+delegating; there is no path by which a name reaches the inner provider unscoped (a silent unscoped name is
+exactly the cross-project leak this primitive closes). <a class="xref" href="Metatron.Sqlite.ScopedKeyProvider.html#Metatron_Sqlite_ScopedKeyProvider_CanRevoke">CanRevoke</a> reflects the inner
+provider's real capability, so the store's runtime revocation gate
+(<code>provider as IRevocableKeyProvider is { CanRevoke: true }</code>) observes the truth through the
+decorator. The two caller responsibilities of <a class="xref" href="Metatron.IKeyProvider.html">IKeyProvider</a> are unchanged and ride on
+the inner provider: determinism per name (the same name resolves to the same key for the life of
+the log) and fail-closed (throw rather than substitute when a key is unavailable).
+</p>
+</div>
+
+
+  <h2 class="section" id="constructors">Constructors
+</h2>
+
+
+  <a id="Metatron_Sqlite_ScopedKeyProvider__ctor_" data-uid="Metatron.Sqlite.ScopedKeyProvider.#ctor*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_ScopedKeyProvider__ctor_Metatron_IKeyProvider_System_String_" data-uid="Metatron.Sqlite.ScopedKeyProvider.#ctor(Metatron.IKeyProvider,System.String)">
+    <span dir="auto">ScopedKeyProvider(IKeyProvider, string)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Wraps <code class="paramref">inner</code> so every key name is namespaced under <code class="paramref">scope</code>
+before being resolved. The decorator is an <a class="xref" href="Metatron.IRevocableKeyProvider.html">IRevocableKeyProvider</a> regardless of the
+inner provider's type; whether it can actually revoke is reported faithfully by
+<a class="xref" href="Metatron.Sqlite.ScopedKeyProvider.html#Metatron_Sqlite_ScopedKeyProvider_CanRevoke">CanRevoke</a> (true only when the inner is a revocable provider that can revoke now).</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public ScopedKeyProvider(IKeyProvider inner, string scope)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>inner</code> <a class="xref" href="Metatron.IKeyProvider.html">IKeyProvider</a></dt>
+    <dd><p>The provider to delegate to after scoping the name. Must not be <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a>.</p>
+</dd>
+    <dt><code>scope</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd><p>The non-empty, non-whitespace scope to namespace under (an arbitrary caller-supplied string).</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
+    <dd><p><code class="paramref">inner</code> is <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a>.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></dt>
+    <dd><p><code class="paramref">scope</code> is null, empty, or all-whitespace — refused loudly at construction rather
+than degrading to a silent identity decorator (the footgun an empty scope would be).</p>
+</dd>
+  </dl>
+
+
+
+  <h2 class="section" id="properties">Properties
+</h2>
+
+
+  <a id="Metatron_Sqlite_ScopedKeyProvider_CanLookUp_" data-uid="Metatron.Sqlite.ScopedKeyProvider.CanLookUp*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_ScopedKeyProvider_CanLookUp" data-uid="Metatron.Sqlite.ScopedKeyProvider.CanLookUp">
+    <span dir="auto">CanLookUp</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Whether this provider can answer <a class="xref" href="Metatron.IKeyLookup.html#Metatron_IKeyLookup_TryGetKey_System_String_System_Int32_System_Byte____">TryGetKey(string, int, out byte[]?)</a> right now. Verified at run time, because a decorator
+implements this interface whatever it wraps. A caller that must not mint checks this first and fails loud when
+it is <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/bool">false</a>; it never falls back to <a class="xref" href="Metatron.IKeyProvider.html#Metatron_IKeyProvider_GetOrCreateKey_System_String_System_Int32_">GetOrCreateKey(string, int)</a>.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public bool CanLookUp { get; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+  <h4 class="section" id="Metatron_Sqlite_ScopedKeyProvider_CanLookUp_remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>True only when the inner provider is an <a class="xref" href="Metatron.IKeyLookup.html">IKeyLookup</a> that can look up right now.</p>
+</div>
+
+
+
+
+  <a id="Metatron_Sqlite_ScopedKeyProvider_CanRevoke_" data-uid="Metatron.Sqlite.ScopedKeyProvider.CanRevoke*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_ScopedKeyProvider_CanRevoke" data-uid="Metatron.Sqlite.ScopedKeyProvider.CanRevoke">
+    <span dir="auto">CanRevoke</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Whether this provider can actually revoke right now: the backing store supports destroy/disable AND
+this instance is configured to use it. Verified at run time, because a provider may implement this
+interface yet sit behind a deployment that cannot destroy keys — for example a
+<code>DelegateKeyProvider</code> constructed without a destroy delegate reports <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/bool">false</a>. The
+propagating-erasure path checks this and fails loud when it is <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/bool">false</a>, never silently
+downgrading to a local-only shred (Metatron ADR-0061 guardrail).</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public bool CanRevoke { get; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+  <h4 class="section" id="Metatron_Sqlite_ScopedKeyProvider_CanRevoke_remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>True only when the inner provider is an <a class="xref" href="Metatron.IRevocableKeyProvider.html">IRevocableKeyProvider</a> that can revoke
+right now — the decorator advertises no capability the inner lacks.</p>
+</div>
+
+
+
+
+  <h2 class="section" id="methods">Methods
+</h2>
+
+
+  <a id="Metatron_Sqlite_ScopedKeyProvider_GetOrCreateKey_" data-uid="Metatron.Sqlite.ScopedKeyProvider.GetOrCreateKey*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_ScopedKeyProvider_GetOrCreateKey_System_String_System_Int32_" data-uid="Metatron.Sqlite.ScopedKeyProvider.GetOrCreateKey(System.String,System.Int32)">
+    <span dir="auto">GetOrCreateKey(string, int)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Returns the key bytes stored under <code class="paramref">name</code>, creating and persisting a new
+cryptographically-random key of <code class="paramref">sizeInBytes</code> bytes on first use.
+<code class="paramref">sizeInBytes</code> is the size a new key is minted with. For an existing key, implementations
+differ: the in-memory test provider returns it as stored, while an OS-keystore provider may refuse a stored
+key of another size as corrupt. Ask for the same size under a name every time.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public byte[] GetOrCreateKey(string name, int sizeInBytes = 32)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>name</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+    <dt><code>sizeInBytes</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.byte">byte</a>[]</dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+  <h4 class="section" id="Metatron_Sqlite_ScopedKeyProvider_GetOrCreateKey_System_String_System_Int32__remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>Resolves <code class="paramref">name</code> to its scoped form, then delegates to the inner provider;
+the inner provider's key bytes are returned as-is (no extra copy of the secret).</p>
+</div>
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.security.cryptography.cryptographicexception">CryptographicException</a></dt>
+    <dd><p>The shipped OS-keystore providers
+throw this when the key cannot be read or stored; see the fail-closed obligation in the remarks.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></dt>
+    <dd><p><code class="paramref">name</code> is null or empty.</p>
+</dd>
+  </dl>
+
+
+
+  <a id="Metatron_Sqlite_ScopedKeyProvider_RevokeKey_" data-uid="Metatron.Sqlite.ScopedKeyProvider.RevokeKey*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_ScopedKeyProvider_RevokeKey_System_String_" data-uid="Metatron.Sqlite.ScopedKeyProvider.RevokeKey(System.String)">
+    <span dir="auto">RevokeKey(string)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Permanently destroys the key stored under <code class="paramref">name</code> — an OS keystore deletes the item or
+file; a KMS/vault disables or schedule-deletes it. Idempotent: revoking a key that is already absent
+returns normally (the post-condition &quot;the key no longer exists&quot; already holds), so an erasure retried
+after a partial failure converges rather than throwing &quot;not found&quot;. A genuine backing-store failure
+(the store refused, or was unreachable) must surface so the caller can distinguish &quot;revoked&quot; from
+&quot;could not revoke&quot; and fail closed on the latter — never swallow it. The thrown type is
+implementation-specific: the OS-keystore providers translate native failures to a typed
+<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.security.cryptography.cryptographicexception">CryptographicException</a> (never a raw platform error), while
+<code>DelegateKeyProvider</code> lets the destroy delegate's own exception propagate unwrapped (the
+consumer's error is the most actionable, per ADR-0031).</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public void RevokeKey(string name)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>name</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd><p>The key name to destroy, in the same name space as <a class="xref" href="Metatron.IKeyProvider.html#Metatron_IKeyProvider_GetOrCreateKey_System_String_System_Int32_">GetOrCreateKey(string, int)</a>.</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></dt>
+    <dd><p><code class="paramref">name</code> is null or empty.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.invalidoperationexception">InvalidOperationException</a></dt>
+    <dd><p>The inner provider is not an <a class="xref" href="Metatron.IRevocableKeyProvider.html">IRevocableKeyProvider</a> at all, so there is no revoke to
+forward to. (When the inner IS revocable but reports <a class="xref" href="Metatron.Sqlite.ScopedKeyProvider.html#Metatron_Sqlite_ScopedKeyProvider_CanRevoke">CanRevoke</a> false, the call is
+forwarded and the inner provider raises its own authoritative refusal — never overridden here.)</p>
+</dd>
+  </dl>
+
+
+
+  <a id="Metatron_Sqlite_ScopedKeyProvider_TryGetKey_" data-uid="Metatron.Sqlite.ScopedKeyProvider.TryGetKey*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_ScopedKeyProvider_TryGetKey_System_String_System_Int32_System_Byte____" data-uid="Metatron.Sqlite.ScopedKeyProvider.TryGetKey(System.String,System.Int32,System.Byte[]@)">
+    <span dir="auto">TryGetKey(string, int, out byte[]?)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Gets the key already stored under <code class="paramref">name</code> without creating, or modifying, anything.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public bool TryGetKey(string name, int sizeInBytes, out byte[]? key)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>name</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd><p>The key name, in the same name space as <a class="xref" href="Metatron.IKeyProvider.html#Metatron_IKeyProvider_GetOrCreateKey_System_String_System_Int32_">GetOrCreateKey(string, int)</a>.</p>
+</dd>
+    <dt><code>sizeInBytes</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></dt>
+    <dd><p>The size the key must have. A stored key of another size is refused as corrupt;
+it is neither returned nor reported as absent.</p>
+</dd>
+    <dt><code>key</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.byte">byte</a>[]</dt>
+    <dd><p>The stored key on <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/bool">true</a>; <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a> on <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/bool">false</a>.
+May be the provider's own cached buffer (see the remarks).</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></dt>
+    <dd><p><a href="https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/bool">true</a> when the key exists; <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/bool">false</a> when the keystore reports it does
+not. Nothing is created in either case: no key, no directory, no lock file.</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+  <h4 class="section" id="Metatron_Sqlite_ScopedKeyProvider_TryGetKey_System_String_System_Int32_System_Byte_____remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>Resolves <code class="paramref">name</code> through the same <a class="xref" href="Metatron.Security.KeyNameScope.html#Metatron_Security_KeyNameScope_Resolve_System_String_System_String_">Resolve(string, string)</a> as
+<a class="xref" href="Metatron.Sqlite.ScopedKeyProvider.html#Metatron_Sqlite_ScopedKeyProvider_GetOrCreateKey_System_String_System_Int32_">GetOrCreateKey(string, int)</a> and then asks the inner provider, so a lookup can only ever find this scope's key.
+The inner provider's array is returned as-is.</p>
+</div>
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.security.cryptography.cryptographicexception">CryptographicException</a></dt>
+    <dd><p>The shipped OS-keystore and key-file
+providers throw this when the keystore is locked or unreachable, when access to the key is denied or fails, and
+when the stored key is damaged or has the wrong size. A <code>DelegateKeyProvider</code> lets its delegate's own
+exception propagate unwrapped (ADR-0031).</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.invalidoperationexception">InvalidOperationException</a></dt>
+    <dd><p><a class="xref" href="Metatron.IKeyLookup.html#Metatron_IKeyLookup_CanLookUp">CanLookUp</a> is <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/bool">false</a>.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></dt>
+    <dd><p><code class="paramref">name</code> is null or empty.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.invalidoperationexception">InvalidOperationException</a></dt>
+    <dd><p>The inner provider cannot look up a key.</p>
+</dd>
+  </dl>
+
+
+
+
+</article>
+
+        <div class="contribution d-print-none">
+        </div>
+
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Metatron · <a href="https://opensource.org/license/mit">MIT License</a> · <a href="https://github.com/Architekt909/Metatron">GitHub</a> · made by <a href="https://jeffweinstein.net">Jeff Weinstein</a> · <a href="https://lockgroove.dev">lockgroove.dev</a> · <a href="https://imaginationcompiler.com">imaginationcompiler.com</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

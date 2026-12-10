@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>Folding state with projections | Metatron </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Folding state with projections | Metatron ">
+      
+      
+      <link rel="icon" href="../../favicon.ico">
+      <link rel="stylesheet" href="../../public/docfx.min.css">
+      <link rel="stylesheet" href="../../public/main.css">
+      <meta name="docfx:navrel" content="../../toc.html">
+      <meta name="docfx:tocrel" content="../toc.html">
+      
+      <meta name="docfx:rel" content="../../">
+      
+      
+      
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../../index.html">
+            <img id="logo" class="svg" src="../../logo.svg" alt="Metatron">
+            Metatron
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+<h1 id="folding-state-with-projections">Folding state with projections</h1>
+
+<p>Metatron stores events, never state. Your state, such as a balance or a list of open orders, is computed by a
+projection that folds the events in sequence order. Write the fold so that the same events always give the same
+state, and you can rebuild that state at any time, as it is now or as it was at any earlier point.</p>
+<h2 id="a-projection">A projection</h2>
+<p>A projection is a class that implements <a class="xref" href="../../api/Metatron.Projections.IProjection.html">IProjection</a>. This is the one from
+<a href="../getting-started.html">Getting started</a>:</p>
+<pre><code class="lang-csharp">// The state is one balance per account. Nothing stores it: the Replayer computes it by calling Reset once, then
+// Apply for each event in sequence order.
+internal sealed class BalanceProjection : IProjection
+{
+    private readonly Dictionary&lt;string, decimal&gt; _balances = new(StringComparer.Ordinal);
+
+    public string Name =&gt; &quot;ledger.balances&quot;; // a stable name: snapshots and checkpoints are saved under it
+
+    public long Position { get; private set; } // the sequence of the last event folded in; 0 when empty
+
+    public void Reset()
+    {
+        _balances.Clear();
+        Position = 0;
+    }
+
+    // Apply must give the same state for the same events: no clock, no random numbers, no network call here.
+    public void Apply(EventEnvelope @event)
+    {
+        // Check the kind before reading the payload: an event of another kind may have no &quot;amount&quot;.
+        if (@event.Kind is LedgerKinds.Deposited or LedgerKinds.Withdrawn)
+        {
+            using var payload = JsonDocument.Parse(@event.Payload);
+            var amount = payload.RootElement.GetProperty(&quot;amount&quot;).GetDecimal();
+            var change = @event.Kind is LedgerKinds.Deposited ? amount : -amount;
+            _balances[@event.StreamId] = _balances.GetValueOrDefault(@event.StreamId) + change;
+        }
+
+        // A kind this projection does not know changes nothing, but the fold still moves past it.
+        Position = @event.Sequence;
+    }
+
+    public decimal BalanceOf(string account) =&gt; _balances.GetValueOrDefault(account);
+}
+</code></pre>
+<p>The rules every projection keeps:</p>
+<ul>
+<li><strong><code>Apply</code> is deterministic.</strong> It uses no clock, no random numbers, no network and no AI model call. If it needs a
+time, it reads the event's <code>OccurredAt</code>. Metatron cannot check this inside your code, and exact replay depends on
+it.</li>
+<li><strong><code>Position</code> follows the fold.</strong> <code>Apply</code> sets it to the sequence of the event it just folded. <code>Reset</code> sets it
+to 0.</li>
+<li><strong>Unknown kinds change nothing.</strong> A projection sees every event in the log, not only the kinds it knows. Check
+the kind before you read the payload, and still set <code>Position</code> for an event you ignore.</li>
+<li><strong><code>Name</code> is stable.</strong> Checkpoints and snapshots are saved under it.</li>
+</ul>
+<p>A projection sees the events of every stream, because the replayer folds the whole log. To build state for one
+stream, check <code>StreamId</code> in <code>Apply</code>, or fold the result of <code>ReadStream</code> yourself, as
+<a href="https://github.com/Architekt909/Metatron/blob/main/samples/16-agent-run/Program.cs">sample 16</a> does.</p>
+<h2 id="replay-rebuild-the-state">Replay: rebuild the state</h2>
+<p>A <a class="xref" href="../../api/Metatron.Projections.Replayer.html">Replayer</a> folds the log through a projection:</p>
+<pre><code class="lang-csharp">var replayer = new Replayer(store);
+
+var now = new BalanceProjection();
+replayer.Rebuild(now); // empty the projection, then fold every event in the log into it
+Console.WriteLine($&quot;acct-1 now: {now.BalanceOf(&quot;acct-1&quot;)}&quot;);
+
+var then = replayer.RebuildEphemeral(() =&gt; new BalanceProjection(), throughSequence: first.Sequence);
+Console.WriteLine($&quot;acct-1 after event {first.Sequence}: {then.BalanceOf(&quot;acct-1&quot;)}&quot;);
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Call</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Rebuild(projection)</code></td>
+<td>Empties the projection, then folds every event in the log.</td>
+</tr>
+<tr>
+<td><code>RebuildTo(projection, throughSequence)</code></td>
+<td>Rebuilds the projection to its exact state at that sequence. Pass a snapshot store too, and it starts from the newest snapshot that fits.</td>
+</tr>
+<tr>
+<td><code>RebuildEphemeral(factory, throughSequence)</code></td>
+<td>Makes a new projection, rebuilds it as <code>RebuildTo</code> does, and returns it.</td>
+</tr>
+<tr>
+<td><code>RebuildFromSnapshot(projection, snapshots)</code></td>
+<td>Starts from the newest usable snapshot, then folds only the events after it. With no usable snapshot, it folds everything.</td>
+</tr>
+</tbody>
+</table>
+<p><code>RebuildTo</code> and <code>RebuildEphemeral</code> are time travel: the exact state as it was after any event. None of these calls
+changes the log.</p>
+<h2 id="keep-a-projection-current-without-folding-everything-again">Keep a projection current without folding everything again</h2>
+<p>Folding the whole log on every start costs more as the log grows. A <a class="xref" href="../../api/Metatron.Projections.CatchUpPump.html">CatchUpPump</a> folds
+only what is new. It reads forward from a stored <strong>checkpoint</strong> (the sequence the projection has folded up to),
+folds a page of events at a time, and saves the checkpoint after each page. A
+<a class="xref" href="../../api/Metatron.Sqlite.SqliteCheckpointStore.html">SqliteCheckpointStore</a> keeps the checkpoint in the same database.</p>
+<p>The pump never empties a projection. A projection that keeps its state in memory is empty after a restart, so
+restore it to the checkpoint first, then pump:</p>
+<pre><code class="lang-csharp">var checkpoints = new SqliteCheckpointStore(store);
+var resumed = new Tally();
+
+// Restore the volatile projection to the checkpoint before pumping (the caveat above). Rebuild to the
+// checkpoint sequence sets Position == checkpoint; the pump then resumes from there, not from 0.
+new Replayer(store).RebuildTo(resumed, throughSequence: checkpoints.GetPosition(resumed.Name));
+Console.WriteLine($&quot;Restart: rebuilt the empty view to the checkpoint (now at seq {resumed.Position}); folded {resumed.AppliedCount} events to get there.&quot;);
+var appliesAfterRestore = resumed.AppliedCount;
+
+// Now append a new tail of 2 events and resume. The pump must fold only those 2.
+AppendBatch(store, count: 2, startLabel: 4);
+var pump = new CatchUpPump(store, checkpoints);
+finalPosition = pump.RunToHead(resumed);
+</code></pre>
+<p>If you forget, the pump finds the checkpoint ahead of the projection and throws <code>InvalidOperationException</code> rather
+than skip the events in between.</p>
+<p>To run the pump every time an event is appended, subscribe it to an <a class="xref" href="../../api/Metatron.EventNotifier.html">EventNotifier</a>.
+<a href="open-and-close.html">Opening and closing a store</a> shows the wiring and the shutdown order.</p>
+<h2 id="snapshots-start-from-a-saved-state">Snapshots: start from a saved state</h2>
+<p>A <strong>snapshot</strong> is a saved copy of a projection's state at one sequence. A rebuild can start from it and fold only
+the events after it. To support snapshots, a projection also implements
+<a class="xref" href="../../api/Metatron.Snapshots.ISnapshotable.html">ISnapshotable</a>: <code>CaptureState</code> returns its state as bytes, and <code>RestoreState</code> loads them.
+You choose the byte format.</p>
+<pre><code class="lang-csharp">// Take a snapshot at sequence 4 (after the first four events: total 5+10+15+20 = 50). We rebuild a fresh
+// projection TO sequence 4, capture its opaque state, and save it keyed by (name, watermark).
+var atFour = new SnapshotableCounter();
+replayer.RebuildTo(atFour, throughSequence: 4);
+snapshots.Save(new Snapshot
+{
+    ProjectionName = atFour.Name,
+    ThroughSequence = atFour.Position,
+    State = atFour.CaptureState(),
+    CreatedAt = clock.UtcNow, // a snapshot records when it was taken; opaque to replay
+});
+Console.WriteLine($&quot;Saved a snapshot at seq {atFour.Position} (state total = {atFour.Total}).&quot;);
+
+// Snapshot-accelerated rebuild: a fresh instance resumes from the snapshot and folds only the tail
+// (events 5..6). RebuildFromSnapshot picks the newest usable snapshot automatically.
+var accelerated = new SnapshotableCounter();
+replayer.RebuildFromSnapshot(accelerated, snapshots);
+</code></pre>
+<p>A snapshot only saves time. The state it gives is the same as a full fold, and the events stay the source of
+truth.</p>
+<p>When you change the shape of a projection's state or its fold logic, old snapshots no longer fit. Raise the
+projection's <code>StateVersion</code> and store it in each snapshot. A rebuild then refuses an old snapshot with
+<a class="xref" href="../../api/Metatron.Snapshots.SnapshotStateVersionMismatchException.html">SnapshotStateVersionMismatchException</a> instead of loading wrong state, and you rebuild from
+the events.</p>
+<h2 id="a-read-model-in-the-same-database-exactly-once">A read model in the same database: exactly once</h2>
+<p>The pump saves its checkpoint after it applies a page: two separate writes. If your projection writes to a table and
+the process stops between the two, the next run can apply the last page again. For a read model that lives in the same SQLite
+database, <a class="xref" href="../../api/Metatron.Sqlite.SqliteTransactionalProjectionPump.html">SqliteTransactionalProjectionPump</a> commits your writes and the checkpoint in one
+transaction, so each event is applied exactly once.
+<a href="https://github.com/Architekt909/Metatron/blob/main/samples/21-transactional-checkpoint/Program.cs">Sample 21</a>
+shows it, with a simulated crash.</p>
+<h2 id="after-old-events-are-removed">After old events are removed</h2>
+<p>Maintenance can remove old events from the log once a snapshot covers them (see
+<a href="https://github.com/Architekt909/Metatron/blob/main/samples/15-maintenance/Program.cs">sample 15</a>). After that, a
+rebuild that needs the removed events throws <a class="xref" href="../../api/Metatron.Projections.TruncatedHistoryException.html">TruncatedHistoryException</a> rather than
+return a partial state. Pass the snapshot store to <code>RebuildTo</code> or <code>RebuildEphemeral</code>, or use
+<code>RebuildFromSnapshot</code>, so the rebuild can start from the snapshot.</p>
+<p>The deeper reasons are in
+<a href="https://github.com/Architekt909/Metatron/blob/main/docs/adr/0008-catch-up-pump-and-checkpoints.md">ADR-0008</a> (the
+pump and checkpoints) and
+<a href="https://github.com/Architekt909/Metatron/blob/main/docs/adr/0009-replay-to-sequence-time-travel.md">ADR-0009</a> (time
+travel).</p>
+
+</article>
+
+        <div class="contribution d-print-none">
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Metatron · <a href="https://opensource.org/license/mit">MIT License</a> · <a href="https://github.com/Architekt909/Metatron">GitHub</a> · made by <a href="https://jeffweinstein.net">Jeff Weinstein</a> · <a href="https://lockgroove.dev">lockgroove.dev</a> · <a href="https://imaginationcompiler.com">imaginationcompiler.com</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

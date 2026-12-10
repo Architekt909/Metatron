@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>React to new events as they are appended | Metatron </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="React to new events as they are appended | Metatron ">
+      
+      
+      <link rel="icon" href="../../favicon.ico">
+      <link rel="stylesheet" href="../../public/docfx.min.css">
+      <link rel="stylesheet" href="../../public/main.css">
+      <meta name="docfx:navrel" content="../../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../../">
+      
+      
+      
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../../index.html">
+            <img id="logo" class="svg" src="../../logo.svg" alt="Metatron">
+            Metatron
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+<h1 id="react-to-new-events-as-they-are-appended">React to new events as they are appended</h1>
+
+<p>You want something to happen when an event lands in the log: a score panel updates, a minimap redraws, a cache
+refreshes. You do not want to poll the log in a loop. This page shows how to hook in safely, including from a game
+loop or a UI thread.</p>
+<h2 id="the-short-answer">The short answer</h2>
+<p>Give the store an <a class="xref" href="../../api/Metatron.EventNotifier.html">EventNotifier</a> and subscribe a callback to it. After each successful append, the
+notifier calls your callback with one number: the log's new head sequence (the sequence of the newest event). The
+callback does not receive the events. You read them yourself, from your own position in the log up to that head.</p>
+<p>Keep the callback short. It runs in the notifier's background loop, on a thread-pool thread, so it must not touch
+state that your main thread owns.</p>
+<h2 id="how-delivery-works">How delivery works</h2>
+<p>These are the rules your callback lives by. Each one is true of the shipped <code>EventNotifier</code>.</p>
+<ul>
+<li><strong>One background loop delivers.</strong> The notifier has one background loop, called the drainer. Every callback runs
+in that loop, never inside an append. Callbacks never run at the same time: they run one after another, in the
+order you subscribed. Each delivery may run on a different thread-pool thread, so never rely on a thread id or a
+thread-static value in a callback.</li>
+<li><strong>An append never waits for a callback.</strong> The append only raises a number and wakes the drainer. A slow, blocked or
+failing callback cannot slow or fail an append, unless the callback itself writes to the store (see the table
+below).</li>
+<li><strong>Bursts merge into one delivery.</strong> If ten events land before the drainer wakes, your callback runs once, with the
+head of the tenth. You never see the heads in between. Treat the number as a watermark: &quot;the log has reached at
+least here&quot;. Read from your own position up to it, and you miss nothing.</li>
+<li><strong>The head only rises.</strong> Under concurrent appends, notifications can arrive out of order. The notifier keeps the
+highest head and never delivers a lower one after a higher one. If you write your own
+<a class="xref" href="../../api/Metatron.IEventNotifier.html">IEventNotifier</a>, its contract allows out-of-order heads, so code that keeps the maximum is safe with
+either.</li>
+<li><strong>A throwing callback is reported, and delivery goes on.</strong> The notifier catches the exception and passes a
+<a class="xref" href="../../api/Metatron.Diagnostics.DegradationOccurred.html">DegradationOccurred</a> to the <code>onDegradation</code> handler you gave its constructor. Its
+<code>Component</code> is <code>EventNotifier</code> and its <code>Reason</code> is the exception's message. The other subscribers still get the
+delivery, and the next delivery still comes. With no handler, the failure is lost without a trace.</li>
+<li><strong>A blocked callback stalls delivery, not appends.</strong> The drainer is one loop. A callback that never returns stops
+every later delivery to every subscriber, including the wake-up of the durable replication pump if you use one.
+Appends keep working.</li>
+<li><strong>Subscribing does not deliver the current head.</strong> A new callback first runs at the next delivery, which may not
+come until the next append. Load your state yourself after you subscribe.</li>
+<li><strong>A batch append notifies once,</strong> with the head of its last event. A failed append notifies nothing.</li>
+</ul>
+<h2 id="step-1-wire-the-notifier-into-the-store">Step 1: wire the notifier into the store</h2>
+<p>Create the notifier first, because the store takes it in its constructor. Pass a degradation handler so that a
+failing callback is never silent.</p>
+<pre><code class="lang-csharp">// The degradation handler runs in the notifier's background loop too. Without one, a callback that throws fails
+// silently.
+await using var notifier = new EventNotifier(onDegradation: degradations.Enqueue);
+using var store = new SqliteEventStore(factory, new SystemClock(), new GuidIdGenerator(), notifier: notifier);
+</code></pre>
+<p>Wire one notifier per store. Other write paths take one too (<a class="xref" href="../../api/Metatron.SynchronizedEventWriter.html">SynchronizedEventWriter</a>,
+<a class="xref" href="../../api/Metatron.DurableChannelWriter.html">DurableChannelWriter</a>, <a class="xref" href="../../api/Metatron.ChannelEventSink.html">ChannelEventSink</a> and the test double
+<a class="xref" href="../../api/Metatron.Testing.InMemoryEventLog.html">InMemoryEventLog</a>). If you wrap a store in a writer and give both the notifier, each append
+is announced twice. The watermark makes that harmless, but it is wasted work.</p>
+<h2 id="step-2-choose-the-thread-that-folds">Step 2: choose the thread that folds</h2>
+<p>Folding means applying events to your view, one at a time, in order. Fold each view from one thread only. Pick the
+thread by who else reads the view.</p>
+<h3 id="on-your-main-thread-a-game-loop-or-a-ui">On your main thread: a game loop or a UI</h3>
+<p>A game engine or a UI toolkit lets you change its state only on its main thread. So the callback must not fold. It
+only records the head, and your main thread does the work.</p>
+<p>The callback raises a watermark with one atomic write and returns:</p>
+<pre><code class="lang-csharp">// This callback runs in the notifier's background loop. It does one atomic write and returns: it never blocks,
+// never touches the view, and never throws.
+using var subscription = notifier.Subscribe(watermark.Raise);
+
+// Load after subscribing. An append that lands between the two raises the watermark, so the first frames
+// catch it up; nothing is missed.
+new Replayer(store).Rebuild(board);
+</code></pre>
+<p><code>HeadWatermark</code> is a small class in the sample. It holds a <code>long</code> and raises it with a lock-free compare-and-swap,
+so a lower head never moves it back:</p>
+<pre><code class="lang-csharp">namespace Metatron.Samples.MainThreadUpdates;
+
+// The newest head sequence the notifier has announced. The notifier's background loop raises it; the game loop reads
+// it once per frame. It only ever rises: a head lower than the one it holds is ignored, so heads that arrive out of
+// order can never move it back.
+internal sealed class HeadWatermark
+{
+    private long _head;
+
+    public long Latest =&gt; Interlocked.Read(ref _head);
+
+    // A compare-and-swap loop that sets the value to max(current, head) without a lock, so the notifier never waits
+    // here.
+    public void Raise(long head)
+    {
+        var current = Interlocked.Read(ref _head);
+        while (head &gt; current)
+        {
+            var seen = Interlocked.CompareExchange(ref _head, head, current);
+            if (seen == current)
+                return;
+            current = seen;
+        }
+    }
+}
+</code></pre>
+<p>Then, once per frame, your main thread compares the watermark with the view's position. When the log has moved on,
+it reads one bounded page of events from the view's own position and folds them:</p>
+<pre><code class="lang-csharp">// One frame of the game loop, on the main thread. It reads the watermark and, if the log has moved past the
+// view, folds one bounded page read from the view's own position. A merged or repeated signal costs nothing:
+// the page is read from the view's position, not from the signal.
+void Frame()
+{
+    if (watermark.Latest &gt; board.Position)
+    {
+        foreach (var @event in store.ReadFrom(board.Position, MaxEventsPerFrame))
+            board.Apply(@event);
+    }
+
+    // Draw the frame from the board here: only this thread changes it.
+}
+</code></pre>
+<p>This design has four properties a game needs:</p>
+<ul>
+<li>The view is touched by one thread only, so it needs no lock.</li>
+<li>The bound (<code>MaxEventsPerFrame</code>) caps the work in one frame. A burst of appends is spread over the next frames
+instead of causing one long frame.</li>
+<li>The frame reads a page from the log, not from the signal. A merged or repeated signal costs nothing.</li>
+<li>The frame only reads. It writes no checkpoint to disk, so it adds no disk write to your frame time. The view is
+rebuilt from the log at load, so it needs no checkpoint.</li>
+</ul>
+<p>Put the frame check where your engine runs per-frame code: <code>Update</code> in Unity, <code>_Process</code> in Godot, <code>Update</code> in
+MonoGame.</p>
+<p>A UI app has no frame loop, so nothing would come back for the rest of a large batch. Instead, the callback posts a
+&quot;catch up&quot; request to the UI thread with <code>SynchronizationContext.Post</code> (or your toolkit's dispatcher). The request
+folds one page, and posts itself again while the view is below the watermark:</p>
+<pre><code class="lang-csharp">// Runs on the UI thread. It folds one bounded page read from the view's own position. While the view is still
+// below the newest head, it posts itself again, so a batch larger than one page is folded to the end with no
+// frame loop, and the UI thread handles its other work between the pages.
+void CatchUp(object? state)
+{
+    if (uiWatermark.Latest &lt;= uiBoard.Position)
+        return; // a merged or repeated request: nothing new
+
+    var page = store.ReadFrom(uiBoard.Position, MaxEventsPerFrame);
+    foreach (var @event in page)
+        uiBoard.Apply(@event);
+
+    if (page.Count &gt; 0 &amp;&amp; uiWatermark.Latest &gt; uiBoard.Position)
+        uiThread.Post(CatchUp, null);
+}
+
+// The callback runs in the notifier's background loop. It raises the watermark and posts a request to catch up,
+// never the events, and returns at once.
+using var uiSubscription = notifier.Subscribe(head =&gt;
+{
+    uiWatermark.Raise(head);
+    uiThread.Post(CatchUp, null);
+});
+new Replayer(store).Rebuild(uiBoard);
+</code></pre>
+<p>Post a request to catch up, not the events: the UI thread always reads from its own position. One append of a batch
+can produce one notification, so without the repost the view would stop after the first page until the next
+append.</p>
+<p>The whole program is <a href="https://github.com/Architekt909/Metatron/tree/main/samples/22-main-thread-updates">sample 22</a>.
+It appends from another thread and folds on the main thread. Then it appends one batch of 40 events, more than two
+pages, and folds it with the posted request alone. It checks that both views reached the head and that no fold ran on
+any other thread.</p>
+<h3 id="in-the-callback-a-background-view">In the callback: a background view</h3>
+<p>When only the callback touches the view, or every reader takes the same lock as the fold, the callback can fold
+directly. A <a class="xref" href="../../api/Metatron.Projections.CatchUpPump.html">CatchUpPump</a> reads from the view's position
+to the head in bounded pages and saves a checkpoint after each page:</p>
+<pre><code class="lang-csharp">// Pump the view to head whenever the log advances. The pump reads only the new tail from its cursor
+// (a SqliteCheckpointStore in the same DB), so coalesced/duplicate signals are harmless: it simply
+// finds nothing new to fold.
+var pump = new CatchUpPump(store, new SqliteCheckpointStore(store));
+using var subscription = notifier.Subscribe(_ =&gt;
+{
+    Interlocked.Increment(ref deliveries);
+    pump.RunToHead(view);
+});
+</code></pre>
+<p>The pump is safe with merged signals: when there is nothing new, it reads one empty page and writes nothing. See
+<a href="https://github.com/Architekt909/Metatron/tree/main/samples/08-notifier">sample 08</a> for the whole program.</p>
+<p>Do not also call <code>RunToHead</code> for the same view from another thread. Two threads folding one view is a data race.</p>
+<h3 id="after-a-restart-resume-from-a-checkpoint">After a restart: resume from a checkpoint</h3>
+<p>The pump saves its position (the checkpoint) through the <code>ICheckpointStore</code> you give it.
+<a class="xref" href="../../api/Metatron.Sqlite.SqliteCheckpointStore.html">SqliteCheckpointStore</a> keeps it in the database, so a view does not refold the whole log on
+every start. But an
+in-memory view starts empty. Restore it to the checkpoint first:</p>
+<pre><code class="lang-csharp">// Restore the volatile projection to the checkpoint before pumping (the caveat above). Rebuild to the
+// checkpoint sequence sets Position == checkpoint; the pump then resumes from there, not from 0.
+new Replayer(store).RebuildTo(resumed, throughSequence: checkpoints.GetPosition(resumed.Name));
+</code></pre>
+<p>Then the pump folds only the events after it:</p>
+<pre><code class="lang-csharp">var pump = new CatchUpPump(store, checkpoints);
+finalPosition = pump.RunToHead(resumed);
+</code></pre>
+<p>If you skip the restore, <code>RunToHead</code> throws an <code>InvalidOperationException</code> that names the gap. It refuses rather than
+skip events. See <a href="https://github.com/Architekt909/Metatron/tree/main/samples/06-catch-up-pump">sample 06</a>.</p>
+<h3 id="exactly-once-for-a-read-model-in-the-same-database">Exactly once, for a read model in the same database</h3>
+<p>The catch-up pump applies a page, then saves the checkpoint. A crash between the two applies that page again on the
+next run. That is fine for a view you can rebuild, but wrong for a read model that adds to a total.</p>
+<p>When your read model is a table in the same SQLite file as the log,
+<a class="xref" href="../../api/Metatron.Sqlite.SqliteTransactionalProjectionPump.html">SqliteTransactionalProjectionPump</a> commits your writes and the checkpoint in one transaction.
+Either both land or neither does. Write only through the <code>SqliteProjectionContext</code> it passes you:</p>
+<pre><code class="lang-csharp">var checkpoints = new SqliteCheckpointStore(store);
+var pump = new SqliteTransactionalProjectionPump(store, checkpoints);
+
+// The apply: fold one &quot;account.credited.v1&quot; event into the balances table, writing only through the
+// pump's transaction context so the write joins the same atomic unit as the checkpoint advance.
+void Apply(EventEnvelope @event, SqliteProjectionContext ctx)
+{
+    var (account, amount) = ParseCredit(@event.Payload);
+    using var cmd = ctx.Command();
+    // The first credit inserts the account's row; later credits add to it (an upsert on the primary key).
+    cmd.CommandText =
+        &quot;&quot;&quot;
+        INSERT INTO balances (account, total) VALUES ($account, $amount)
+        ON CONFLICT (account) DO UPDATE SET total = total + $amount;
+        &quot;&quot;&quot;;
+    cmd.Parameters.AddWithValue(&quot;$account&quot;, account);
+    cmd.Parameters.AddWithValue(&quot;$amount&quot;, amount);
+    cmd.ExecuteNonQuery();
+}
+
+// --- Run #1: append three credits, pump them in. apply + checkpoint commit atomically per page. ---
+Append(store, &quot;alice&quot;, 10);
+Append(store, &quot;bob&quot;, 5);
+Append(store, &quot;alice&quot;, 20);
+var head1 = pump.RunToHead(projectionName, Apply);
+</code></pre>
+<p>To keep such a table current, subscribe a callback that calls <code>RunToHead</code>, as with the catch-up pump. While it
+applies a page, it holds the store's write lock, so appends wait for it: keep the apply fast.
+<a href="https://github.com/Architekt909/Metatron/tree/main/samples/21-transactional-checkpoint">Sample 21</a> crashes the
+pump in the middle of a page and shows that nothing was applied twice.</p>
+<h2 id="step-3-tear-down-in-a-safe-order">Step 3: tear down in a safe order</h2>
+<p>A callback can still be running when you shut down. If it reads the store after the store closed, it fails. First
+stop your own appends and wait for any that are running on other threads. Then stop things newest first:</p>
+<pre><code class="lang-csharp">// Teardown on the happy path, after the producer's appends have finished, in this order; the using declarations
+// above repeat it on every other path, and a second Dispose does nothing. Disposing a subscription waits for its
+// callback if it is running, and no callback runs after. Disposing the store bars new appends, then drains the
+// notifier before it closes its connection, so no callback reads a closed store. The notifier goes last: the store
+// drains it but does not own it.
+subscription.Dispose();
+brokenPanel.Dispose();
+store.Dispose();
+await notifier.DisposeAsync();
+</code></pre>
+<p>What each step guarantees:</p>
+<ul>
+<li><strong>Disposing a subscription</strong> removes it. If its callback is running on the drainer, <code>Dispose</code> waits for it to
+return. After <code>Dispose</code> returns, the callback never runs again.</li>
+<li><strong>Disposing the store</strong> first bars new appends. Then it drains the notifier: it waits until every announced head
+has been delivered and no callback is running. Only then does it close its connection. An append announces its
+head just after it commits, so an append still running on another thread can announce after the drain. Once no
+append is running, a callback never reads a closed store, whichever order you dispose in. <code>DisposeAsync</code> on the store waits the same way without holding a thread.
+The store drains only the shipped <code>EventNotifier</code>; it cannot wait for a notifier of your own.</li>
+<li><strong>Disposing the notifier</strong> delivers any pending head, then stops the drainer. The store never disposes the
+notifier: you created it, you dispose it.</li>
+</ul>
+<p>To wait for delivery without shutting down, call <a class="xref" href="../../api/Metatron.EventNotifier.html#Metatron_EventNotifier_Quiesce">Quiesce()</a> or
+<a class="xref" href="../../api/Metatron.EventNotifier.html#Metatron_EventNotifier_QuiesceAsync_System_Threading_CancellationToken_">QuiesceAsync(CancellationToken)</a>. They wait until every head
+announced before the call has been delivered and no callback is running. They do not stop new appends, so they
+are not a barrier against appends that run at the same time. Sample 22 calls <code>QuiesceAsync</code> before it checks its
+results.</p>
+<h2 id="what-a-callback-may-and-may-not-do">What a callback may and may not do</h2>
+<table>
+<thead>
+<tr>
+<th>Do</th>
+<th>Do not</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Return quickly. Record the head, set a flag or post a message.</td>
+<td>Block, sleep or wait for user input. It stalls every later delivery.</td>
+</tr>
+<tr>
+<td>Read the store, or run a pump, when no other thread folds the same view.</td>
+<td>Change state that your main thread or UI owns.</td>
+</tr>
+<tr>
+<td>Expect any head, with gaps between deliveries. Read from your own position.</td>
+<td>Expect one call per event, or a call for every head.</td>
+</tr>
+<tr>
+<td>Catch and log exceptions yourself if you need the stack trace. The handler gets only the message.</td>
+<td>Rely on throwing to stop delivery. It is reported and delivery goes on.</td>
+</tr>
+<tr>
+<td>Dispose its own subscription. That returns at once, and the callback is not called again.</td>
+<td>Dispose a subscription while you hold a lock its callback takes. <code>Dispose</code> waits for the callback, so the two wait for each other forever.</td>
+</tr>
+<tr>
+<td>Run a pump that writes to the store, if the write is short. It holds the store's write lock, so appends wait.</td>
+<td>Dispose the store or call <code>Quiesce</code> from a callback. Both wait for the running callback, which is the caller, so they never return.</td>
+</tr>
+</tbody>
+</table>
+<p>If a callback appends, that append announces a new head, which causes another delivery. Make sure such a loop ends.</p>
+<h2 id="pitfalls">Pitfalls</h2>
+<ul>
+<li><strong>No degradation handler.</strong> A callback that throws on every delivery fails without a trace, and your view stops
+updating with no error. Always pass <code>onDegradation</code>.</li>
+<li><strong>Folding one view from two threads.</strong> For example, a load on the main thread while the callback runs a pump. Pick
+one thread per view.</li>
+<li><strong>Loading before subscribing.</strong> An append that lands between the load and the subscription may never be announced
+to you, and you will not see it until the next append. Subscribe first, then load.</li>
+<li><strong>Disposing the notifier while the store still appends.</strong> After disposal, notifications are dropped without an
+error. Appends still succeed, but no callback runs.</li>
+<li><strong>Expecting cross-process delivery.</strong> The notifier is in-process only. It does not signal another process, it does
+not cross a network, and it keeps no subscription across a restart. That is by design: see
+<a href="https://github.com/Architekt909/Metatron/blob/main/docs/adr/0015-in-process-event-notification.md">ADR-0015</a>.</li>
+</ul>
+<h2 id="read-next">Read next</h2>
+<ul>
+<li><a href="save-a-game.html">Save a game</a>: loading a save by folding the log.</li>
+<li><a href="test-your-code.html">Test code that uses Metatron</a>: the in-memory log also takes a notifier.</li>
+<li>The API reference for <a class="xref" href="../../api/Metatron.EventNotifier.html">EventNotifier</a> and <a class="xref" href="../../api/Metatron.Projections.CatchUpPump.html">CatchUpPump</a>.</li>
+<li>Why the store drains the notifier on dispose:
+<a href="https://github.com/Architekt909/Metatron/blob/main/docs/adr/0049-store-drains-notifier-on-dispose.md">ADR-0049</a>.</li>
+</ul>
+
+</article>
+
+        <div class="contribution d-print-none">
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Metatron · <a href="https://opensource.org/license/mit">MIT License</a> · <a href="https://github.com/Architekt909/Metatron">GitHub</a> · made by <a href="https://jeffweinstein.net">Jeff Weinstein</a> · <a href="https://lockgroove.dev">lockgroove.dev</a> · <a href="https://imaginationcompiler.com">imaginationcompiler.com</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

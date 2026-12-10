@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>Class EventData | Metatron </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Class EventData | Metatron ">
+      
+      <meta name="description" content="The caller-supplied content of a new event. The store stamps , , and  on append; the caller owns the opaque , , stream, and schema version.">
+      <link rel="icon" href="../favicon.ico">
+      <link rel="stylesheet" href="../public/docfx.min.css">
+      <link rel="stylesheet" href="../public/main.css">
+      <meta name="docfx:navrel" content="../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../">
+      
+      
+      
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="ManagedReference">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../index.html">
+            <img id="logo" class="svg" src="../logo.svg" alt="Metatron">
+            Metatron
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="Metatron.EventData">
+
+
+
+  <h1 id="Metatron_EventData" data-uid="Metatron.EventData" class="text-break">
+    <span dir="auto">Class EventData</span>
+  
+  </h1>
+
+  <div class="facts text-secondary">
+    <dl><dt>Namespace</dt><dd><a class="xref" href="Metatron.html">Metatron</a></dd></dl>
+  <dl><dt>Assembly</dt><dd>Metatron.dll</dd></dl>
+  </div>
+
+  <div class="markdown summary"><p>The caller-supplied content of a new event. The store stamps <a class="xref" href="Metatron.EventEnvelope.html#Metatron_EventEnvelope_Id">Id</a>,
+<a class="xref" href="Metatron.EventEnvelope.html#Metatron_EventEnvelope_OccurredAt">OccurredAt</a>, and <a class="xref" href="Metatron.EventEnvelope.html#Metatron_EventEnvelope_Sequence">Sequence</a> on append; the caller
+owns the opaque <a class="xref" href="Metatron.EventData.html#Metatron_EventData_Kind">Kind</a>, <a class="xref" href="Metatron.EventData.html#Metatron_EventData_Payload">Payload</a>, stream, and schema version.</p>
+</div>
+  <div class="markdown conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public sealed record EventData : IEquatable&lt;EventData&gt;</code></pre>
+  </div>
+
+
+
+
+  <dl class="typelist inheritance">
+    <dt>Inheritance</dt>
+    <dd>
+      <div><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object">object</a></div>
+      <div><span class="xref">EventData</span></div>
+    </dd>
+  </dl>
+
+  <dl class="typelist implements">
+    <dt>Implements</dt>
+    <dd>
+      <div><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.iequatable-1">IEquatable</a>&lt;<a class="xref" href="Metatron.EventData.html">EventData</a>&gt;</div>
+    </dd>
+  </dl>
+
+
+  <dl class="typelist inheritedMembers">
+    <dt>Inherited Members</dt>
+    <dd>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.equals#system-object-equals(system-object)">object.Equals(object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.equals#system-object-equals(system-object-system-object)">object.Equals(object, object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.gethashcode">object.GetHashCode()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.gettype">object.GetType()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.referenceequals">object.ReferenceEquals(object, object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.tostring">object.ToString()</a>
+    </div>
+  </dd></dl>
+
+
+
+
+
+
+  <h2 class="section" id="fields">Fields
+</h2>
+
+
+
+  <h3 id="Metatron_EventData_MaxKeyScopeLength" data-uid="Metatron.EventData.MaxKeyScopeLength">
+    <span dir="auto">MaxKeyScopeLength</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>The longest <a class="xref" href="Metatron.EventData.html#Metatron_EventData_KeyScope">KeyScope</a> a store accepts, in characters (which are all ASCII, so also bytes). Long
+enough for a generated id or a digest, and short enough to carry on every row and in a keystore name.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public const int MaxKeyScopeLength = 128</code></pre>
+  </div>
+
+
+
+
+  <h4 class="section">Field Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+  <h2 class="section" id="properties">Properties
+</h2>
+
+
+  <a id="Metatron_EventData_CausationId_" data-uid="Metatron.EventData.CausationId*" data-overload></a>
+
+  <h3 id="Metatron_EventData_CausationId" data-uid="Metatron.EventData.CausationId">
+    <span dir="auto">CausationId</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Opaque causation id: which prior event directly triggered this one (ADR-0011). Supplied (or not) by
+the consumer; Metatron never assigns, validates, or interprets it.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public string? CausationId { get; init; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <a id="Metatron_EventData_CorrelationId_" data-uid="Metatron.EventData.CorrelationId*" data-overload></a>
+
+  <h3 id="Metatron_EventData_CorrelationId" data-uid="Metatron.EventData.CorrelationId">
+    <span dir="auto">CorrelationId</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Opaque correlation id: which originating request/run/session this event belongs to (ADR-0011).
+Supplied (or not) by the consumer; Metatron never assigns, validates, or interprets it.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public string? CorrelationId { get; init; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <a id="Metatron_EventData_IdempotencyKey_" data-uid="Metatron.EventData.IdempotencyKey*" data-overload></a>
+
+  <h3 id="Metatron_EventData_IdempotencyKey" data-uid="Metatron.EventData.IdempotencyKey">
+    <span dir="auto">IdempotencyKey</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Optional consumer-supplied idempotency key (Metatron ADR-0066): a caller-generated id <b>reused</b> across
+retries of the same logical append. When set, it is unique within the <a class="xref" href="Metatron.EventData.html#Metatron_EventData_StreamId">StreamId</a> — a second
+append carrying the same (stream, key) is a defined no-op that returns the already-stored event rather
+than writing a duplicate row, so a retry into an ambiguous &quot;did my append commit?&quot; failure is write-once
+(this is the mechanism that makes ADR-0065's external-store at-least-once safe). The key is matched within
+a stream, so the same key in a different stream is a distinct event. Opaque to Metatron — never assigned
+or interpreted by it; unlike the tracing ids above it is a write-path dedup control, is NOT echoed on
+<a class="xref" href="Metatron.EventEnvelope.html">EventEnvelope</a>, and is deliberately NOT part of the tamper-evident chain (its integrity
+guarantee is the per-stream unique index). Null disables idempotency for this append (the default; many
+null keys never collide). The dedup return semantics are defined on the single-event
+<a class="xref" href="Metatron.IEventWriter.html#Metatron_IEventWriter_Append_Metatron_EventData_">Append(EventData)</a> path; a batch append still enforces uniqueness but does not
+dedup-skip (see <a class="xref" href="Metatron.IEventWriter.html#Metatron_IEventWriter_Append_System_Collections_Generic_IReadOnlyList_Metatron_EventData__">Append(IReadOnlyList&lt;EventData&gt;)</a>).</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public string? IdempotencyKey { get; init; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <a id="Metatron_EventData_KeyScope_" data-uid="Metatron.EventData.KeyScope*" data-overload></a>
+
+  <h3 id="Metatron_EventData_KeyScope" data-uid="Metatron.EventData.KeyScope">
+    <span dir="auto">KeyScope</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Optional key-scope label (Metatron ADR-0103): events carrying a label are encrypted under a data key of the
+pair (<a class="xref" href="Metatron.EventData.html#Metatron_EventData_StreamId">StreamId</a>, label) instead of the stream's own key, so that one pair can be destroyed with
+<code>ICompactionMaintenance.ShredKeyScope</code> while the rest of the stream stays readable. Coarser than one event,
+finer than a whole stream. <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a> is an ordinary event of the stream (the default). The label is
+an opaque consumer string: Metatron never interprets it, and it must satisfy <a class="xref" href="Metatron.EventData.html#Metatron_EventData_ValidateKeyScope_System_String_">ValidateKeyScope(string)</a>. A
+store that does not encrypt payloads refuses a labelled event: a label with no key to destroy would be a false
+promise of erasure.</p>
+<p>
+The label is stored in plaintext beside the ciphertext, like <a class="xref" href="Metatron.EventData.html#Metatron_EventData_StreamId">StreamId</a>; keep secrets out of it. It is
+not echoed on <a class="xref" href="Metatron.EventEnvelope.html">EventEnvelope</a>.
+</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public string? KeyScope { get; init; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <a id="Metatron_EventData_Kind_" data-uid="Metatron.EventData.Kind*" data-overload></a>
+
+  <h3 id="Metatron_EventData_Kind" data-uid="Metatron.EventData.Kind">
+    <span dir="auto">Kind</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Stable kind discriminator (ADR-0002 compatibility contract).</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public required string Kind { get; init; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <a id="Metatron_EventData_Metadata_" data-uid="Metatron.EventData.Metadata*" data-overload></a>
+
+  <h3 id="Metatron_EventData_Metadata" data-uid="Metatron.EventData.Metadata">
+    <span dir="auto">Metadata</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Optional opaque JSON for consumer-owned envelope-level annotations (ADR-0011). Same opacity
+contract as <a class="xref" href="Metatron.EventData.html#Metatron_EventData_Payload">Payload</a>: Metatron stores and returns it verbatim, never inspects it.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public string? Metadata { get; init; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <a id="Metatron_EventData_Payload_" data-uid="Metatron.EventData.Payload*" data-overload></a>
+
+  <h3 id="Metatron_EventData_Payload" data-uid="Metatron.EventData.Payload">
+    <span dir="auto">Payload</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Opaque JSON payload.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public required string Payload { get; init; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <a id="Metatron_EventData_SchemaVersion_" data-uid="Metatron.EventData.SchemaVersion*" data-overload></a>
+
+  <h3 id="Metatron_EventData_SchemaVersion" data-uid="Metatron.EventData.SchemaVersion">
+    <span dir="auto">SchemaVersion</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Consumer-owned schema version of the payload.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public required int SchemaVersion { get; init; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <a id="Metatron_EventData_StreamId_" data-uid="Metatron.EventData.StreamId*" data-overload></a>
+
+  <h3 id="Metatron_EventData_StreamId" data-uid="Metatron.EventData.StreamId">
+    <span dir="auto">StreamId</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Logical stream the event belongs to.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public required string StreamId { get; init; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <h2 class="section" id="methods">Methods
+</h2>
+
+
+  <a id="Metatron_EventData_ValidateForAppend_" data-uid="Metatron.EventData.ValidateForAppend*" data-overload></a>
+
+  <h3 id="Metatron_EventData_ValidateForAppend_Metatron_EventData_" data-uid="Metatron.EventData.ValidateForAppend(Metatron.EventData)">
+    <span dir="auto">ValidateForAppend(EventData)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Throws if <code class="paramref">data</code> is not appendable: it is null, its <a class="xref" href="Metatron.EventData.html#Metatron_EventData_StreamId">StreamId</a> or
+<a class="xref" href="Metatron.EventData.html#Metatron_EventData_Kind">Kind</a> is empty or whitespace-only, its <a class="xref" href="Metatron.EventData.html#Metatron_EventData_StreamId">StreamId</a> fails
+<a class="xref" href="Metatron.EventData.html#Metatron_EventData_ValidateStreamId_System_String_System_String_">ValidateStreamId(string, string?)</a>, its <a class="xref" href="Metatron.EventData.html#Metatron_EventData_IdempotencyKey">IdempotencyKey</a> is non-null but whitespace-only, or its
+<a class="xref" href="Metatron.EventData.html#Metatron_EventData_KeyScope">KeyScope</a> is non-null but fails <a class="xref" href="Metatron.EventData.html#Metatron_EventData_ValidateKeyScope_System_String_">ValidateKeyScope(string)</a>. The <code>required</code> modifier only
+guarantees that <a class="xref" href="Metatron.EventData.html#Metatron_EventData_StreamId">StreamId</a> and <a class="xref" href="Metatron.EventData.html#Metatron_EventData_Kind">Kind</a> were <em>set</em>, not that they are meaningful: a
+<code>required string</code> can still be <code>&quot;&quot;</code> or <code>&quot;   &quot;</code>.
+<a class="xref" href="Metatron.EventData.html#Metatron_EventData_StreamId">StreamId</a> is the logical scope every read / stream-version / replay keys off, and
+<a class="xref" href="Metatron.EventData.html#Metatron_EventData_Kind">Kind</a> is the stable serialization discriminator, so a blank value for either is a consumer
+bug that otherwise surfaces only later as undebuggable empty-kind folds or a stream no read can name.
+Every writer calls this at the append boundary, so the rejection is one clear, typed exception naming the
+offending field, identical across stores. <a class="xref" href="Metatron.EventData.html#Metatron_EventData_Payload">Payload</a> and <a class="xref" href="Metatron.EventData.html#Metatron_EventData_Metadata">Metadata</a> stay fully
+opaque (ADR-0001) and are not validated here.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static void ValidateForAppend(EventData data)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>data</code> <a class="xref" href="Metatron.EventData.html">EventData</a></dt>
+    <dd><p>The event data about to be appended.</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
+    <dd><p><code class="paramref">data</code> is null.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></dt>
+    <dd><p><code class="paramref">data</code>'s <a class="xref" href="Metatron.EventData.html#Metatron_EventData_StreamId">StreamId</a> or
+<a class="xref" href="Metatron.EventData.html#Metatron_EventData_Kind">Kind</a> is empty or whitespace-only, its <a class="xref" href="Metatron.EventData.html#Metatron_EventData_StreamId">StreamId</a> fails
+<a class="xref" href="Metatron.EventData.html#Metatron_EventData_ValidateStreamId_System_String_System_String_">ValidateStreamId(string, string?)</a>, its <a class="xref" href="Metatron.EventData.html#Metatron_EventData_IdempotencyKey">IdempotencyKey</a> is non-null but whitespace-only, or its
+<a class="xref" href="Metatron.EventData.html#Metatron_EventData_KeyScope">KeyScope</a> is non-null but fails <a class="xref" href="Metatron.EventData.html#Metatron_EventData_ValidateKeyScope_System_String_">ValidateKeyScope(string)</a>.</p>
+</dd>
+  </dl>
+
+
+
+  <a id="Metatron_EventData_ValidateKeyScope_" data-uid="Metatron.EventData.ValidateKeyScope*" data-overload></a>
+
+  <h3 id="Metatron_EventData_ValidateKeyScope_System_String_" data-uid="Metatron.EventData.ValidateKeyScope(System.String)">
+    <span dir="auto">ValidateKeyScope(string)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Throws if <code class="paramref">keyScope</code> is not a usable key-scope label (Metatron ADR-0103). A label is 1 to
+<a class="xref" href="Metatron.EventData.html#Metatron_EventData_MaxKeyScopeLength">MaxKeyScopeLength</a> characters, each a visible ASCII character (<code>'!'</code> through <code>'~'</code>): no
+whitespace, no control character, nothing outside ASCII. ASCII is a deliberate limit, as for project-isolation
+scopes (ADR-0081): a label names a key, so it must be the same bytes on every platform and build, with no Unicode
+normalization to depend on. Encode any other identity to ASCII yourself (hex, base32url, and so on) before using
+it as a label. The same rule guards an append and a shred, so a label that could be written can be named again.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static void ValidateKeyScope(string keyScope)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>keyScope</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd><p>The label to check.</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
+    <dd><p><code class="paramref">keyScope</code> is null.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></dt>
+    <dd><p><code class="paramref">keyScope</code> is empty, too long, or holds a character outside
+the allowed set.</p>
+</dd>
+  </dl>
+
+
+
+  <a id="Metatron_EventData_ValidateStreamId_" data-uid="Metatron.EventData.ValidateStreamId*" data-overload></a>
+
+  <h3 id="Metatron_EventData_ValidateStreamId_System_String_System_String_" data-uid="Metatron.EventData.ValidateStreamId(System.String,System.String)">
+    <span dir="auto">ValidateStreamId(string, string?)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Throws if <code class="paramref">streamId</code> is empty, holds U+0000 (NUL), or holds a UTF-16 surrogate that is not half
+of a well-formed pair. Any other string passes, a whitespace-only one included. The message names the offending
+code unit and its index. The exception's parameter name is the caller's argument expression, so an id passed as
+a literal appears in the exception as that literal's source text.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static void ValidateStreamId(string streamId, string? paramName = null)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>streamId</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd><p>The stream id to check.</p>
+</dd>
+    <dt><code>paramName</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd><p>The name the exception gives the argument; the compiler fills in the caller's argument
+expression.</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
+    <dd><p><code class="paramref">streamId</code> is null.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></dt>
+    <dd><p><code class="paramref">streamId</code> is empty, holds U+0000, or holds an unpaired
+surrogate.</p>
+</dd>
+  </dl>
+
+
+
+
+</article>
+
+        <div class="contribution d-print-none">
+        </div>
+
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Metatron · <a href="https://opensource.org/license/mit">MIT License</a> · <a href="https://github.com/Architekt909/Metatron">GitHub</a> · made by <a href="https://jeffweinstein.net">Jeff Weinstein</a> · <a href="https://lockgroove.dev">lockgroove.dev</a> · <a href="https://imaginationcompiler.com">imaginationcompiler.com</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

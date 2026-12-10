@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>Class InMemoryEventLog | Metatron </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Class InMemoryEventLog | Metatron ">
+      
+      <meta name="description" content="An in-memory, append-only  +  with the same monotonic, 1-based sequence semantics as the SQLite store — so a consumer can stand up a working event-sourced store from Metatron&#39;s ports alone, and tests can run with no database. Thread-safe. When a notifier is supplied, it is signalled after every successful append (ADR-0015), mirroring the SQLite store.">
+      <link rel="icon" href="../favicon.ico">
+      <link rel="stylesheet" href="../public/docfx.min.css">
+      <link rel="stylesheet" href="../public/main.css">
+      <meta name="docfx:navrel" content="../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../">
+      
+      
+      
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="ManagedReference">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../index.html">
+            <img id="logo" class="svg" src="../logo.svg" alt="Metatron">
+            Metatron
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="Metatron.Testing.InMemoryEventLog">
+
+
+
+  <h1 id="Metatron_Testing_InMemoryEventLog" data-uid="Metatron.Testing.InMemoryEventLog" class="text-break">
+    <span dir="auto">Class InMemoryEventLog</span>
+  
+  </h1>
+
+  <div class="facts text-secondary">
+    <dl><dt>Namespace</dt><dd><a class="xref" href="Metatron.html">Metatron</a>.<a class="xref" href="Metatron.Testing.html">Testing</a></dd></dl>
+  <dl><dt>Assembly</dt><dd>Metatron.Testing.dll</dd></dl>
+  </div>
+
+  <div class="markdown summary"><p>An in-memory, append-only <a class="xref" href="Metatron.IEventWriter.html">IEventWriter</a> + <a class="xref" href="Metatron.IEventLog.html">IEventLog</a> with the same monotonic,
+1-based sequence semantics as the SQLite store — so a consumer can stand up a working event-sourced store
+from Metatron's ports alone, and tests can run with no database. Thread-safe. When a
+<code class="paramref">notifier</code> is supplied, it is signalled after every successful append (ADR-0015),
+mirroring the SQLite store.</p>
+</div>
+  <div class="markdown conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public sealed class InMemoryEventLog : IEventWriter, IAsyncEventWriter, IEventLog, IAsyncEventLog</code></pre>
+  </div>
+
+
+
+
+  <dl class="typelist inheritance">
+    <dt>Inheritance</dt>
+    <dd>
+      <div><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object">object</a></div>
+      <div><span class="xref">InMemoryEventLog</span></div>
+    </dd>
+  </dl>
+
+  <dl class="typelist implements">
+    <dt>Implements</dt>
+    <dd>
+      <div><a class="xref" href="Metatron.IEventWriter.html">IEventWriter</a></div>
+      <div><a class="xref" href="Metatron.IAsyncEventWriter.html">IAsyncEventWriter</a></div>
+      <div><a class="xref" href="Metatron.IEventLog.html">IEventLog</a></div>
+      <div><a class="xref" href="Metatron.IAsyncEventLog.html">IAsyncEventLog</a></div>
+    </dd>
+  </dl>
+
+
+  <dl class="typelist inheritedMembers">
+    <dt>Inherited Members</dt>
+    <dd>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.equals#system-object-equals(system-object)">object.Equals(object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.equals#system-object-equals(system-object-system-object)">object.Equals(object, object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.gethashcode">object.GetHashCode()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.gettype">object.GetType()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.referenceequals">object.ReferenceEquals(object, object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.tostring">object.ToString()</a>
+    </div>
+  </dd></dl>
+
+
+
+
+
+
+  <h2 class="section" id="constructors">Constructors
+</h2>
+
+
+  <a id="Metatron_Testing_InMemoryEventLog__ctor_" data-uid="Metatron.Testing.InMemoryEventLog.#ctor*" data-overload></a>
+
+  <h3 id="Metatron_Testing_InMemoryEventLog__ctor_Metatron_IClock_Metatron_IIdGenerator_Metatron_IEventNotifier_" data-uid="Metatron.Testing.InMemoryEventLog.#ctor(Metatron.IClock,Metatron.IIdGenerator,Metatron.IEventNotifier)">
+    <span dir="auto">InMemoryEventLog(IClock, IIdGenerator, IEventNotifier?)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>An in-memory, append-only <a class="xref" href="Metatron.IEventWriter.html">IEventWriter</a> + <a class="xref" href="Metatron.IEventLog.html">IEventLog</a> with the same monotonic,
+1-based sequence semantics as the SQLite store — so a consumer can stand up a working event-sourced store
+from Metatron's ports alone, and tests can run with no database. Thread-safe. When a
+<code class="paramref">notifier</code> is supplied, it is signalled after every successful append (ADR-0015),
+mirroring the SQLite store.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public InMemoryEventLog(IClock clock, IIdGenerator ids, IEventNotifier? notifier = null)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>clock</code> <a class="xref" href="Metatron.IClock.html">IClock</a></dt>
+    <dd></dd>
+    <dt><code>ids</code> <a class="xref" href="Metatron.IIdGenerator.html">IIdGenerator</a></dt>
+    <dd></dd>
+    <dt><code>notifier</code> <a class="xref" href="Metatron.IEventNotifier.html">IEventNotifier</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+
+  <h2 class="section" id="properties">Properties
+</h2>
+
+
+  <a id="Metatron_Testing_InMemoryEventLog_LastSequence_" data-uid="Metatron.Testing.InMemoryEventLog.LastSequence*" data-overload></a>
+
+  <h3 id="Metatron_Testing_InMemoryEventLog_LastSequence" data-uid="Metatron.Testing.InMemoryEventLog.LastSequence">
+    <span dir="auto">LastSequence</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>The highest assigned sequence, or 0 when the log is empty.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public long LastSequence { get; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <h2 class="section" id="methods">Methods
+</h2>
+
+
+  <a id="Metatron_Testing_InMemoryEventLog_Append_" data-uid="Metatron.Testing.InMemoryEventLog.Append*" data-overload></a>
+
+  <h3 id="Metatron_Testing_InMemoryEventLog_Append_Metatron_EventData_" data-uid="Metatron.Testing.InMemoryEventLog.Append(Metatron.EventData)">
+    <span dir="auto">Append(EventData)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Durably appends <code class="paramref">data</code> and returns the stamped, sequenced envelope.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public EventEnvelope Append(EventData data)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>data</code> <a class="xref" href="Metatron.EventData.html">EventData</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Metatron.EventEnvelope.html">EventEnvelope</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+  <h4 class="section" id="Metatron_Testing_InMemoryEventLog_Append_Metatron_EventData__remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>When <a class="xref" href="Metatron.EventData.html#Metatron_EventData_IdempotencyKey">IdempotencyKey</a> is set and an event with the same (stream, key) is already
+stored, this is a defined no-op (Metatron ADR-0066): nothing is written and the already-stored event's
+envelope is returned, so a retry of an append that did commit stays write-once.</p>
+</div>
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
+    <dd><p><code class="paramref">data</code> is null.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></dt>
+    <dd><p><code class="paramref">data</code> fails <a class="xref" href="Metatron.EventData.html#Metatron_EventData_ValidateForAppend_Metatron_EventData_">ValidateForAppend(EventData)</a>:
+for example, its <a class="xref" href="Metatron.EventData.html#Metatron_EventData_StreamId">StreamId</a> or <a class="xref" href="Metatron.EventData.html#Metatron_EventData_Kind">Kind</a> is empty or
+whitespace-only, or its <a class="xref" href="Metatron.EventData.html#Metatron_EventData_StreamId">StreamId</a> fails
+<a class="xref" href="Metatron.EventData.html#Metatron_EventData_ValidateStreamId_System_String_System_String_">ValidateStreamId(string, string?)</a>.</p>
+</dd>
+  </dl>
+
+
+
+  <a id="Metatron_Testing_InMemoryEventLog_Append_" data-uid="Metatron.Testing.InMemoryEventLog.Append*" data-overload></a>
+
+  <h3 id="Metatron_Testing_InMemoryEventLog_Append_Metatron_EventData_System_Int64_" data-uid="Metatron.Testing.InMemoryEventLog.Append(Metatron.EventData,System.Int64)">
+    <span dir="auto">Append(EventData, long)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Optimistic-concurrency append (Metatron ADR-0013): durably appends <code class="paramref">data</code> only if
+its stream is still at <code class="paramref">expectedStreamVersion</code>. The stream version is the larger of the global
+<a class="xref" href="Metatron.EventEnvelope.html#Metatron_EventEnvelope_Sequence">Sequence</a> of the stream's last event and the floor a truncation recorded for it (see
+<a class="xref" href="Metatron.IEventLog.html#Metatron_IEventLog_StreamVersion_System_String_">StreamVersion(string)</a>); the version check passes expected version <code>0</code> only for a stream with
+no event and no recorded floor. The check runs after the idempotency dedup (Metatron ADR-0066): when
+<a class="xref" href="Metatron.EventData.html#Metatron_EventData_IdempotencyKey">IdempotencyKey</a> is set and the stream already holds an event with that key, nothing is
+written and that event's envelope is returned with no version check. A negative
+<code class="paramref">expectedStreamVersion</code> throws <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentoutofrangeexception">ArgumentOutOfRangeException</a> before both. Reading
+the version back from a
+freshly-appended envelope's <a class="xref" href="Metatron.EventEnvelope.html#Metatron_EventEnvelope_Sequence">Sequence</a>, or from
+<a class="xref" href="Metatron.IEventLog.html#Metatron_IEventLog_StreamVersion_System_String_">StreamVersion(string)</a>, is the supported way to obtain the next expected value — do not
+assume it counts up by one per stream (other streams' appends interleave the global sequence, and a
+prefix truncation leaves the surviving head's version unchanged rather than renumbering it; ADR-0033).
+The check and the append are atomic. Plain <a class="xref" href="Metatron.IEventWriter.html#Metatron_IEventWriter_Append_Metatron_EventData_">Append(EventData)</a> keeps last-write-wins
+semantics; expected-version is opt-in per call.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public EventEnvelope Append(EventData data, long expectedStreamVersion)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>data</code> <a class="xref" href="Metatron.EventData.html">EventData</a></dt>
+    <dd></dd>
+    <dt><code>expectedStreamVersion</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Metatron.EventEnvelope.html">EventEnvelope</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Metatron.ConcurrencyException.html">ConcurrencyException</a></dt>
+    <dd><p>The stream's actual version differs from
+<code class="paramref">expectedStreamVersion</code> — reload fresh state and retry (retry policy is the
+caller's).</p>
+</dd>
+  </dl>
+
+
+
+  <a id="Metatron_Testing_InMemoryEventLog_Append_" data-uid="Metatron.Testing.InMemoryEventLog.Append*" data-overload></a>
+
+  <h3 id="Metatron_Testing_InMemoryEventLog_Append_System_Collections_Generic_IReadOnlyList_Metatron_EventData__" data-uid="Metatron.Testing.InMemoryEventLog.Append(System.Collections.Generic.IReadOnlyList{Metatron.EventData})">
+    <span dir="auto">Append(IReadOnlyList&lt;EventData&gt;)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Durably appends every event in <code class="paramref">batch</code> as ONE atomic unit (Metatron ADR-0056) and
+returns the stamped, sequenced envelopes in the same order. The batch commits under a single
+transaction / chain-walk / head-anchor update / fsync, so a high-rate producer (a game loop, a
+multi-event agent turn) is not capped at the disk's per-event fsync rate. Sequencing within the
+batch is <b>contiguous</b> and assigned by the single writer, so replay determinism is identical to
+appending the same events one by one. The append is <b>all-or-nothing</b>: if any event fails (e.g. a
+crypto-shredded stream), the whole batch rolls back and the log is unchanged. An empty batch is a no-op
+and returns an empty list. This overload keeps last-write-wins semantics (no expected-version variant).</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public IReadOnlyList&lt;EventEnvelope&gt; Append(IReadOnlyList&lt;EventData&gt; batch)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>batch</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1">IReadOnlyList</a>&lt;<a class="xref" href="Metatron.EventData.html">EventData</a>&gt;</dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1">IReadOnlyList</a>&lt;<a class="xref" href="Metatron.EventEnvelope.html">EventEnvelope</a>&gt;</dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
+    <dd><p><code class="paramref">batch</code> — or any element — is null.</p>
+</dd>
+  </dl>
+
+
+
+  <a id="Metatron_Testing_InMemoryEventLog_AppendAsync_" data-uid="Metatron.Testing.InMemoryEventLog.AppendAsync*" data-overload></a>
+
+  <h3 id="Metatron_Testing_InMemoryEventLog_AppendAsync_Metatron_EventData_System_Int64_System_Threading_CancellationToken_" data-uid="Metatron.Testing.InMemoryEventLog.AppendAsync(Metatron.EventData,System.Int64,System.Threading.CancellationToken)">
+    <span dir="auto">AppendAsync(EventData, long, CancellationToken)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Optimistic-concurrency async append (Metatron ADR-0013): the async twin of
+<a class="xref" href="Metatron.IEventWriter.html#Metatron_IEventWriter_Append_Metatron_EventData_System_Int64_">Append(EventData, long)</a>. Completes with the stamped envelope only if the stream
+is still at <code class="paramref">expectedStreamVersion</code>; otherwise the task faults with a
+<a class="xref" href="Metatron.ConcurrencyException.html">ConcurrencyException</a>. <code class="paramref">cancellationToken</code> cancels only the enqueue wait.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public Task&lt;EventEnvelope&gt; AppendAsync(EventData data, long expectedStreamVersion, CancellationToken cancellationToken = default)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>data</code> <a class="xref" href="Metatron.EventData.html">EventData</a></dt>
+    <dd></dd>
+    <dt><code>expectedStreamVersion</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></dt>
+    <dd></dd>
+    <dt><code>cancellationToken</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken">CancellationToken</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1">Task</a>&lt;<a class="xref" href="Metatron.EventEnvelope.html">EventEnvelope</a>&gt;</dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Metatron_Testing_InMemoryEventLog_AppendAsync_" data-uid="Metatron.Testing.InMemoryEventLog.AppendAsync*" data-overload></a>
+
+  <h3 id="Metatron_Testing_InMemoryEventLog_AppendAsync_Metatron_EventData_System_Threading_CancellationToken_" data-uid="Metatron.Testing.InMemoryEventLog.AppendAsync(Metatron.EventData,System.Threading.CancellationToken)">
+    <span dir="auto">AppendAsync(EventData, CancellationToken)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Durably appends <code class="paramref">data</code> and completes with the stamped, sequenced envelope. The returned
+task faults if the append fails. <code class="paramref">cancellationToken</code> cancels only the wait to <b>enqueue</b>
+the append (under sustained backpressure); once the append is accepted for writing it runs to completion —
+a durable write cannot be un-done.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public Task&lt;EventEnvelope&gt; AppendAsync(EventData data, CancellationToken cancellationToken = default)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>data</code> <a class="xref" href="Metatron.EventData.html">EventData</a></dt>
+    <dd></dd>
+    <dt><code>cancellationToken</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken">CancellationToken</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1">Task</a>&lt;<a class="xref" href="Metatron.EventEnvelope.html">EventEnvelope</a>&gt;</dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Metatron_Testing_InMemoryEventLog_AppendAsync_" data-uid="Metatron.Testing.InMemoryEventLog.AppendAsync*" data-overload></a>
+
+  <h3 id="Metatron_Testing_InMemoryEventLog_AppendAsync_System_Collections_Generic_IReadOnlyList_Metatron_EventData__System_Threading_CancellationToken_" data-uid="Metatron.Testing.InMemoryEventLog.AppendAsync(System.Collections.Generic.IReadOnlyList{Metatron.EventData},System.Threading.CancellationToken)">
+    <span dir="auto">AppendAsync(IReadOnlyList&lt;EventData&gt;, CancellationToken)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Durably appends <code class="paramref">batch</code> as ONE atomic unit (Metatron ADR-0056) — the async twin of
+<a class="xref" href="Metatron.IEventWriter.html#Metatron_IEventWriter_Append_System_Collections_Generic_IReadOnlyList_Metatron_EventData__">Append(IReadOnlyList&lt;EventData&gt;)</a>. Completes with the
+stamped envelopes in order; faults (and writes nothing) if any event fails. An empty batch completes with
+an empty list. <code class="paramref">cancellationToken</code> cancels only the enqueue wait.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public Task&lt;IReadOnlyList&lt;EventEnvelope&gt;&gt; AppendAsync(IReadOnlyList&lt;EventData&gt; batch, CancellationToken cancellationToken = default)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>batch</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1">IReadOnlyList</a>&lt;<a class="xref" href="Metatron.EventData.html">EventData</a>&gt;</dt>
+    <dd></dd>
+    <dt><code>cancellationToken</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken">CancellationToken</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1">Task</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1">IReadOnlyList</a>&lt;<a class="xref" href="Metatron.EventEnvelope.html">EventEnvelope</a>&gt;&gt;</dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Metatron_Testing_InMemoryEventLog_ReadByCorrelation_" data-uid="Metatron.Testing.InMemoryEventLog.ReadByCorrelation*" data-overload></a>
+
+  <h3 id="Metatron_Testing_InMemoryEventLog_ReadByCorrelation_System_String_" data-uid="Metatron.Testing.InMemoryEventLog.ReadByCorrelation(System.String)">
+    <span dir="auto">ReadByCorrelation(string)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Reads every event carrying correlation id <code class="paramref">correlationId</code> — the events of one
+originating request/run/session (Metatron ADR-0011) — in ascending <a class="xref" href="Metatron.EventEnvelope.html#Metatron_EventEnvelope_Sequence">Sequence</a>
+order, across all streams. <code class="paramref">correlationId</code> is matched exactly (ordinal) and is opaque to
+Metatron; events whose correlation id is null are never returned. Index-served — a direct lookup, not a
+full scan (Metatron ADR-0057). A read port in the same category as <a class="xref" href="Metatron.IEventLog.html#Metatron_IEventLog_ReadStream_System_String_System_Int64_">ReadStream(string, long)</a>, deliberately
+NOT a query language: it answers exactly &quot;the events of this correlation&quot;, nothing richer.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public IReadOnlyList&lt;EventEnvelope&gt; ReadByCorrelation(string correlationId)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>correlationId</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1">IReadOnlyList</a>&lt;<a class="xref" href="Metatron.EventEnvelope.html">EventEnvelope</a>&gt;</dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
+    <dd><p><code class="paramref">correlationId</code> is null.</p>
+</dd>
+  </dl>
+
+
+
+  <a id="Metatron_Testing_InMemoryEventLog_ReadByCorrelationAsync_" data-uid="Metatron.Testing.InMemoryEventLog.ReadByCorrelationAsync*" data-overload></a>
+
+  <h3 id="Metatron_Testing_InMemoryEventLog_ReadByCorrelationAsync_System_String_System_Threading_CancellationToken_" data-uid="Metatron.Testing.InMemoryEventLog.ReadByCorrelationAsync(System.String,System.Threading.CancellationToken)">
+    <span dir="auto">ReadByCorrelationAsync(string, CancellationToken)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Asynchronously streams every event carrying correlation id <code class="paramref">correlationId</code>, in ascending
+order — the async, internally-paged twin of <a class="xref" href="Metatron.IEventLog.html#Metatron_IEventLog_ReadByCorrelation_System_String_">ReadByCorrelation(string)</a> (Metatron
+ADR-0057). A correlation can span many events, so this is the bounded-memory path: it pages internally
+(one page peak, ADR-0060) rather than materializing the whole set. <code class="paramref">correlationId</code> is
+matched exactly (ordinal) and is opaque to Metatron; the set is fixed at the head observed when
+enumeration starts. There is no async twin of <a class="xref" href="Metatron.IEventLog.html#Metatron_IEventLog_ReadById_System_String_">ReadById(string)</a> — a single-row
+point lookup has nothing to stream.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public IAsyncEnumerable&lt;EventEnvelope&gt; ReadByCorrelationAsync(string correlationId, CancellationToken cancellationToken = default)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>correlationId</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+    <dt><code>cancellationToken</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken">CancellationToken</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.iasyncenumerable-1">IAsyncEnumerable</a>&lt;<a class="xref" href="Metatron.EventEnvelope.html">EventEnvelope</a>&gt;</dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
+    <dd><p><code class="paramref">correlationId</code> is null.</p>
+</dd>
+  </dl>
+
+
+
+  <a id="Metatron_Testing_InMemoryEventLog_ReadById_" data-uid="Metatron.Testing.InMemoryEventLog.ReadById*" data-overload></a>
+
+  <h3 id="Metatron_Testing_InMemoryEventLog_ReadById_System_String_" data-uid="Metatron.Testing.InMemoryEventLog.ReadById(System.String)">
+    <span dir="auto">ReadById(string)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Reads the single event whose opaque <a class="xref" href="Metatron.EventEnvelope.html#Metatron_EventEnvelope_Id">Id</a> equals <code class="paramref">id</code>, or
+<a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a> when no such event exists — an O(1) point lookup on the unique id index. The
+primitive for following an <a class="xref" href="Metatron.EventEnvelope.html#Metatron_EventEnvelope_CausationId">CausationId</a> pointer back to the event that caused
+it (Metatron ADR-0057). <code class="paramref">id</code> is matched exactly (ordinal).</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public EventEnvelope? ReadById(string id)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>id</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Metatron.EventEnvelope.html">EventEnvelope</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
+    <dd><p><code class="paramref">id</code> is null.</p>
+</dd>
+  </dl>
+
+
+
+  <a id="Metatron_Testing_InMemoryEventLog_ReadBySequence_" data-uid="Metatron.Testing.InMemoryEventLog.ReadBySequence*" data-overload></a>
+
+  <h3 id="Metatron_Testing_InMemoryEventLog_ReadBySequence_System_Int64_" data-uid="Metatron.Testing.InMemoryEventLog.ReadBySequence(System.Int64)">
+    <span dir="auto">ReadBySequence(long)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Reads the single event whose <a class="xref" href="Metatron.EventEnvelope.html#Metatron_EventEnvelope_Sequence">Sequence</a> equals <code class="paramref">sequence</code>, or
+<a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a> when no such event exists — an O(1) point lookup on the sequence primary key. The
+by-sequence companion to <a class="xref" href="Metatron.IEventLog.html#Metatron_IEventLog_ReadById_System_String_">ReadById(string)</a> (which keys on the opaque <a class="xref" href="Metatron.EventEnvelope.html#Metatron_EventEnvelope_Id">Id</a>):
+the primitive for fetching one known event by position without materializing its stream. Sequences are
+1-based, so a <code class="paramref">sequence</code> of 0 or less can never exist and returns <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a>;
+a sequence past the head, or one removed by maintenance truncation, likewise returns <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a>
+(never throws). Metatron ADR-0077.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public EventEnvelope? ReadBySequence(long sequence)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>sequence</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Metatron.EventEnvelope.html">EventEnvelope</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Metatron_Testing_InMemoryEventLog_ReadFrom_" data-uid="Metatron.Testing.InMemoryEventLog.ReadFrom*" data-overload></a>
+
+  <h3 id="Metatron_Testing_InMemoryEventLog_ReadFrom_System_Int64_" data-uid="Metatron.Testing.InMemoryEventLog.ReadFrom(System.Int64)">
+    <span dir="auto">ReadFrom(long)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Reads every event whose sequence is strictly greater than <code class="paramref">afterSequence</code>, in order.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public IReadOnlyList&lt;EventEnvelope&gt; ReadFrom(long afterSequence = 0)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>afterSequence</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1">IReadOnlyList</a>&lt;<a class="xref" href="Metatron.EventEnvelope.html">EventEnvelope</a>&gt;</dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Metatron_Testing_InMemoryEventLog_ReadFrom_" data-uid="Metatron.Testing.InMemoryEventLog.ReadFrom*" data-overload></a>
+
+  <h3 id="Metatron_Testing_InMemoryEventLog_ReadFrom_System_Int64_System_Int32_" data-uid="Metatron.Testing.InMemoryEventLog.ReadFrom(System.Int64,System.Int32)">
+    <span dir="auto">ReadFrom(long, int)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Reads at most <code class="paramref">limit</code> events whose sequence is strictly greater than
+<code class="paramref">afterSequence</code>, in ascending order — a <b>bounded</b> forward page from a cursor.
+A <code class="paramref">limit</code> of 0 or less returns an empty list. Metatron ADR-0005.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public IReadOnlyList&lt;EventEnvelope&gt; ReadFrom(long afterSequence, int limit)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>afterSequence</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></dt>
+    <dd></dd>
+    <dt><code>limit</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1">IReadOnlyList</a>&lt;<a class="xref" href="Metatron.EventEnvelope.html">EventEnvelope</a>&gt;</dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Metatron_Testing_InMemoryEventLog_ReadFromAsync_" data-uid="Metatron.Testing.InMemoryEventLog.ReadFromAsync*" data-overload></a>
+
+  <h3 id="Metatron_Testing_InMemoryEventLog_ReadFromAsync_System_Int64_System_Threading_CancellationToken_" data-uid="Metatron.Testing.InMemoryEventLog.ReadFromAsync(System.Int64,System.Threading.CancellationToken)">
+    <span dir="auto">ReadFromAsync(long, CancellationToken)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Asynchronously streams every event whose sequence is strictly greater than
+<code class="paramref">afterSequence</code>, in ascending order — the async, internally-paged twin of
+<a class="xref" href="Metatron.IEventLog.html#Metatron_IEventLog_ReadFrom_System_Int64_">ReadFrom(long)</a>. The set is fixed at the head observed when enumeration starts.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public IAsyncEnumerable&lt;EventEnvelope&gt; ReadFromAsync(long afterSequence = 0, CancellationToken cancellationToken = default)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>afterSequence</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></dt>
+    <dd></dd>
+    <dt><code>cancellationToken</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken">CancellationToken</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.iasyncenumerable-1">IAsyncEnumerable</a>&lt;<a class="xref" href="Metatron.EventEnvelope.html">EventEnvelope</a>&gt;</dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Metatron_Testing_InMemoryEventLog_ReadLatest_" data-uid="Metatron.Testing.InMemoryEventLog.ReadLatest*" data-overload></a>
+
+  <h3 id="Metatron_Testing_InMemoryEventLog_ReadLatest_System_Int32_" data-uid="Metatron.Testing.InMemoryEventLog.ReadLatest(System.Int32)">
+    <span dir="auto">ReadLatest(int)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Reads the most recent <code class="paramref">count</code> events by sequence — a <b>bounded</b> tail read (never a
+full scan) — returned in ascending sequence order (oldest-first). Returns at most
+<code>min(count, total)</code> events; a <code class="paramref">count</code> of 0 or less returns an empty list.
+Metatron ADR-0005.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public IReadOnlyList&lt;EventEnvelope&gt; ReadLatest(int count)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>count</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1">IReadOnlyList</a>&lt;<a class="xref" href="Metatron.EventEnvelope.html">EventEnvelope</a>&gt;</dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Metatron_Testing_InMemoryEventLog_ReadStream_" data-uid="Metatron.Testing.InMemoryEventLog.ReadStream*" data-overload></a>
+
+  <h3 id="Metatron_Testing_InMemoryEventLog_ReadStream_System_String_System_Int64_" data-uid="Metatron.Testing.InMemoryEventLog.ReadStream(System.String,System.Int64)">
+    <span dir="auto">ReadStream(string, long)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Reads every event in stream <code class="paramref">streamId</code> whose sequence is strictly greater than
+<code class="paramref">afterSequence</code>, in ascending sequence order. <code class="paramref">streamId</code> is matched
+exactly (ordinal) and is opaque to Metatron. Metatron ADR-0005.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public IReadOnlyList&lt;EventEnvelope&gt; ReadStream(string streamId, long afterSequence = 0)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>streamId</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+    <dt><code>afterSequence</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1">IReadOnlyList</a>&lt;<a class="xref" href="Metatron.EventEnvelope.html">EventEnvelope</a>&gt;</dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
+    <dd><p><code class="paramref">streamId</code> is null.</p>
+</dd>
+  </dl>
+
+
+
+  <a id="Metatron_Testing_InMemoryEventLog_ReadStreamAsync_" data-uid="Metatron.Testing.InMemoryEventLog.ReadStreamAsync*" data-overload></a>
+
+  <h3 id="Metatron_Testing_InMemoryEventLog_ReadStreamAsync_System_String_System_Int64_System_Threading_CancellationToken_" data-uid="Metatron.Testing.InMemoryEventLog.ReadStreamAsync(System.String,System.Int64,System.Threading.CancellationToken)">
+    <span dir="auto">ReadStreamAsync(string, long, CancellationToken)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Asynchronously streams every event in stream <code class="paramref">streamId</code> whose sequence is strictly
+greater than <code class="paramref">afterSequence</code>, in ascending order — the async, internally-paged twin of
+<a class="xref" href="Metatron.IEventLog.html#Metatron_IEventLog_ReadStream_System_String_System_Int64_">ReadStream(string, long)</a>. <code class="paramref">streamId</code> is matched exactly (ordinal)
+and is opaque to Metatron.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public IAsyncEnumerable&lt;EventEnvelope&gt; ReadStreamAsync(string streamId, long afterSequence = 0, CancellationToken cancellationToken = default)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>streamId</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+    <dt><code>afterSequence</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></dt>
+    <dd></dd>
+    <dt><code>cancellationToken</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken">CancellationToken</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.iasyncenumerable-1">IAsyncEnumerable</a>&lt;<a class="xref" href="Metatron.EventEnvelope.html">EventEnvelope</a>&gt;</dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
+    <dd><p><code class="paramref">streamId</code> is null.</p>
+</dd>
+  </dl>
+
+
+
+  <a id="Metatron_Testing_InMemoryEventLog_ReadStreamLatest_" data-uid="Metatron.Testing.InMemoryEventLog.ReadStreamLatest*" data-overload></a>
+
+  <h3 id="Metatron_Testing_InMemoryEventLog_ReadStreamLatest_System_String_System_Int32_" data-uid="Metatron.Testing.InMemoryEventLog.ReadStreamLatest(System.String,System.Int32)">
+    <span dir="auto">ReadStreamLatest(string, int)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Reads up to the newest <code class="paramref">count</code> events in stream <code class="paramref">streamId</code> — a
+<b>bounded, stream-scoped tail read</b> (never a full-stream scan) — returned in ascending
+<a class="xref" href="Metatron.EventEnvelope.html#Metatron_EventEnvelope_Sequence">Sequence</a> order (oldest-first), the order every other read promises. This is
+<a class="xref" href="Metatron.IEventLog.html#Metatron_IEventLog_ReadLatest_System_Int32_">ReadLatest(int)</a> narrowed to one stream: cost is O(<code class="paramref">count</code>), not O(stream
+length), so it does NOT materialize the whole stream — the gap <a class="xref" href="Metatron.IEventLog.html#Metatron_IEventLog_ReadLatest_System_Int32_">ReadLatest(int)</a> (global) and
+<a class="xref" href="Metatron.IEventLog.html#Metatron_IEventLog_ReadStream_System_String_System_Int64_">ReadStream(string, long)</a> (unbounded) left open. Returns at most <code>min(count, stream length)</code> events;
+a <code class="paramref">count</code> of 0 or less, or an unknown/empty stream, returns an empty list.
+<code class="paramref">streamId</code> is matched exactly (ordinal) and is opaque to Metatron. Metatron ADR-0077.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public IReadOnlyList&lt;EventEnvelope&gt; ReadStreamLatest(string streamId, int count)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>streamId</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+    <dt><code>count</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1">IReadOnlyList</a>&lt;<a class="xref" href="Metatron.EventEnvelope.html">EventEnvelope</a>&gt;</dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
+    <dd><p><code class="paramref">streamId</code> is null.</p>
+</dd>
+  </dl>
+
+
+
+  <a id="Metatron_Testing_InMemoryEventLog_StreamVersion_" data-uid="Metatron.Testing.InMemoryEventLog.StreamVersion*" data-overload></a>
+
+  <h3 id="Metatron_Testing_InMemoryEventLog_StreamVersion_System_String_" data-uid="Metatron.Testing.InMemoryEventLog.StreamVersion(System.String)">
+    <span dir="auto">StreamVersion(string)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>The stream's current version, the cheap read backing optimistic-concurrency appends (Metatron ADR-0013, as
+amended by ADR-0033 for the last event's sequence and by ADR-0120 for the floor): the larger of the global <a class="xref" href="Metatron.EventEnvelope.html#Metatron_EventEnvelope_Sequence">Sequence</a> of the stream's last event
+and the floor that <a class="xref" href="Metatron.Maintenance.ICompactionMaintenance.html#Metatron_Maintenance_ICompactionMaintenance_TruncateBelow_System_Int64_System_Int64_">TruncateBelow(long, long)</a> records when it
+removes the stream's last event; 0 when the stream has neither. The value is a position, not a count: it does
+not increase by exactly one per stream, because the global sequence interleaves other streams' appends.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public long StreamVersion(string streamId)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>streamId</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
+    <dd><p><code class="paramref">streamId</code> is null.</p>
+</dd>
+  </dl>
+
+
+
+
+</article>
+
+        <div class="contribution d-print-none">
+        </div>
+
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Metatron · <a href="https://opensource.org/license/mit">MIT License</a> · <a href="https://github.com/Architekt909/Metatron">GitHub</a> · made by <a href="https://jeffweinstein.net">Jeff Weinstein</a> · <a href="https://lockgroove.dev">lockgroove.dev</a> · <a href="https://imaginationcompiler.com">imaginationcompiler.com</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

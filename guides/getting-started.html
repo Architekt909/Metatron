@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>Getting started | Metatron </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Getting started | Metatron ">
+      
+      
+      <link rel="icon" href="../favicon.ico">
+      <link rel="stylesheet" href="../public/docfx.min.css">
+      <link rel="stylesheet" href="../public/main.css">
+      <meta name="docfx:navrel" content="../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../">
+      
+      
+      
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../index.html">
+            <img id="logo" class="svg" src="../logo.svg" alt="Metatron">
+            Metatron
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+<h1 id="getting-started">Getting started</h1>
+
+<p>This tutorial builds a small program that keeps the balance of one bank account in an encrypted database file. You
+need the .NET 10 SDK and a few minutes. At the end you have a working program, and you know the four parts that
+every Metatron program wires together: a key provider, a connection factory, a store and a projection.</p>
+<h2 id="what-you-will-build">What you will build</h2>
+<p>The program does five things:</p>
+<ol>
+<li>It gets its encryption keys from your operating system's key store.</li>
+<li>It opens an encrypted database file and appends three events: two deposits and a withdrawal.</li>
+<li>It computes the balance from those events, and then the balance as it was after the first event.</li>
+<li>It closes the file.</li>
+<li>It opens the file again and reads the events back.</li>
+</ol>
+<p>The finished program is
+<a href="https://github.com/Architekt909/Metatron/tree/main/samples/00-getting-started">sample 00</a> in the repository. Every
+piece of code on this page comes from that sample, and every build of the repository compiles it. The sample also
+creates a temporary folder for its files, deletes it at the end, and checks its own result; your program needs none
+of that.</p>
+<h2 id="the-words-this-page-uses">The words this page uses</h2>
+<p>Event sourcing has its own words. You need these seven:</p>
+<ul>
+<li><strong>Event:</strong> a record that something happened, such as &quot;100 deposited&quot;. Once it is written, it does not change.</li>
+<li><strong>Stream:</strong> the events of one thing, such as one account. A stream id names it, here <code>acct-1</code>.</li>
+<li><strong>Log:</strong> every event of every stream, in the order they were written. Metatron keeps the log in one SQLite file.</li>
+<li><strong>Store:</strong> the object that reads and writes the log, <code>SqliteEventStore</code>.</li>
+<li><strong>Sequence:</strong> the place of an event in the whole log: 1, 2, 3 and so on. The store assigns it.</li>
+<li><strong>Kind:</strong> the name of what happened, such as <code>ledger.deposited.v1</code>. You choose it, and you keep it forever.</li>
+<li><strong>Projection:</strong> a class you write that turns events into state, such as a balance. Feeding events through it one
+at a time, in sequence order, is called a <strong>fold</strong>.</li>
+</ul>
+<h2 id="before-you-start">Before you start</h2>
+<p>Install the <a href="https://dotnet.microsoft.com/download/dotnet/10.0">.NET 10 SDK</a>. The command <code>dotnet --version</code> must
+show <code>10.0</code> or later. Metatron targets .NET 10 only, so an older SDK fails to build the program.</p>
+<h2 id="step-1-create-the-project">Step 1: Create the project</h2>
+<p>Create a console project and add the two packages:</p>
+<pre><code class="lang-sh">dotnet new console -n Ledger
+cd Ledger
+dotnet add package Metatron
+dotnet add package Metatron.Sqlite
+</code></pre>
+<p><code>Metatron</code> is the core: events, projections and replay. <code>Metatron.Sqlite</code> is the encrypted SQLite store and the
+key providers. <code>Metatron.Sqlite</code> depends on <code>Metatron</code>, so NuGet installs the core either way, but naming both makes
+the dependency plain in your project file. The packages always share one version number, so keep them at the same
+version.</p>
+<p>At the top of <code>Program.cs</code>, import three namespaces with <code>using</code> lines: <code>Metatron</code>, <code>Metatron.Projections</code> and
+<code>Metatron.Sqlite</code>. The steps below add code to <code>Program.cs</code> in the order shown, and two more files beside it.</p>
+<h2 id="step-2-name-your-event-kinds">Step 2: Name your event kinds</h2>
+<p>A kind is stored with every event, so write each one once, as a constant. Add a file <code>LedgerKinds.cs</code>:</p>
+<pre><code class="lang-csharp">// The ledger's event kinds, written once and shared by the code that appends and the projection that folds. A kind
+// is stored with every event, so it never changes: a new payload shape gets a new kind with the next suffix.
+internal static class LedgerKinds
+{
+    internal const string Deposited = &quot;ledger.deposited.v1&quot;;
+    internal const string Withdrawn = &quot;ledger.withdrawn.v1&quot;;
+}
+</code></pre>
+<p>The <code>.v1</code> suffix is a convention, not a rule. It leaves room for a <code>.v2</code> if the shape of the payload must change
+later. <a href="essentials/event-kinds.html">Event kinds are forever</a> explains why.</p>
+<h2 id="step-3-get-the-keys">Step 3: Get the keys</h2>
+<p>A <strong>key provider</strong> creates a random key the first time you ask for a name, stores it, and returns the same key
+every time after. <code>KeyProviderSelector</code> picks the key store of the operating system you run on:</p>
+<pre><code class="lang-csharp">var keys = KeyProviderSelector.Select(new KeyProviderSelectorOptions
+{
+    KeyDirectory = keyDirectory,              // Windows: where the DPAPI-protected key files go
+    MacKeychainService = &quot;Ledger&quot;,            // macOS: the Keychain service that holds this app's keys
+    LinuxSecretSchema = &quot;org.example.ledger&quot;, // Linux: the Secret Service schema that holds this app's keys
+    Posture = posture,                        // null: the OS key store; &quot;unprotected&quot;: plain files
+});
+using var keyStoreHandle = keys as IDisposable; // the Linux provider holds a native handle; the others are not IDisposable
+</code></pre>
+<ul>
+<li>On Windows, the keys are files in <code>KeyDirectory</code>, protected with DPAPI (the Windows Data Protection API) for
+your Windows user account.</li>
+<li>On macOS, the keys are items in your Keychain, under the service name you give.</li>
+<li>On Linux, the keys are secrets in the Secret Service (for example GNOME Keyring), under the schema you give.</li>
+</ul>
+<p>In your program, set <code>keyDirectory</code> to a folder such as <code>&quot;keys&quot;</code>, and set <code>posture</code> to <code>null</code>. A null posture
+selects the operating system's key store. The sample sets it to <code>&quot;unprotected&quot;</code> so that it runs on any machine and
+leaves nothing in your key store: its keys are plain files in a temporary folder.</p>
+<p>On a machine with no key store, such as a Linux container or a server with no desktop keyring, the first key
+request fails with an error. It never falls back to a weaker store by itself.
+<a href="essentials/keys.html">Keys and where they live</a> shows what to do there.</p>
+<h2 id="step-4-open-the-store">Step 4: Open the store</h2>
+<p>A <strong>connection factory</strong> describes the database file and its key. The <strong>store</strong> opens the file through it:</p>
+<pre><code class="lang-csharp">// A raw-key factory zeroes its copy of the key when its store closes, so every open builds a new factory.
+SqliteEventStore OpenStore() =&gt; new(
+    new SqliteConnectionFactory(new SqliteDatabaseOptions
+    {
+        DataSource = databasePath,
+        RawKey = keys.GetOrCreateKey(&quot;ledger-db&quot;), // 32 random bytes, created on the first run, the same ever after
+    }),
+    new SystemClock(),
+    new GuidIdGenerator(),
+    chainKeyProvider: keys); // keys the tamper-evident hash chain with a second key, &quot;metatron-chain&quot;
+</code></pre>
+<p>Set <code>databasePath</code> to a file name such as <code>&quot;ledger.db&quot;</code>. The folder must exist; the store creates the file.</p>
+<ul>
+<li><code>RawKey</code> is the key of the whole file: 32 random bytes from the key provider, under the name <code>ledger-db</code>. The
+first run creates that key, and every later run gets the same key back.</li>
+<li><code>SystemClock</code> and <code>GuidIdGenerator</code> give the store the current time and a unique id for each event. A test can
+pass fixed ones instead, so that every run writes the same events.</li>
+<li><code>chainKeyProvider</code> keys the tamper-evident hash chain, which lets you detect an edit made behind the store's back.</li>
+</ul>
+<p><code>OpenStore</code> builds a new factory each time on purpose. A factory with a <code>RawKey</code> erases its copy of the key when
+its store closes, so it cannot open the file a second time.</p>
+<h2 id="step-5-append-events">Step 5: Append events</h2>
+<p>Open a store in a block, <code>using (var store = OpenStore()) { ... }</code>, so that it closes when the block ends. Inside
+the block, append three events:</p>
+<pre><code class="lang-csharp">var first = store.Append(new EventData
+{
+    StreamId = &quot;acct-1&quot;,
+    Kind = LedgerKinds.Deposited,
+    Payload = &quot;&quot;&quot;{&quot;amount&quot;:100}&quot;&quot;&quot;,
+    SchemaVersion = 1,
+});
+store.Append(new EventData { StreamId = &quot;acct-1&quot;, Kind = LedgerKinds.Deposited, Payload = &quot;&quot;&quot;{&quot;amount&quot;:50}&quot;&quot;&quot;, SchemaVersion = 1 });
+store.Append(new EventData { StreamId = &quot;acct-1&quot;, Kind = LedgerKinds.Withdrawn, Payload = &quot;&quot;&quot;{&quot;amount&quot;:30}&quot;&quot;&quot;, SchemaVersion = 1 });
+</code></pre>
+<p>You fill in four fields of <code>EventData</code>: the stream, the kind, the payload as JSON text, and the version of the
+payload's shape. Metatron stores the payload and never reads it. <code>Append</code> returns the stored event, which carries
+the sequence the store gave it.</p>
+<h2 id="step-6-write-the-projection">Step 6: Write the projection</h2>
+<p>Nothing above stored a balance. The balance is state, and a projection computes it from the events. Add a file
+<code>BalanceProjection.cs</code> that starts with <code>using System.Text.Json;</code>, <code>using Metatron;</code> and
+<code>using Metatron.Projections;</code>, followed by this class:</p>
+<pre><code class="lang-csharp">// The state is one balance per account. Nothing stores it: the Replayer computes it by calling Reset once, then
+// Apply for each event in sequence order.
+internal sealed class BalanceProjection : IProjection
+{
+    private readonly Dictionary&lt;string, decimal&gt; _balances = new(StringComparer.Ordinal);
+
+    public string Name =&gt; &quot;ledger.balances&quot;; // a stable name: snapshots and checkpoints are saved under it
+
+    public long Position { get; private set; } // the sequence of the last event folded in; 0 when empty
+
+    public void Reset()
+    {
+        _balances.Clear();
+        Position = 0;
+    }
+
+    // Apply must give the same state for the same events: no clock, no random numbers, no network call here.
+    public void Apply(EventEnvelope @event)
+    {
+        // Check the kind before reading the payload: an event of another kind may have no &quot;amount&quot;.
+        if (@event.Kind is LedgerKinds.Deposited or LedgerKinds.Withdrawn)
+        {
+            using var payload = JsonDocument.Parse(@event.Payload);
+            var amount = payload.RootElement.GetProperty(&quot;amount&quot;).GetDecimal();
+            var change = @event.Kind is LedgerKinds.Deposited ? amount : -amount;
+            _balances[@event.StreamId] = _balances.GetValueOrDefault(@event.StreamId) + change;
+        }
+
+        // A kind this projection does not know changes nothing, but the fold still moves past it.
+        Position = @event.Sequence;
+    }
+
+    public decimal BalanceOf(string account) =&gt; _balances.GetValueOrDefault(account);
+}
+</code></pre>
+<p>A projection has four members. <code>Name</code> identifies it. <code>Position</code> is the sequence of the last event it folded.
+<code>Reset</code> empties it. <code>Apply</code> folds one event into it. <code>Apply</code> must give the same result for the same events, so it
+uses no clock, no random numbers and no network. The log can also hold events of kinds this projection does not know,
+so <code>Apply</code> checks the kind before it reads the payload. It still sets <code>Position</code> for such an event, so the fold
+moves past it.</p>
+<h2 id="step-7-fold-the-events-into-a-balance">Step 7: Fold the events into a balance</h2>
+<p>Inside the same <code>using</code> block, fold the log through the projection:</p>
+<pre><code class="lang-csharp">var replayer = new Replayer(store);
+
+var now = new BalanceProjection();
+replayer.Rebuild(now); // empty the projection, then fold every event in the log into it
+Console.WriteLine($&quot;acct-1 now: {now.BalanceOf(&quot;acct-1&quot;)}&quot;);
+
+var then = replayer.RebuildEphemeral(() =&gt; new BalanceProjection(), throughSequence: first.Sequence);
+Console.WriteLine($&quot;acct-1 after event {first.Sequence}: {then.BalanceOf(&quot;acct-1&quot;)}&quot;);
+</code></pre>
+<p><code>Rebuild</code> empties the projection, then folds every event in the log into it. <code>RebuildEphemeral</code> makes a new
+projection, folds only the events up to the sequence you give, and returns it. That is time travel: the state as it
+was at any earlier point. Neither call changes the log.</p>
+<h2 id="step-8-close-open-again-and-read-back">Step 8: Close, open again and read back</h2>
+<p>When the <code>using</code> block ends, the store closes. Open the file again with a new store and read the stream back:</p>
+<pre><code class="lang-csharp">IReadOnlyList&lt;EventEnvelope&gt; events;
+using (var store = OpenStore())
+{
+    events = store.ReadStream(&quot;acct-1&quot;);
+    foreach (var stored in events)
+    {
+        Console.WriteLine($&quot;#{stored.Sequence} {stored.OccurredAt:u} {stored.Kind} {stored.Payload}&quot;);
+    }
+}
+</code></pre>
+<p><code>ReadStream</code> returns one stream's events in sequence order. The second store opens the same encrypted file because
+the key provider returns the same keys.</p>
+<h2 id="step-9-run-it">Step 9: Run it</h2>
+<p>Run the program with <code>dotnet run</code>. It prints this (your times differ):</p>
+<pre><code class="lang-text">acct-1 now: 120
+acct-1 after event 1: 100
+#1 2026-12-10 12:41:07Z ledger.deposited.v1 {&quot;amount&quot;:100}
+#2 2026-12-10 12:41:07Z ledger.deposited.v1 {&quot;amount&quot;:50}
+#3 2026-12-10 12:41:07Z ledger.withdrawn.v1 {&quot;amount&quot;:30}
+</code></pre>
+<p>Run it again and it prints <code>acct-1 now: 240</code> and <code>acct-1 after event 4: 220</code>, then six events: the log keeps the
+first run's events, and the second run appends three more. The keys stay in your key store under the names <code>ledger-db</code> and <code>metatron-chain</code>. If you delete
+<code>ledger.db</code> and its <code>-wal</code> and <code>-shm</code> files, the next run starts a new log with the same keys. If you delete the
+keys but keep <code>ledger.db</code>, the next run creates new keys, and the old file no longer opens.</p>
+<h2 id="where-next">Where next</h2>
+<ul>
+<li><strong>The essentials.</strong> Seven short pages on what every program must get right:
+<a href="essentials/keys.html">keys</a>, <a href="essentials/open-and-close.html">opening and closing</a>,
+<a href="essentials/event-kinds.html">event kinds</a>, <a href="essentials/projections.html">projections</a>,
+<a href="essentials/concurrency.html">concurrent writers</a>, <a href="essentials/errors.html">errors</a> and
+<a href="essentials/backups.html">backups</a>.</li>
+<li><strong>The samples.</strong> Twenty-two small programs, each showing one feature, and two games.
+<a href="samples.html">A guide to the samples</a> says what each one teaches.</li>
+<li><strong>The API reference.</strong> Every public type, from its XML documentation: start at
+<a class="xref" href="../api/Metatron.Sqlite.SqliteEventStore.html">SqliteEventStore</a>.</li>
+</ul>
+
+</article>
+
+        <div class="contribution d-print-none">
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Metatron · <a href="https://opensource.org/license/mit">MIT License</a> · <a href="https://github.com/Architekt909/Metatron">GitHub</a> · made by <a href="https://jeffweinstein.net">Jeff Weinstein</a> · <a href="https://lockgroove.dev">lockgroove.dev</a> · <a href="https://imaginationcompiler.com">imaginationcompiler.com</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

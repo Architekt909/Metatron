@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>Class EventKindRegistry | Metatron </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Class EventKindRegistry | Metatron ">
+      
+      <meta name="description" content="Bidirectional map between stable kind strings and consumer CLR event types. This is the registry behind ADR-0002&#39;s serialization decision: polymorphism keyed by the stable kind, NOT [JsonDerivedType], so Metatron never has to know a consumer&#39;s event subtypes at compile time. Registration is one-time and rejects conflicting mappings. Event evolution (ADR-0010) rides on the same map: a retired kind keeps reading via , and  chains upgrade old shapes to the current one on read.">
+      <link rel="icon" href="../favicon.ico">
+      <link rel="stylesheet" href="../public/docfx.min.css">
+      <link rel="stylesheet" href="../public/main.css">
+      <meta name="docfx:navrel" content="../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../">
+      
+      
+      
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="ManagedReference">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../index.html">
+            <img id="logo" class="svg" src="../logo.svg" alt="Metatron">
+            Metatron
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="Metatron.Serialization.EventKindRegistry">
+
+
+
+  <h1 id="Metatron_Serialization_EventKindRegistry" data-uid="Metatron.Serialization.EventKindRegistry" class="text-break">
+    <span dir="auto">Class EventKindRegistry</span>
+  
+  </h1>
+
+  <div class="facts text-secondary">
+    <dl><dt>Namespace</dt><dd><a class="xref" href="Metatron.html">Metatron</a>.<a class="xref" href="Metatron.Serialization.html">Serialization</a></dd></dl>
+  <dl><dt>Assembly</dt><dd>Metatron.dll</dd></dl>
+  </div>
+
+  <div class="markdown summary"><p>Bidirectional map between stable <code>kind</code> strings and consumer CLR event types. This is the registry
+behind ADR-0002's serialization decision: polymorphism keyed by the stable kind, NOT
+<code>[JsonDerivedType]</code>, so Metatron never has to know a consumer's event subtypes at compile time.
+Registration is one-time and rejects conflicting mappings. Event evolution (ADR-0010) rides on the
+same map: a retired kind keeps reading via <a class="xref" href="Metatron.Serialization.EventKindRegistry.html#Metatron_Serialization_EventKindRegistry_RegisterRevision__1_System_String_">RegisterRevision&lt;TEvent&gt;(string)</a>, and
+<a class="xref" href="Metatron.Serialization.EventKindRegistry.html#Metatron_Serialization_EventKindRegistry_RegisterUpcaster__2_System_Func___0___1__">RegisterUpcaster&lt;TFrom, TTo&gt;(Func&lt;TFrom, TTo&gt;)</a> chains upgrade old shapes to the current one on read.</p>
+</div>
+  <div class="markdown conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public sealed class EventKindRegistry</code></pre>
+  </div>
+
+
+
+
+  <dl class="typelist inheritance">
+    <dt>Inheritance</dt>
+    <dd>
+      <div><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object">object</a></div>
+      <div><span class="xref">EventKindRegistry</span></div>
+    </dd>
+  </dl>
+
+
+
+  <dl class="typelist inheritedMembers">
+    <dt>Inherited Members</dt>
+    <dd>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.equals#system-object-equals(system-object)">object.Equals(object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.equals#system-object-equals(system-object-system-object)">object.Equals(object, object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.gethashcode">object.GetHashCode()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.gettype">object.GetType()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.referenceequals">object.ReferenceEquals(object, object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.tostring">object.ToString()</a>
+    </div>
+  </dd></dl>
+
+
+
+
+
+
+  <h2 class="section" id="methods">Methods
+</h2>
+
+
+  <a id="Metatron_Serialization_EventKindRegistry_Freeze_" data-uid="Metatron.Serialization.EventKindRegistry.Freeze*" data-overload></a>
+
+  <h3 id="Metatron_Serialization_EventKindRegistry_Freeze_System_Text_Json_JsonSerializerOptions_" data-uid="Metatron.Serialization.EventKindRegistry.Freeze(System.Text.Json.JsonSerializerOptions)">
+    <span dir="auto">Freeze(JsonSerializerOptions?)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Validates the upcaster chains (see <a class="xref" href="Metatron.Serialization.EventKindRegistry.html#Metatron_Serialization_EventKindRegistry_Validate">Validate()</a>) and returns an <b>immutable, thread-safe</b>
+<a class="xref" href="Metatron.Serialization.IEventSerializer.html">IEventSerializer</a> over a frozen snapshot of this registry (Metatron ADR-0034). This is the
+recommended way to obtain a serializer for production: it makes the opt-in
+<a class="xref" href="Metatron.Serialization.EventKindRegistry.html#Metatron_Serialization_EventKindRegistry_Validate">Validate()</a> step mandatory (a half-wired chain fails loudly here, not as corrupt reads later)
+and the returned serializer cannot be affected by later registration on this registry, nor corrupted by
+concurrent reads — unlike a plain <a class="xref" href="Metatron.Serialization.EventSerializer.html">EventSerializer</a>, which reads this registry live and so
+must not be mutated once shared across threads. Wire the registry fully, then freeze once at startup.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public IEventSerializer Freeze(JsonSerializerOptions? options = null)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>options</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.text.json.jsonserializeroptions">JsonSerializerOptions</a></dt>
+    <dd><p>Optional JSON options for the serializer (e.g. a source-generated
+<code>TypeInfoResolver</code> for trimmed/AOT consumers); defaults to <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.text.json.jsonserializerdefaults#system-text-json-jsonserializerdefaults-general">General</a>. The
+serializer keeps a copy, so a change made to <code class="paramref">options</code> after this call does not reach it.</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Metatron.Serialization.IEventSerializer.html">IEventSerializer</a></dt>
+    <dd><p>A validated, immutable, thread-safe serializer over a snapshot of this registry.</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.invalidoperationexception">InvalidOperationException</a></dt>
+    <dd><p>An upcaster chain dead-ends at a non-current type — the
+message names the missing edge (same diagnostic as <a class="xref" href="Metatron.Serialization.EventKindRegistry.html#Metatron_Serialization_EventKindRegistry_Validate">Validate()</a>).</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></dt>
+    <dd><p>A <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.text.json.serialization.jsonserializercontext">JsonSerializerContext</a> in the
+<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.text.json.jsonserializeroptions.typeinforesolverchain">TypeInfoResolverChain</a> of <code class="paramref">options</code>, or in a combined resolver
+it holds, has a <code>[JsonSerializable]</code> type that resolves to <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.text.json.serialization.jsonsourcegenerationmode#system-text-json-serialization-jsonsourcegenerationmode-serialization">Serialization</a>.</p>
+</dd>
+  </dl>
+
+
+
+  <a id="Metatron_Serialization_EventKindRegistry_Freeze_" data-uid="Metatron.Serialization.EventKindRegistry.Freeze*" data-overload></a>
+
+  <h3 id="Metatron_Serialization_EventKindRegistry_Freeze_System_Text_Json_Serialization_JsonSerializerContext_" data-uid="Metatron.Serialization.EventKindRegistry.Freeze(System.Text.Json.Serialization.JsonSerializerContext)">
+    <span dir="auto">Freeze(JsonSerializerContext)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>The first-class trim/AOT-safe freeze (Metatron ADR-0055): validates the upcaster chains (<a class="xref" href="Metatron.Serialization.EventKindRegistry.html#Metatron_Serialization_EventKindRegistry_Validate">Validate()</a>)
+AND that the source-generated <code class="paramref">context</code> covers every registered kind, then returns the
+validated, immutable, thread-safe serializer with payload (de)serialization resolved through
+<code class="paramref">context</code> instead of runtime reflection. This is the path a trimmed / NativeAOT / IL2CPP
+consumer uses: wire the registry, then <code>Freeze(MyJsonContext.Default)</code>. It fails fast — a kind whose
+type the context does not cover throws here (naming the kind→type), turning a runtime
+<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.notsupportedexception">NotSupportedException</a> on the first read of that kind in a trimmed binary into a clear
+startup error. The reflective <a class="xref" href="Metatron.Serialization.EventSerializer.html">EventSerializer</a> / <a class="xref" href="Metatron.Serialization.EventKindRegistry.html#Metatron_Serialization_EventKindRegistry_Freeze_System_Text_Json_JsonSerializerOptions_">Freeze(JsonSerializerOptions?)</a>
+path remains the non-AOT fallback for consumers that ship no context.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public IEventSerializer Freeze(JsonSerializerContext context)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>context</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.text.json.serialization.jsonserializercontext">JsonSerializerContext</a></dt>
+    <dd><p>The source-generated <code>JsonSerializerContext</code> covering every registered event
+type — each current kind and every <a class="xref" href="Metatron.Serialization.EventKindRegistry.html#Metatron_Serialization_EventKindRegistry_RegisterRevision__1_System_String_">RegisterRevision&lt;TEvent&gt;(string)</a> revision type (ADR-0010).</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Metatron.Serialization.IEventSerializer.html">IEventSerializer</a></dt>
+    <dd><p>A validated, immutable, thread-safe serializer resolving payloads via <code class="paramref">context</code>.</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+  <h4 class="section" id="Metatron_Serialization_EventKindRegistry_Freeze_System_Text_Json_Serialization_JsonSerializerContext__remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>The serializer uses the options <a class="xref" href="Metatron.Serialization.EventKindRegistry.html#Metatron_Serialization_EventKindRegistry_Freeze_System_Text_Json_JsonSerializerOptions_">Freeze(JsonSerializerOptions?)</a> uses by default
+(<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.text.json.jsonserializerdefaults#system-text-json-jsonserializerdefaults-general">General</a>) with <code class="paramref">context</code> as their type-info resolver. The
+context must have default options: a type it generates in Metadata mode takes the context's own options, so a
+setting there could change the bytes written or the values read back. A context whose
+<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.text.json.serialization.jsonserializercontext.options">Options</a> differ from the default options in any setting that reaches the bytes
+(a naming policy, a dictionary key policy, number handling, reference handling, converters and the like), or that
+sets <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.text.json.serialization.jsonsourcegenerationoptionsattribute.usestringenumconverter">UseStringEnumConverter</a> to true, is refused. Name a property
+with <code>[JsonPropertyName]</code>, and put <code>[JsonConverter]</code> on an enum or converted type or property,
+instead.</p>
+</div>
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
+    <dd><p><code class="paramref">context</code> is null.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.invalidoperationexception">InvalidOperationException</a></dt>
+    <dd><p>The context does not cover a registered kind, or an upcaster
+chain dead-ends at a non-current type (see <a class="xref" href="Metatron.Serialization.EventKindRegistry.html#Metatron_Serialization_EventKindRegistry_Validate">Validate()</a>).</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></dt>
+    <dd><p>The context, or a base type of it, sets
+<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.text.json.serialization.jsonsourcegenerationoptionsattribute.usestringenumconverter">UseStringEnumConverter</a> to true; its
+<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.text.json.serialization.jsonserializercontext.options">Options</a> differ from the default options in a setting that reaches the bytes,
+<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.text.json.jsonserializeroptions.converters">Converters</a> included, whether set by
+<code>[JsonSourceGenerationOptions]</code> or by the options it was built with; or one of its <code>[JsonSerializable]</code>
+types resolves to <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.text.json.serialization.jsonsourcegenerationmode#system-text-json-serialization-jsonsourcegenerationmode-serialization">Serialization</a>. The coverage check runs first.</p>
+</dd>
+  </dl>
+
+
+
+  <a id="Metatron_Serialization_EventKindRegistry_Register_" data-uid="Metatron.Serialization.EventKindRegistry.Register*" data-overload></a>
+
+  <h3 id="Metatron_Serialization_EventKindRegistry_Register__1_System_String_" data-uid="Metatron.Serialization.EventKindRegistry.Register``1(System.String)">
+    <span dir="auto">Register&lt;TEvent&gt;(string)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Registers <code class="typeparamref">TEvent</code> under the stable <code class="paramref">kind</code>.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public EventKindRegistry Register&lt;TEvent&gt;(string kind) where TEvent : IEvent</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>kind</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Metatron.Serialization.EventKindRegistry.html">EventKindRegistry</a></dt>
+    <dd><p>This registry, for chaining.</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Type Parameters</h4>
+  <dl class="parameters">
+    <dt><code>TEvent</code></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></dt>
+    <dd><p><code class="paramref">kind</code> is null or empty, or a different mapping
+already exists for the kind or the type. A whitespace-only kind registers, but no writer accepts it, so it
+can never be appended.</p>
+</dd>
+  </dl>
+
+
+
+  <a id="Metatron_Serialization_EventKindRegistry_RegisterCurrent_" data-uid="Metatron.Serialization.EventKindRegistry.RegisterCurrent*" data-overload></a>
+
+  <h3 id="Metatron_Serialization_EventKindRegistry_RegisterCurrent__1_System_String_" data-uid="Metatron.Serialization.EventKindRegistry.RegisterCurrent``1(System.String)">
+    <span dir="auto">RegisterCurrent&lt;TEvent&gt;(string)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Registers <code class="typeparamref">TEvent</code> as the <b>current</b> type for <code class="paramref">kind</code> — the shape
+appends write and the final shape reads produce (Metatron ADR-0010). Identical to
+<a class="xref" href="Metatron.Serialization.EventKindRegistry.html#Metatron_Serialization_EventKindRegistry_Register__1_System_String_">Register&lt;TEvent&gt;(string)</a>; the explicit name pairs with <a class="xref" href="Metatron.Serialization.EventKindRegistry.html#Metatron_Serialization_EventKindRegistry_RegisterRevision__1_System_String_">RegisterRevision&lt;TEvent&gt;(string)</a>
+when a kind has history, and matches the migration path of consumers with existing registries.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public EventKindRegistry RegisterCurrent&lt;TEvent&gt;(string kind) where TEvent : IEvent</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>kind</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Metatron.Serialization.EventKindRegistry.html">EventKindRegistry</a></dt>
+    <dd><p>This registry, for chaining.</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Type Parameters</h4>
+  <dl class="parameters">
+    <dt><code>TEvent</code></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+  <a id="Metatron_Serialization_EventKindRegistry_RegisterRevision_" data-uid="Metatron.Serialization.EventKindRegistry.RegisterRevision*" data-overload></a>
+
+  <h3 id="Metatron_Serialization_EventKindRegistry_RegisterRevision__1_System_String_" data-uid="Metatron.Serialization.EventKindRegistry.RegisterRevision``1(System.String)">
+    <span dir="auto">RegisterRevision&lt;TEvent&gt;(string)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Registers <code class="typeparamref">TEvent</code> as a <b>historical</b> revision: the deserialization target for
+<code class="paramref">kind</code>, a retired kind string (published kinds are forever — an evolved shape gets a
+new suffixed kind and the old one keeps reading; Metatron ADR-0001/ADR-0010). Read-only: no reverse
+mapping is added, so serializing or appending a revision instance fails loudly instead of silently
+resurrecting a retired kind. Pair with <a class="xref" href="Metatron.Serialization.EventKindRegistry.html#Metatron_Serialization_EventKindRegistry_RegisterUpcaster__2_System_Func___0___1__">RegisterUpcaster&lt;TFrom, TTo&gt;(Func&lt;TFrom, TTo&gt;)</a> so reads surface the
+current shape.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public EventKindRegistry RegisterRevision&lt;TEvent&gt;(string kind) where TEvent : IEvent</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>kind</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Metatron.Serialization.EventKindRegistry.html">EventKindRegistry</a></dt>
+    <dd><p>This registry, for chaining.</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Type Parameters</h4>
+  <dl class="parameters">
+    <dt><code>TEvent</code></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></dt>
+    <dd><p><code class="paramref">kind</code> is null or empty, or a different type is
+already registered for the kind.</p>
+</dd>
+  </dl>
+
+
+
+  <a id="Metatron_Serialization_EventKindRegistry_RegisterUpcaster_" data-uid="Metatron.Serialization.EventKindRegistry.RegisterUpcaster*" data-overload></a>
+
+  <h3 id="Metatron_Serialization_EventKindRegistry_RegisterUpcaster__2_System_Func___0___1__" data-uid="Metatron.Serialization.EventKindRegistry.RegisterUpcaster``2(System.Func{``0,``1})">
+    <span dir="auto">RegisterUpcaster&lt;TFrom, TTo&gt;(Func&lt;TFrom, TTo&gt;)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Registers a pure converter that upgrades <code class="typeparamref">TFrom</code> events to
+<code class="typeparamref">TTo</code> on read (Metatron ADR-0010). Converters chain automatically
+(oldest shape → … → current) after deserialization; stored payloads are never rewritten by this
+mechanism (rewrites stay behind the ADR-0007 maintenance door). A source type takes one upcaster: a
+second one from it, a self-mapping and a cycle are rejected at registration. The converter must be deterministic:
+replay through upcasters is part of the replay-oracle surface.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public EventKindRegistry RegisterUpcaster&lt;TFrom, TTo&gt;(Func&lt;TFrom, TTo&gt; upcaster) where TFrom : IEvent where TTo : IEvent</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>upcaster</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.func-2">Func</a>&lt;TFrom, TTo&gt;</dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Metatron.Serialization.EventKindRegistry.html">EventKindRegistry</a></dt>
+    <dd><p>This registry, for chaining.</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Type Parameters</h4>
+  <dl class="parameters">
+    <dt><code>TFrom</code></dt>
+    <dd></dd>
+    <dt><code>TTo</code></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
+    <dd><p><code class="paramref">upcaster</code> is null.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></dt>
+    <dd><p>The mapping is a self-mapping, <code class="typeparamref">TFrom</code> already has an
+upcaster (whatever its target), or the mapping would create a cycle. A refused call leaves the registry unchanged.</p>
+</dd>
+  </dl>
+
+
+
+  <a id="Metatron_Serialization_EventKindRegistry_TryGetKind_" data-uid="Metatron.Serialization.EventKindRegistry.TryGetKind*" data-overload></a>
+
+  <h3 id="Metatron_Serialization_EventKindRegistry_TryGetKind_System_Type_System_String__" data-uid="Metatron.Serialization.EventKindRegistry.TryGetKind(System.Type,System.String@)">
+    <span dir="auto">TryGetKind(Type, out string?)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Looks up the stable kind registered for <code class="paramref">type</code>.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public bool TryGetKind(Type type, out string? kind)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>type</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.type">Type</a></dt>
+    <dd></dd>
+    <dt><code>kind</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Metatron_Serialization_EventKindRegistry_TryGetType_" data-uid="Metatron.Serialization.EventKindRegistry.TryGetType*" data-overload></a>
+
+  <h3 id="Metatron_Serialization_EventKindRegistry_TryGetType_System_String_System_Type__" data-uid="Metatron.Serialization.EventKindRegistry.TryGetType(System.String,System.Type@)">
+    <span dir="auto">TryGetType(string, out Type?)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Looks up the CLR type registered for <code class="paramref">kind</code>.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public bool TryGetType(string kind, out Type? type)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>kind</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+    <dt><code>type</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.type">Type</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Metatron_Serialization_EventKindRegistry_Validate_" data-uid="Metatron.Serialization.EventKindRegistry.Validate*" data-overload></a>
+
+  <h3 id="Metatron_Serialization_EventKindRegistry_Validate" data-uid="Metatron.Serialization.EventKindRegistry.Validate">
+    <span dir="auto">Validate()</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Verifies that every registered event type can reach a <b>current</b> type (an append target registered via
+<a class="xref" href="Metatron.Serialization.EventKindRegistry.html#Metatron_Serialization_EventKindRegistry_Register__1_System_String_">Register&lt;TEvent&gt;(string)</a>/<a class="xref" href="Metatron.Serialization.EventKindRegistry.html#Metatron_Serialization_EventKindRegistry_RegisterCurrent__1_System_String_">RegisterCurrent&lt;TEvent&gt;(string)</a>) by following the upcaster chain
+(Metatron ADR-0010). Catches the silent-dead-end bug: registering a <a class="xref" href="Metatron.Serialization.EventKindRegistry.html#Metatron_Serialization_EventKindRegistry_RegisterRevision__1_System_String_">RegisterRevision&lt;TEvent&gt;(string)</a>
+and a partial upcaster chain but forgetting a middle link leaves the read-time upcaster chain stopping
+at an intermediate shape — wrong type, no error. Call this once after wiring the registry (e.g. at
+startup) so a missing link fails loudly then, not as corrupt reads later. A registry with no revisions
+or upcasters always passes (every type is its own current terminal).</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public void Validate()</code></pre>
+  </div>
+
+
+
+
+
+
+
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.invalidoperationexception">InvalidOperationException</a></dt>
+    <dd><p>Some registered type's upcaster chain dead-ends at a
+non-current type — the message names that dead-end type and the chain origin so the missing
+<code>RegisterUpcaster</code> link is obvious.</p>
+</dd>
+  </dl>
+
+
+
+
+</article>
+
+        <div class="contribution d-print-none">
+        </div>
+
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Metatron · <a href="https://opensource.org/license/mit">MIT License</a> · <a href="https://github.com/Architekt909/Metatron">GitHub</a> · made by <a href="https://jeffweinstein.net">Jeff Weinstein</a> · <a href="https://lockgroove.dev">lockgroove.dev</a> · <a href="https://imaginationcompiler.com">imaginationcompiler.com</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

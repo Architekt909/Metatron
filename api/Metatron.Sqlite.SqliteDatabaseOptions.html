@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>Class SqliteDatabaseOptions | Metatron </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Class SqliteDatabaseOptions | Metatron ">
+      
+      <meta name="description" content="Configuration for opening a Metatron SQLite database (Metatron ADR-0001).">
+      <link rel="icon" href="../favicon.ico">
+      <link rel="stylesheet" href="../public/docfx.min.css">
+      <link rel="stylesheet" href="../public/main.css">
+      <meta name="docfx:navrel" content="../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../">
+      
+      
+      
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="ManagedReference">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../index.html">
+            <img id="logo" class="svg" src="../logo.svg" alt="Metatron">
+            Metatron
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="Metatron.Sqlite.SqliteDatabaseOptions">
+
+
+
+  <h1 id="Metatron_Sqlite_SqliteDatabaseOptions" data-uid="Metatron.Sqlite.SqliteDatabaseOptions" class="text-break">
+    <span dir="auto">Class SqliteDatabaseOptions</span>
+  
+  </h1>
+
+  <div class="facts text-secondary">
+    <dl><dt>Namespace</dt><dd><a class="xref" href="Metatron.html">Metatron</a>.<a class="xref" href="Metatron.Sqlite.html">Sqlite</a></dd></dl>
+  <dl><dt>Assembly</dt><dd>Metatron.Sqlite.dll</dd></dl>
+  </div>
+
+  <div class="markdown summary"><p>Configuration for opening a Metatron SQLite database (Metatron ADR-0001).</p>
+</div>
+  <div class="markdown conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public sealed class SqliteDatabaseOptions</code></pre>
+  </div>
+
+
+
+
+  <dl class="typelist inheritance">
+    <dt>Inheritance</dt>
+    <dd>
+      <div><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object">object</a></div>
+      <div><span class="xref">SqliteDatabaseOptions</span></div>
+    </dd>
+  </dl>
+
+
+
+  <dl class="typelist inheritedMembers">
+    <dt>Inherited Members</dt>
+    <dd>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.equals#system-object-equals(system-object)">object.Equals(object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.equals#system-object-equals(system-object-system-object)">object.Equals(object, object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.gethashcode">object.GetHashCode()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.gettype">object.GetType()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.referenceequals">object.ReferenceEquals(object, object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.tostring">object.ToString()</a>
+    </div>
+  </dd></dl>
+
+
+
+
+
+
+  <h2 class="section" id="properties">Properties
+</h2>
+
+
+  <a id="Metatron_Sqlite_SqliteDatabaseOptions_AllowUnencryptedAtRest_" data-uid="Metatron.Sqlite.SqliteDatabaseOptions.AllowUnencryptedAtRest*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_SqliteDatabaseOptions_AllowUnencryptedAtRest" data-uid="Metatron.Sqlite.SqliteDatabaseOptions.AllowUnencryptedAtRest">
+    <span dir="auto">AllowUnencryptedAtRest</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Explicit opt-in to a plaintext file-backed ledger (ADR-0035). Metatron is headlined &quot;encrypted at rest&quot;,
+so opening a real file (a <a class="xref" href="Metatron.Sqlite.SqliteDatabaseOptions.html#Metatron_Sqlite_SqliteDatabaseOptions_DataSource">DataSource</a> path, not <code>:memory:</code>) with no <a class="xref" href="Metatron.Sqlite.SqliteDatabaseOptions.html#Metatron_Sqlite_SqliteDatabaseOptions_Password">Password</a>
+or <a class="xref" href="Metatron.Sqlite.SqliteDatabaseOptions.html#Metatron_Sqlite_SqliteDatabaseOptions_RawKey">RawKey</a>
+and this left <code>false</code> (the default) fails closed at construction rather than silently writing every
+event in the clear. Set it to <code>true</code> to acknowledge you want an unencrypted file on disk — appropriate
+only for non-sensitive, rebuildable, or throwaway data; anyone with read access to the file then sees every
+payload. An <code>:memory:</code> store is exempt (it never persists, so there is nothing at rest to expose).</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public bool AllowUnencryptedAtRest { get; init; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <a id="Metatron_Sqlite_SqliteDatabaseOptions_AllowWalOnNetworkFilesystem_" data-uid="Metatron.Sqlite.SqliteDatabaseOptions.AllowWalOnNetworkFilesystem*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_SqliteDatabaseOptions_AllowWalOnNetworkFilesystem" data-uid="Metatron.Sqlite.SqliteDatabaseOptions.AllowWalOnNetworkFilesystem">
+    <span dir="auto">AllowWalOnNetworkFilesystem</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>When <code>false</code> (the default), opening with <a class="xref" href="Metatron.Sqlite.SqliteDatabaseOptions.html#Metatron_Sqlite_SqliteDatabaseOptions_JournalMode">JournalMode</a> = <a class="xref" href="Metatron.Sqlite.SqliteJournalMode.html#Metatron_Sqlite_SqliteJournalMode_Wal">Wal</a>
+on a path detected to be on a network filesystem (SMB/CIFS/NFS) is refused with a typed, actionable error —
+SQLite's WAL is unsafe there and can silently corrupt the log. Set <code>true</code> to opt out of the refusal and
+proceed anyway (a hard warning is emitted via <a class="xref" href="Metatron.Sqlite.SqliteDatabaseOptions.html#Metatron_Sqlite_SqliteDatabaseOptions_LogSink">LogSink</a> if one is set). Prefer switching to
+<a class="xref" href="Metatron.Sqlite.SqliteJournalMode.html#Metatron_Sqlite_SqliteJournalMode_Truncate">Truncate</a> + <a class="xref" href="Metatron.Sqlite.SqliteLockingMode.html#Metatron_Sqlite_SqliteLockingMode_Exclusive">Exclusive</a> over opting out.
+Detection is best-effort (managed <code>DriveInfo</code>) and fails open, so it never blocks a local store.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public bool AllowWalOnNetworkFilesystem { get; init; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <a id="Metatron_Sqlite_SqliteDatabaseOptions_BusyTimeoutMs_" data-uid="Metatron.Sqlite.SqliteDatabaseOptions.BusyTimeoutMs*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_SqliteDatabaseOptions_BusyTimeoutMs" data-uid="Metatron.Sqlite.SqliteDatabaseOptions.BusyTimeoutMs">
+    <span dir="auto">BusyTimeoutMs</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>The <code>PRAGMA busy_timeout</code> (milliseconds) applied to every opened connection — how long SQLite's native
+busy handler waits for a held lock before giving up under cross-process / cross-connection contention
+(default 30000 = 30 s, matching Microsoft.Data.Sqlite's own command-timeout retry budget, so the behavior
+is pinned explicitly rather than left to the driver's implicit retry). Lower it for an interactive consumer
+that prefers to fail fast under contention. Note that <code>0</code> only disables SQLite's native busy wait;
+Microsoft.Data.Sqlite also retries a busy command in managed code up to the connection's command timeout
+(30 s by default), so the effective total wait under contention is bounded by that, not by this alone.
+A terminal contention failure (the lock stays held past this budget) is translated to a typed,
+retryable <a class="xref" href="Metatron.StoreBusyException.html">StoreBusyException</a> with an actionable message — distinct from a corruption
+error — rather than leaking SQLite's raw &quot;database is locked&quot; error (the elegant-error contract,
+ADR-0062). Must be non-negative.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public int BusyTimeoutMs { get; init; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <a id="Metatron_Sqlite_SqliteDatabaseOptions_DataKeyCacheCapacity_" data-uid="Metatron.Sqlite.SqliteDatabaseOptions.DataKeyCacheCapacity*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_SqliteDatabaseOptions_DataKeyCacheCapacity" data-uid="Metatron.Sqlite.SqliteDatabaseOptions.DataKeyCacheCapacity">
+    <span dir="auto">DataKeyCacheCapacity</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>The maximum number of unwrapped per-stream data keys held in memory (Metatron ADR-0067) — the bound on
+the LRU cache that keeps the crypto-shredding read path from unwrapping a key per row. A store touching
+more than this many distinct scopes (stream ids) evicts the least-recently-used key, zeroing its bytes
+(ADR-0038 hygiene), so a high-cardinality store stays memory-bounded instead of accumulating keys until
+it runs out of memory. Default 1024 (the unwrapped keys are ~32 bytes each, so the ceiling is tens of
+KB of key material); raise it for a larger hot working set of concurrent streams, lower it to cap memory
+harder. Ignored unless payload encryption (a <code>payloadKeyProvider</code>) is configured. Must be positive.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public int DataKeyCacheCapacity { get; init; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <a id="Metatron_Sqlite_SqliteDatabaseOptions_DataSource_" data-uid="Metatron.Sqlite.SqliteDatabaseOptions.DataSource*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_SqliteDatabaseOptions_DataSource" data-uid="Metatron.Sqlite.SqliteDatabaseOptions.DataSource">
+    <span dir="auto">DataSource</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>The database file path (or <code>:memory:</code>).</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public required string DataSource { get; init; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <a id="Metatron_Sqlite_SqliteDatabaseOptions_FailClosedOnNetworkProbeError_" data-uid="Metatron.Sqlite.SqliteDatabaseOptions.FailClosedOnNetworkProbeError*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_SqliteDatabaseOptions_FailClosedOnNetworkProbeError" data-uid="Metatron.Sqlite.SqliteDatabaseOptions.FailClosedOnNetworkProbeError">
+    <span dir="auto">FailClosedOnNetworkProbeError</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>When <code>false</code> (the default), an indeterminate network-filesystem probe — one that errored, so the
+filesystem could be neither confirmed nor denied (an exotic / locked mount where <code>DriveInfo</code> throws,
+a path under no recognizable mount) — is treated as local and WAL is allowed (fail-open: a detection
+hiccup never blocks a local store). Set <code>true</code> to fail closed on that uncertainty instead: opening
+with <a class="xref" href="Metatron.Sqlite.SqliteDatabaseOptions.html#Metatron_Sqlite_SqliteDatabaseOptions_JournalMode">JournalMode</a> = <a class="xref" href="Metatron.Sqlite.SqliteJournalMode.html#Metatron_Sqlite_SqliteJournalMode_Wal">Wal</a> on an unprobeable path is refused
+with a typed, actionable error (Metatron ADR-0045), unless <a class="xref" href="Metatron.Sqlite.SqliteDatabaseOptions.html#Metatron_Sqlite_SqliteDatabaseOptions_AllowWalOnNetworkFilesystem">AllowWalOnNetworkFilesystem</a> also
+opts out. Use this on infrastructure where a path could plausibly be a network mount the managed probe
+can't classify (containers, exotic FUSE mounts) and a silently-corrupting WAL is unacceptable. A confirmed
+network filesystem is refused regardless of this flag; this only governs the uncertain case.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public bool FailClosedOnNetworkProbeError { get; init; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <a id="Metatron_Sqlite_SqliteDatabaseOptions_FullFsync_" data-uid="Metatron.Sqlite.SqliteDatabaseOptions.FullFsync*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_SqliteDatabaseOptions_FullFsync" data-uid="Metatron.Sqlite.SqliteDatabaseOptions.FullFsync">
+    <span dir="auto">FullFsync</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Whether to force a true physical flush at the durable <code>synchronous</code> levels via <code>PRAGMA
+fullfsync</code> (default <code>true</code>). This matters only on macOS: a plain <code>fsync()</code> there returns
+once data reaches the drive's write cache, not the platter — so without it an acknowledged <code>Append</code>
+at <a class="xref" href="Metatron.Sqlite.SqliteSynchronous.html#Metatron_Sqlite_SqliteSynchronous_Full">Full</a> is not truly power-loss-durable on a Mac. It maps to Apple's
+<code>F_FULLFSYNC</code> — a no-op on Linux/Windows, whose <code>fsync</code> is already a real flush — and only
+bites at the fsyncing levels (<a class="xref" href="Metatron.Sqlite.SqliteSynchronous.html#Metatron_Sqlite_SqliteSynchronous_Full">Full</a>/<a class="xref" href="Metatron.Sqlite.SqliteSynchronous.html#Metatron_Sqlite_SqliteSynchronous_Extra">Extra</a>).
+Turn it off only to trade macOS power-loss durability for append throughput on a rebuildable store.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public bool FullFsync { get; init; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <a id="Metatron_Sqlite_SqliteDatabaseOptions_JournalMode_" data-uid="Metatron.Sqlite.SqliteDatabaseOptions.JournalMode*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_SqliteDatabaseOptions_JournalMode" data-uid="Metatron.Sqlite.SqliteDatabaseOptions.JournalMode">
+    <span dir="auto">JournalMode</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>The <code>PRAGMA journal_mode</code> applied to every opened connection (default <a class="xref" href="Metatron.Sqlite.SqliteJournalMode.html#Metatron_Sqlite_SqliteJournalMode_Wal">Wal</a>).
+WAL is correct on a local disk; change it only where WAL is unsafe or unavailable — most importantly a
+network filesystem (see <a class="xref" href="Metatron.Sqlite.SqliteDatabaseOptions.html#Metatron_Sqlite_SqliteDatabaseOptions_AllowWalOnNetworkFilesystem">AllowWalOnNetworkFilesystem</a>), where the recommended profile is a single
+long-lived writer with <a class="xref" href="Metatron.Sqlite.SqliteDatabaseOptions.html#Metatron_Sqlite_SqliteDatabaseOptions_LockingMode">LockingMode</a> = <a class="xref" href="Metatron.Sqlite.SqliteLockingMode.html#Metatron_Sqlite_SqliteLockingMode_Exclusive">Exclusive</a> and
+<a class="xref" href="Metatron.Sqlite.SqliteJournalMode.html#Metatron_Sqlite_SqliteJournalMode_Truncate">Truncate</a>.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public SqliteJournalMode JournalMode { get; init; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Metatron.Sqlite.SqliteJournalMode.html">SqliteJournalMode</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <a id="Metatron_Sqlite_SqliteDatabaseOptions_LockingMode_" data-uid="Metatron.Sqlite.SqliteDatabaseOptions.LockingMode*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_SqliteDatabaseOptions_LockingMode" data-uid="Metatron.Sqlite.SqliteDatabaseOptions.LockingMode">
+    <span dir="auto">LockingMode</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>The <code>PRAGMA locking_mode</code> applied to every opened connection (default <a class="xref" href="Metatron.Sqlite.SqliteLockingMode.html#Metatron_Sqlite_SqliteLockingMode_Normal">Normal</a>).
+See <a class="xref" href="Metatron.Sqlite.SqliteLockingMode.html">SqliteLockingMode</a>; <a class="xref" href="Metatron.Sqlite.SqliteLockingMode.html#Metatron_Sqlite_SqliteLockingMode_Exclusive">Exclusive</a> suits a single long-lived
+writer on a network share.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public SqliteLockingMode LockingMode { get; init; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Metatron.Sqlite.SqliteLockingMode.html">SqliteLockingMode</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <a id="Metatron_Sqlite_SqliteDatabaseOptions_LogSink_" data-uid="Metatron.Sqlite.SqliteDatabaseOptions.LogSink*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_SqliteDatabaseOptions_LogSink" data-uid="Metatron.Sqlite.SqliteDatabaseOptions.LogSink">
+    <span dir="auto">LogSink</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Optional diagnostic sink (Metatron's <a class="xref" href="Metatron.ILogSink.html">ILogSink</a> port) for substrate-level warnings — currently
+the hard-warn emitted when <a class="xref" href="Metatron.Sqlite.SqliteDatabaseOptions.html#Metatron_Sqlite_SqliteDatabaseOptions_AllowWalOnNetworkFilesystem">AllowWalOnNetworkFilesystem</a> opts out of the network-filesystem WAL
+guard. Never used for domain events; purely diagnostic. <code>null</code> silences these warnings.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public ILogSink? LogSink { get; init; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Metatron.ILogSink.html">ILogSink</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <a id="Metatron_Sqlite_SqliteDatabaseOptions_MmapSize_" data-uid="Metatron.Sqlite.SqliteDatabaseOptions.MmapSize*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_SqliteDatabaseOptions_MmapSize" data-uid="Metatron.Sqlite.SqliteDatabaseOptions.MmapSize">
+    <span dir="auto">MmapSize</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Optional <code>PRAGMA mmap_size</code> (bytes of the database to memory-map) applied to every opened connection.
+<code>null</code> (the default) leaves SQLite's own default in place; <code>0</code> disables memory-mapping; a positive
+value caps the mapped region. Memory-mapping can speed up read-heavy workloads; it has no benefit on a
+network filesystem and is best left unset there.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public long? MmapSize { get; init; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a>?</dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <a id="Metatron_Sqlite_SqliteDatabaseOptions_NeverMintKeys_" data-uid="Metatron.Sqlite.SqliteDatabaseOptions.NeverMintKeys*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_SqliteDatabaseOptions_NeverMintKeys" data-uid="Metatron.Sqlite.SqliteDatabaseOptions.NeverMintKeys">
+    <span dir="auto">NeverMintKeys</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>When <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/bool">true</a>, a <a class="xref" href="Metatron.Sqlite.SqliteEventStore.html">SqliteEventStore</a> opened with these options never creates a key
+(Metatron ADR-0100). Every key the open and every later read or write needs (the chain key, the payload master
+key, each per-scope key-encryption key) must already exist, and is fetched with
+<a class="xref" href="Metatron.IKeyLookup.html#Metatron_IKeyLookup_TryGetKey_System_String_System_Int32_System_Byte____">TryGetKey(string, int, out byte[]?)</a>. A key that does not exist throws a <a class="xref" href="Metatron.Sqlite.StoreKeyMissingException.html">StoreKeyMissingException</a> naming
+it and the store, with nothing created. For a reader of another machine's or another user's log, so that opening it
+cannot leave a junk key behind.</p>
+<p>
+A key provider that cannot look up a key (not an <a class="xref" href="Metatron.IKeyLookup.html">IKeyLookup</a>, or <a class="xref" href="Metatron.IKeyLookup.html#Metatron_IKeyLookup_CanLookUp">CanLookUp</a> is
+false) is refused at open with an <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.invalidoperationexception">InvalidOperationException</a>, never silently downgraded to minting. The
+option does not cover <a class="xref" href="Metatron.Sqlite.SqliteDatabaseOptions.html#Metatron_Sqlite_SqliteDatabaseOptions_Password">Password</a>: the database key is derived by the consumer before the store is
+built, so a store option cannot stop that mint. Use <a class="xref" href="Metatron.Sqlite.SqliteDatabaseKey.html#Metatron_Sqlite_SqliteDatabaseKey_GetExistingPassword_Metatron_IKeyProvider_System_String_System_String_System_Int32_">GetExistingPassword(IKeyProvider, string, string, int)</a> to derive it
+from an existing key instead. An offline re-key is not affected; it mints the new keys it was asked for.
+</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public bool NeverMintKeys { get; init; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <a id="Metatron_Sqlite_SqliteDatabaseOptions_OnConnectionOpened_" data-uid="Metatron.Sqlite.SqliteDatabaseOptions.OnConnectionOpened*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_SqliteDatabaseOptions_OnConnectionOpened" data-uid="Metatron.Sqlite.SqliteDatabaseOptions.OnConnectionOpened">
+    <span dir="auto">OnConnectionOpened</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>The extension-load hook (Metatron ADR-0001): invoked on every connection the factory opens, after the
+configured pragmas are applied, whatever the journal mode and whether or not the database is keyed — pooled
+re-opens included, so it must be idempotent per connection. A consumer uses it to <code>EnableExtensions</code> +
+<code>LoadExtension</code> any SQLite extension it needs, or to run any other per-connection setup. The extension
+itself is not Metatron's concern. A store without a <a class="xref" href="Metatron.Sqlite.SqliteDatabaseOptions.html#Metatron_Sqlite_SqliteDatabaseOptions_Password">Password</a> or <a class="xref" href="Metatron.Sqlite.SqliteDatabaseOptions.html#Metatron_Sqlite_SqliteDatabaseOptions_RawKey">RawKey</a> opens its connections through
+SQLite's own file layer, which has no encryption (ADR-0096): on such a connection <code>PRAGMA key</code> fails, and a
+database the hook <code>ATTACH</code>es cannot be keyed unless its URI names SQLite3MultipleCiphers' layer
+(<code>vfs=multipleciphers-win32</code>, or <code>-unix</code>). The hook must not write to the database or checkpoint it: a
+write or checkpoint on a connection <a class="xref" href="Metatron.Sqlite.SqliteEventStore.html#Metatron_Sqlite_SqliteEventStore_RestoreFromArchiveAsync_Metatron_Sqlite_SqliteDatabaseOptions_System_Threading_CancellationToken_">RestoreFromArchiveAsync(SqliteDatabaseOptions, CancellationToken)</a> opens can make that
+restore's check of the replicated frames wrong.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public Action&lt;SqliteConnection&gt;? OnConnectionOpened { get; init; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.action-1">Action</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/microsoft.data.sqlite.sqliteconnection">SqliteConnection</a>&gt;</dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <a id="Metatron_Sqlite_SqliteDatabaseOptions_Password_" data-uid="Metatron.Sqlite.SqliteDatabaseOptions.Password*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_SqliteDatabaseOptions_Password" data-uid="Metatron.Sqlite.SqliteDatabaseOptions.Password">
+    <span dir="auto">Password</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>The encryption passphrase. When set, it is supplied via the <code>Password</code> connection keyword so the
+bundle encrypts the file at rest. <code>null</code>/empty opens an unencrypted database
+(refused for a file-backed store unless <a class="xref" href="Metatron.Sqlite.SqliteDatabaseOptions.html#Metatron_Sqlite_SqliteDatabaseOptions_AllowUnencryptedAtRest">AllowUnencryptedAtRest</a> is set — ADR-0035).</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public string? Password { get; init; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <a id="Metatron_Sqlite_SqliteDatabaseOptions_Pooling_" data-uid="Metatron.Sqlite.SqliteDatabaseOptions.Pooling*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_SqliteDatabaseOptions_Pooling" data-uid="Metatron.Sqlite.SqliteDatabaseOptions.Pooling">
+    <span dir="auto">Pooling</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Whether to use Microsoft.Data.Sqlite connection pooling. Tests disable it to unlock temp files.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public bool Pooling { get; init; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <a id="Metatron_Sqlite_SqliteDatabaseOptions_RawKey_" data-uid="Metatron.Sqlite.SqliteDatabaseOptions.RawKey*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_SqliteDatabaseOptions_RawKey" data-uid="Metatron.Sqlite.SqliteDatabaseOptions.RawKey">
+    <span dir="auto">RawKey</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>The file's encryption key as a raw 256-bit value, used directly as the ChaCha20 cipher key with no key derivation
+(Metatron ADR-0102). Use it only when the key is already uniformly random, for example 32 bytes from an
+<a class="xref" href="Metatron.IKeyProvider.html">IKeyProvider</a>; a passphrase needs the derivation <a class="xref" href="Metatron.Sqlite.SqliteDatabaseOptions.html#Metatron_Sqlite_SqliteDatabaseOptions_Password">Password</a> performs. It skips the PBKDF2
+cost of every connection open.</p>
+<p>
+Must be exactly 32 bytes and cannot be combined with a non-empty <a class="xref" href="Metatron.Sqlite.SqliteDatabaseOptions.html#Metatron_Sqlite_SqliteDatabaseOptions_Password">Password</a>: either is refused with an
+<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a> before any file is touched. The value is copied into the factory and passed to
+SQLite only through its native keying call, so it never reaches a connection string, a <code>PRAGMA</code> or a trace.
+The factory's copy is zeroed when the last store built on it closes or fails to open (ADR-0038), so that factory
+cannot open again: build a new one. A factory used directly, without a store, is zeroed by
+<a class="xref" href="Metatron.Sqlite.SqliteConnectionFactory.html#Metatron_Sqlite_SqliteConnectionFactory_ZeroRawKey">ZeroRawKey()</a>. This array stays the caller's to zero.
+</p>
+<p>
+A raw-key store never uses connection pooling, whatever <a class="xref" href="Metatron.Sqlite.SqliteDatabaseOptions.html#Metatron_Sqlite_SqliteDatabaseOptions_Pooling">Pooling</a> says: the pool is keyed on the
+connection string, which never holds this key, so a pooled connection would serve another raw key's caller.
+A log created with a <a class="xref" href="Metatron.Sqlite.SqliteDatabaseOptions.html#Metatron_Sqlite_SqliteDatabaseOptions_Password">Password</a> does not open with a raw key: migrate it first with
+<a class="xref" href="Metatron.Sqlite.SqliteEventStore.html#Metatron_Sqlite_SqliteEventStore_MigrateToRawKeyAsync_Metatron_Sqlite_SqliteDatabaseOptions_System_ReadOnlyMemory_System_Byte__System_Threading_CancellationToken_">MigrateToRawKeyAsync(SqliteDatabaseOptions, ReadOnlyMemory&lt;byte&gt;, CancellationToken)</a>.
+</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public ReadOnlyMemory&lt;byte&gt;? RawKey { get; init; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.readonlymemory-1">ReadOnlyMemory</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.byte">byte</a>&gt;?</dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <a id="Metatron_Sqlite_SqliteDatabaseOptions_ReadOnly_" data-uid="Metatron.Sqlite.SqliteDatabaseOptions.ReadOnly*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_SqliteDatabaseOptions_ReadOnly" data-uid="Metatron.Sqlite.SqliteDatabaseOptions.ReadOnly">
+    <span dir="auto">ReadOnly</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Opens the store to read an existing log and change nothing (Metatron ADR-0101). Every connection is opened read-only
+(<code>SQLITE_OPEN_READONLY</code>), schema migrations and head-anchor adoption are skipped, checkpoints are off, a path
+that does not exist fails instead of being created, and <a class="xref" href="Metatron.Sqlite.SqliteDatabaseOptions.html#Metatron_Sqlite_SqliteDatabaseOptions_NeverMintKeys">NeverMintKeys</a> is implied.</p>
+<p>
+Every write throws <a class="xref" href="Metatron.Sqlite.StoreReadOnlyException.html">StoreReadOnlyException</a>: appends, the <a class="xref" href="Metatron.Sqlite.SqliteEventStore.html#Metatron_Sqlite_SqliteEventStore_Maintenance">Maintenance</a> door
+(<code>ArchiveSegment</code> included, because it writes a file), snapshot and checkpoint writes,
+<a class="xref" href="Metatron.Sqlite.SqliteTransactionalProjectionPump.html">SqliteTransactionalProjectionPump</a>, and <a class="xref" href="Metatron.Sqlite.SqliteEventStore.html#Metatron_Sqlite_SqliteEventStore_RekeyAsync_Metatron_Sqlite_SqliteRekeyRequest_Metatron_IClock_Metatron_IIdGenerator_System_Threading_CancellationToken_">RekeyAsync(SqliteRekeyRequest, IClock, IIdGenerator, CancellationToken)</a> and
+<a class="xref" href="Metatron.Sqlite.SqliteEventStore.html#Metatron_Sqlite_SqliteEventStore_RestoreFromArchiveAsync_Metatron_Sqlite_SqliteDatabaseOptions_System_Threading_CancellationToken_">RestoreFromArchiveAsync(SqliteDatabaseOptions, CancellationToken)</a> when these options are passed to them. A log whose schema
+is not exactly the one this release reads throws <a class="xref" href="Metatron.Sqlite.StoreSchemaVersionException.html">StoreSchemaVersionException</a> and is not upgraded.
+</p>
+<p>
+What SQLite still does to the files, MEASURED on Windows against the pinned stack: on a write-ahead-log store it
+updates the <code>-shm</code> index, and when no <code>-wal</code> exists it creates an empty <code>-wal</code> and a <code>-shm</code> and
+leaves them. The database file and the bytes of an existing <code>-wal</code> are not changed. When the <code>-wal</code>
+or <code>-shm</code> is absent and the directory cannot be written, the open fails with a
+<a class="xref" href="Metatron.Sqlite.StoreOpenException.html">StoreOpenException</a> (<a class="xref" href="Metatron.Sqlite.StoreOpenFailure.html#Metatron_Sqlite_StoreOpenFailure_CannotOpen">CannotOpen</a>).
+</p>
+<p>
+Cannot be combined with an in-memory database, <a class="xref" href="Metatron.Sqlite.SqliteLockingMode.html#Metatron_Sqlite_SqliteLockingMode_Exclusive">Exclusive</a> or a
+<a class="xref" href="Metatron.Sqlite.SqliteDatabaseOptions.html#Metatron_Sqlite_SqliteDatabaseOptions_ReplicationSink">ReplicationSink</a>. <a class="xref" href="Metatron.Sqlite.SqliteDatabaseOptions.html#Metatron_Sqlite_SqliteDatabaseOptions_JournalMode">JournalMode</a>, <a class="xref" href="Metatron.Sqlite.SqliteDatabaseOptions.html#Metatron_Sqlite_SqliteDatabaseOptions_Synchronous">Synchronous</a> and <a class="xref" href="Metatron.Sqlite.SqliteDatabaseOptions.html#Metatron_Sqlite_SqliteDatabaseOptions_FullFsync">FullFsync</a> are
+ignored, because the connection reads the mode the file already has. The network-filesystem guard still applies,
+so a rollback-journal log on a network share needs <a class="xref" href="Metatron.Sqlite.SqliteDatabaseOptions.html#Metatron_Sqlite_SqliteDatabaseOptions_JournalMode">JournalMode</a> set to its real mode, or
+<a class="xref" href="Metatron.Sqlite.SqliteDatabaseOptions.html#Metatron_Sqlite_SqliteDatabaseOptions_AllowWalOnNetworkFilesystem">AllowWalOnNetworkFilesystem</a>. <a class="xref" href="Metatron.Sqlite.SqliteDatabaseOptions.html#Metatron_Sqlite_SqliteDatabaseOptions_Password">Password</a> is derived by the consumer, so use
+<a class="xref" href="Metatron.Sqlite.SqliteDatabaseKey.html#Metatron_Sqlite_SqliteDatabaseKey_GetExistingPassword_Metatron_IKeyProvider_System_String_System_String_System_Int32_">GetExistingPassword(IKeyProvider, string, string, int)</a> to avoid minting it.
+</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public bool ReadOnly { get; init; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <a id="Metatron_Sqlite_SqliteDatabaseOptions_ReplicationCheckpointThresholdBytes_" data-uid="Metatron.Sqlite.SqliteDatabaseOptions.ReplicationCheckpointThresholdBytes*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_SqliteDatabaseOptions_ReplicationCheckpointThresholdBytes" data-uid="Metatron.Sqlite.SqliteDatabaseOptions.ReplicationCheckpointThresholdBytes">
+    <span dir="auto">ReplicationCheckpointThresholdBytes</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>The shipped-WAL size (in bytes) at which the replication pump checkpoints and rotates to a new generation
+(default 4 MiB). Larger means fewer, bigger base snapshots and less frequent checkpointing; smaller keeps
+the WAL tighter with quicker generations. Ignored when <a class="xref" href="Metatron.Sqlite.SqliteDatabaseOptions.html#Metatron_Sqlite_SqliteDatabaseOptions_ReplicationSink">ReplicationSink</a> is <code>null</code>.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public long ReplicationCheckpointThresholdBytes { get; init; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <a id="Metatron_Sqlite_SqliteDatabaseOptions_ReplicationSink_" data-uid="Metatron.Sqlite.SqliteDatabaseOptions.ReplicationSink*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_SqliteDatabaseOptions_ReplicationSink" data-uid="Metatron.Sqlite.SqliteDatabaseOptions.ReplicationSink">
+    <span dir="auto">ReplicationSink</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Optional durable physical replication target (Metatron ADR-0029). When set, the store opens with
+<code>wal_autocheckpoint=0</code> and runs a background pump that ships the encrypted WAL bytes to this sink,
+so the ledger survives a wiped local disk; restore with <a class="xref" href="Metatron.Sqlite.SqliteEventStore.html#Metatron_Sqlite_SqliteEventStore_RestoreFromArchiveAsync_Metatron_Sqlite_SqliteDatabaseOptions_System_Threading_CancellationToken_">RestoreFromArchiveAsync(SqliteDatabaseOptions, CancellationToken)</a>.
+Requires <a class="xref" href="Metatron.Sqlite.SqliteDatabaseOptions.html#Metatron_Sqlite_SqliteDatabaseOptions_JournalMode">JournalMode</a> = <a class="xref" href="Metatron.Sqlite.SqliteJournalMode.html#Metatron_Sqlite_SqliteJournalMode_Wal">Wal</a>, a file-backed
+<a class="xref" href="Metatron.Sqlite.SqliteDatabaseOptions.html#Metatron_Sqlite_SqliteDatabaseOptions_DataSource">DataSource</a> (not <code>:memory:</code>) given as a plain path, not a SQLite <code>file:</code> URI, and an
+<code>IEventNotifier</code> on the store (the pump's trigger). <code>null</code> (the default) disables replication. Local
+appends stay synchronously durable; replication is asynchronous, so the durable copy may lag the local store by
+the unshipped tail.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public IDurableReplicationSink? ReplicationSink { get; init; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Metatron.Sqlite.IDurableReplicationSink.html">IDurableReplicationSink</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <a id="Metatron_Sqlite_SqliteDatabaseOptions_Synchronous_" data-uid="Metatron.Sqlite.SqliteDatabaseOptions.Synchronous*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_SqliteDatabaseOptions_Synchronous" data-uid="Metatron.Sqlite.SqliteDatabaseOptions.Synchronous">
+    <span dir="auto">Synchronous</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>The <code>PRAGMA synchronous</code> durability level applied to every opened connection. The audit-trail
+default is <a class="xref" href="Metatron.Sqlite.SqliteSynchronous.html#Metatron_Sqlite_SqliteSynchronous_Full">Full</a>: an acknowledged <code>Append</code> is fsynced to the WAL
+before it returns, so it survives an OS crash or power loss. Metatron sets this explicitly rather than
+inheriting the native bundle's compile-time default (which varies by build/OS), so durability is
+pinned. Lower it to <a class="xref" href="Metatron.Sqlite.SqliteSynchronous.html#Metatron_Sqlite_SqliteSynchronous_Normal">Normal</a> only when you can tolerate losing the most
+recent commits on power loss in exchange for throughput (e.g. a rebuildable cache, not a system of record).</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public SqliteSynchronous Synchronous { get; init; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Metatron.Sqlite.SqliteSynchronous.html">SqliteSynchronous</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+</article>
+
+        <div class="contribution d-print-none">
+        </div>
+
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Metatron · <a href="https://opensource.org/license/mit">MIT License</a> · <a href="https://github.com/Architekt909/Metatron">GitHub</a> · made by <a href="https://jeffweinstein.net">Jeff Weinstein</a> · <a href="https://lockgroove.dev">lockgroove.dev</a> · <a href="https://imaginationcompiler.com">imaginationcompiler.com</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

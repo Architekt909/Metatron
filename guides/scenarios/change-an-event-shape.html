@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>Change an event&#39;s shape later | Metatron </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Change an event&#39;s shape later | Metatron ">
+      
+      
+      <link rel="icon" href="../../favicon.ico">
+      <link rel="stylesheet" href="../../public/docfx.min.css">
+      <link rel="stylesheet" href="../../public/main.css">
+      <meta name="docfx:navrel" content="../../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../../">
+      
+      
+      
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../../index.html">
+            <img id="logo" class="svg" src="../../logo.svg" alt="Metatron">
+            Metatron
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+<h1 id="change-an-events-shape-later">Change an event's shape later</h1>
+
+<p>Your game adds an author to every note, or your app splits a name into first and last name. The log already holds
+thousands of events in the old shape, and you must never rewrite them. Upcasting solves this: you keep the old shape
+readable, and a small converter turns it into the new shape each time an old event is read.</p>
+<p>The code comes from <a href="https://github.com/Architekt909/Metatron/tree/main/samples/10-upcasting">sample 10</a>.</p>
+<h2 id="the-rule-behind-it">The rule behind it</h2>
+<p>A kind, such as <code>note.added.v1</code>, is a promise. Once an event with that kind is in a log, the kind keeps its meaning
+forever. So you never rename a kind and never change its shape. A new shape gets a new kind with a new suffix:
+<code>note.added.v2</code>.</p>
+<h2 id="steps">Steps</h2>
+<h3 id="1-keep-both-shapes-as-types">1. Keep both shapes as types</h3>
+<p>The old type stays in your code. It is now read-only history:</p>
+<pre><code class="lang-csharp">// The historical shape, stored under &quot;note.added.v1&quot; before the schema grew an Author. Published kinds are
+// forever, so v1 payloads still exist in old logs and must keep reading (ADR-0001/0010).
+internal sealed record NoteAddedV1(string Text) : IEvent;
+
+// The current shape, stored under the new kind &quot;note.added.v2&quot;. Reads of either kind ultimately produce this:
+// v1 through the registered upcaster, v2 directly.
+internal sealed record NoteAddedV2(string Text, string Author) : IEvent;
+</code></pre><h3 id="2-register-the-current-kind-the-old-kind-and-a-converter">2. Register the current kind, the old kind and a converter</h3>
+<pre><code class="lang-csharp">var registry = new EventKindRegistry()
+    .RegisterCurrent&lt;NoteAddedV2&gt;(v2Kind)
+    .RegisterRevision&lt;NoteAddedV1&gt;(v1Kind)
+    .RegisterUpcaster&lt;NoteAddedV1, NoteAddedV2&gt;(v1 =&gt; new NoteAddedV2(v1.Text, Author: &quot;unknown&quot;));
+var serializer = new EventSerializer(registry);
+</code></pre>
+<ul>
+<li><code>RegisterCurrent</code> names the shape you append from now on.</li>
+<li><code>RegisterRevision</code> names an old shape you can still read. It is read-only: serializing an instance of it fails,
+so a retired shape cannot come back into the log.</li>
+<li><code>RegisterUpcaster</code> adds a converter from one shape to the next. Converters chain: v1 to v2 to v3 runs both. The
+registry rejects a cycle, or a second converter from the same type, when you register it.</li>
+</ul>
+<h3 id="3-read-old-events-as-the-current-shape">3. Read old events as the current shape</h3>
+<p><code>DeserializePayload</code> reads the stored JSON into its registered type, then runs the converters:</p>
+<pre><code class="lang-csharp">// An old payload exactly as it was stored long ago, under the v1 kind (no Author field at all).
+const string v1Json = &quot;&quot;&quot;{&quot;Text&quot;:&quot;ship it&quot;}&quot;&quot;&quot;;
+
+// Deserialize it. Because a v1-&gt;v2 upcaster is registered, the serializer returns the current shape.
+var upgraded = serializer.DeserializePayload(v1Kind, v1Json);
+</code></pre>
+<p>The result is a <code>NoteAddedV2</code> with the author <code>unknown</code>. The stored bytes do not change. Your fold and your replay
+tests see one shape only.</p>
+<h3 id="4-pin-the-old-payloads-with-a-test">4. Pin the old payloads with a test</h3>
+<p>Commit real old payloads, with the shape each must become, and check them all with
+<a class="xref" href="../../api/Metatron.Testing.UpcastingFixture.html">UpcastingFixture</a> from <code>Metatron.Testing</code>. It throws one report that lists every case that
+failed:</p>
+<pre><code class="lang-csharp">var corpus = new[]
+{
+    new UpcastExpectation
+    {
+        Kind = v1Kind,
+        PayloadJson = v1Json,
+        Expected = new NoteAddedV2(&quot;ship it&quot;, &quot;unknown&quot;),
+    },
+    // A v2 payload reads back unchanged: the chain does nothing once a payload is already current.
+    new UpcastExpectation
+    {
+        Kind = v2Kind,
+        PayloadJson = &quot;&quot;&quot;{&quot;Text&quot;:&quot;already current&quot;,&quot;Author&quot;:&quot;ada&quot;}&quot;&quot;&quot;,
+        Expected = new NoteAddedV2(&quot;already current&quot;, &quot;ada&quot;),
+    },
+};
+
+var fixturePassed = true;
+try
+{
+    UpcastingFixture.AssertAll(serializer, corpus);
+    Console.WriteLine($&quot;UpcastingFixture: all {corpus.Length} committed old-payload cases upcast to the current shape.&quot;);
+}
+catch (InvalidOperationException ex)
+{
+    fixturePassed = false;
+    Console.Error.WriteLine($&quot;UpcastingFixture reported mismatches:\n{ex.Message}&quot;);
+}
+</code></pre>
+<p>Add a case every time you add a shape. Then a later change cannot quietly break old saves or old logs.</p>
+<h2 id="pitfalls">Pitfalls</h2>
+<ul>
+<li><strong>A missing link in the chain.</strong> If v1 converts to v2 but v2 has no converter to v3, a v1 event stops at v2. Call
+<code>Validate()</code> on the registry once after you register everything; it names the type whose chain does not end at a
+current shape. In production, <code>registry.Freeze()</code> runs the same check and gives you an immutable, thread-safe
+serializer.</li>
+<li><strong>A converter that is not deterministic.</strong> Replay must give the same state every time, so a converter must not
+read the clock, random numbers or the network. Fill a missing field with a fixed default, as the sample does with
+<code>unknown</code>.</li>
+<li><strong>Using <code>SchemaVersion</code> to pick the shape.</strong> Metatron does not use it to choose a converter. The kind does that.
+<code>SchemaVersion</code> is your own metadata.</li>
+<li><strong>A kind your reader does not know.</strong> That is not an error. It reads as a <code>RawUnknownEvent</code> that keeps the JSON
+intact, so an old build can read a log written by a newer one. See
+<a href="https://github.com/Architekt909/Metatron/tree/main/samples/09-unknown-kind">sample 09</a>.</li>
+<li><strong>Trimmed or native AOT apps</strong> need a source-generated JSON context that covers every current kind and every
+revision type. The README's known issues explain how.</li>
+</ul>
+<h2 id="read-next">Read next</h2>
+<ul>
+<li><a href="save-a-game.html">Save a game</a>: why old saves must keep loading.</li>
+<li><a href="test-your-code.html">Test code that uses Metatron</a>: the replay oracle checks replay through your converters too.</li>
+<li>The design: <a href="https://github.com/Architekt909/Metatron/blob/main/docs/adr/0010-upcasting-event-revisions.md">ADR-0010</a>.</li>
+</ul>
+
+</article>
+
+        <div class="contribution d-print-none">
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Metatron · <a href="https://opensource.org/license/mit">MIT License</a> · <a href="https://github.com/Architekt909/Metatron">GitHub</a> · made by <a href="https://jeffweinstein.net">Jeff Weinstein</a> · <a href="https://lockgroove.dev">lockgroove.dev</a> · <a href="https://imaginationcompiler.com">imaginationcompiler.com</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

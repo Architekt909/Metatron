@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>Interface IEventNotifier | Metatron </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Interface IEventNotifier | Metatron ">
+      
+      <meta name="description" content="The minimal in-process &amp;quot;the log advanced&amp;quot; signal (Metatron ADR-0015): write paths call  after each successful durable append, carrying the new head sequence only — subscribers fetch events themselves via , so there is no second delivery path to keep consistent. In-process only: no cross-process signaling, no network, no durable subscriptions — this is the smallest primitive that removes polling, not a message bus.">
+      <link rel="icon" href="../favicon.ico">
+      <link rel="stylesheet" href="../public/docfx.min.css">
+      <link rel="stylesheet" href="../public/main.css">
+      <meta name="docfx:navrel" content="../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../">
+      
+      
+      
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="ManagedReference">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../index.html">
+            <img id="logo" class="svg" src="../logo.svg" alt="Metatron">
+            Metatron
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="Metatron.IEventNotifier">
+
+
+
+  <h1 id="Metatron_IEventNotifier" data-uid="Metatron.IEventNotifier" class="text-break">
+    <span dir="auto">Interface IEventNotifier</span>
+  
+  </h1>
+
+  <div class="facts text-secondary">
+    <dl><dt>Namespace</dt><dd><a class="xref" href="Metatron.html">Metatron</a></dd></dl>
+  <dl><dt>Assembly</dt><dd>Metatron.dll</dd></dl>
+  </div>
+
+  <div class="markdown summary"><p>The minimal in-process &quot;the log advanced&quot; signal (Metatron ADR-0015): write paths call
+<a class="xref" href="Metatron.IEventNotifier.html#Metatron_IEventNotifier_NotifyAppended_System_Int64_">NotifyAppended(long)</a> after each successful durable append, carrying the new head sequence
+only — subscribers fetch events themselves via <a class="xref" href="Metatron.IEventLog.html#Metatron_IEventLog_ReadFrom_System_Int64_System_Int32_">ReadFrom(long, int)</a>, so there
+is no second delivery path to keep consistent. In-process only: no cross-process signaling, no
+network, no durable subscriptions — this is the smallest primitive that removes polling, not a message
+bus.</p>
+</div>
+  <div class="markdown conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public interface IEventNotifier</code></pre>
+  </div>
+
+
+
+
+
+
+
+
+
+
+
+  <h2 id="Metatron_IEventNotifier_remarks">Remarks</h2>
+  <div class="markdown level0 remarks"><p>Sink discipline (ADR-0002): implementations must return quickly and never throw — a notification is
+advisory and must never block or fail the append that raised it. <a class="xref" href="Metatron.EventNotifier.html">EventNotifier</a> is the
+shipped implementation that guarantees this regardless of how its subscribers behave.</p>
+</div>
+
+
+  <h2 class="section" id="methods">Methods
+</h2>
+
+
+  <a id="Metatron_IEventNotifier_NotifyAppended_" data-uid="Metatron.IEventNotifier.NotifyAppended*" data-overload></a>
+
+  <h3 id="Metatron_IEventNotifier_NotifyAppended_System_Int64_" data-uid="Metatron.IEventNotifier.NotifyAppended(System.Int64)">
+    <span dir="auto">NotifyAppended(long)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Announces that the log's head reached <code class="paramref">headSequence</code>. Called after the append is
+durable; may arrive out of order under concurrency (treat heads as a monotonic watermark).</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">void NotifyAppended(long headSequence)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>headSequence</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Metatron_IEventNotifier_Subscribe_" data-uid="Metatron.IEventNotifier.Subscribe*" data-overload></a>
+
+  <h3 id="Metatron_IEventNotifier_Subscribe_System_Action_System_Int64__" data-uid="Metatron.IEventNotifier.Subscribe(System.Action{System.Int64})">
+    <span dir="auto">Subscribe(Action&lt;long&gt;)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Registers <code class="paramref">onAdvanced</code> to be called with each new high-water head sequence, and
+returns a subscription whose disposal stops further delivery. This is the pull-trigger side of the
+port: a subscriber is woken with a head watermark and reads the events itself
+(<a class="xref" href="Metatron.IEventLog.html#Metatron_IEventLog_ReadFrom_System_Int64_System_Int32_">ReadFrom(long, int)</a>) — there is no second delivery path to keep consistent.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">IDisposable Subscribe(Action&lt;long&gt; onAdvanced)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>onAdvanced</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.action-1">Action</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a>&gt;</dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.idisposable">IDisposable</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+  <h4 class="section" id="Metatron_IEventNotifier_Subscribe_System_Action_System_Int64___remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>Contract every implementation must honor (Metatron ADR-0068 — durable replication and the catch-up
+pump drive off this port, so a consumer's own notifier is substitutable):</p>
+<ul><li>The head is a <b>monotonic watermark</b>: intermediate values may be coalesced away
+and callbacks may arrive out of order under concurrency, so a subscriber must treat the value as
+"the log has reached at least here" and read from its own cursor — never assume it sees every head.</li><li>Delivery is <b>decoupled from the append</b>: a callback never runs on, blocks, or
+can fail the append that raised it (the <a class="xref" href="Metatron.IEventNotifier.html#Metatron_IEventNotifier_NotifyAppended_System_Int64_">NotifyAppended(long)</a> sink discipline). A misbehaving
+subscriber must degrade delivery, not the log.</li><li>Disposing the returned subscription unregisters it; no callback is delivered after
+disposal completes.</li></ul>
+<a class="xref" href="Metatron.EventNotifier.html">EventNotifier</a> is the shipped implementation that guarantees all of the above.
+</div>
+
+
+
+
+
+</article>
+
+        <div class="contribution d-print-none">
+        </div>
+
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Metatron · <a href="https://opensource.org/license/mit">MIT License</a> · <a href="https://github.com/Architekt909/Metatron">GitHub</a> · made by <a href="https://jeffweinstein.net">Jeff Weinstein</a> · <a href="https://lockgroove.dev">lockgroove.dev</a> · <a href="https://imaginationcompiler.com">imaginationcompiler.com</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

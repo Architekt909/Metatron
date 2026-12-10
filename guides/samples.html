@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>A guide to the samples | Metatron </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="A guide to the samples | Metatron ">
+      
+      
+      <link rel="icon" href="../favicon.ico">
+      <link rel="stylesheet" href="../public/docfx.min.css">
+      <link rel="stylesheet" href="../public/main.css">
+      <meta name="docfx:navrel" content="../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../">
+      
+      
+      
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../index.html">
+            <img id="logo" class="svg" src="../logo.svg" alt="Metatron">
+            Metatron
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+<h1 id="a-guide-to-the-samples">A guide to the samples</h1>
+
+<p>The repository holds 23 small sample programs, a Quickstart tour and two games. Each sample is a real program that
+uses Metatron through its public packages, and each one teaches one feature. This page says what each one teaches,
+first in plain words and then technically, so that you can pick the one you need.</p>
+<h2 id="what-the-samples-are">What the samples are</h2>
+<ul>
+<li><strong>They compile in every build.</strong> The samples are part of the repository's solution, and the build treats every
+warning as an error. Code shown from them cannot quietly go out of date.</li>
+<li><strong>They check themselves.</strong> Each numbered sample verifies its own result at the end. It prints <code>OK</code> and exits with
+code 0 when the library behaved as the sample says, and exits with a non-zero code when it did not.</li>
+<li><strong>They clean up.</strong> A sample that needs a database creates it in a temporary folder and deletes the folder before
+it exits. The Quickstart is the exception: it leaves its database for you to inspect.</li>
+</ul>
+<p>The samples live in the <a href="https://github.com/Architekt909/Metatron/tree/main/samples"><code>samples</code> folder</a> of the
+repository, not in the NuGet packages. Clone the repository and you need only the .NET 10 SDK. Run one sample from
+the repository's root folder:</p>
+<pre><code class="lang-sh">dotnet run --project samples/04-time-travel
+</code></pre>
+<p>Run every numbered sample, then the Quickstart, with one script. It builds each one in Release, reports each result,
+and fails if any sample fails:</p>
+<pre><code class="lang-sh">bash scripts/run-samples.sh        # or, in PowerShell 7: pwsh -File scripts/run-samples.ps1
+</code></pre>
+<h2 id="a-suggested-path">A suggested path</h2>
+<ol>
+<li><strong>Sample 00, with <a href="getting-started.html">Getting started</a>.</strong> The tutorial builds this program step by step.</li>
+<li><strong>The Quickstart.</strong> One program that tours six ideas against a real encrypted database and explains each step as it
+prints.</li>
+<li><strong>Samples 01 to 16, in order.</strong> The core ladder. Each one builds on the ones before it, and sample 16 puts them
+together.</li>
+<li><strong>Samples 17 to 22, in any order.</strong> Focused extras, each showing one more advanced feature on its own.</li>
+<li><strong>The games.</strong> DragonSlime and Ink &amp; Echo show the features working together in a program with real state.</li>
+</ol>
+<p>Each entry below links the sample's code and, where a reader wants the deeper why, the architecture decision record
+(ADR) behind the feature.</p>
+<h2 id="start-here">Start here</h2>
+<h3 id="00-getting-started">00: Getting started</h3>
+<p><strong>In plain words.</strong> A bank account whose balance is never written down: you add lines to a statement, and the
+balance is what the lines add up to.</p>
+<p><strong>Technically.</strong> Gets its keys from <code>KeyProviderSelector</code>, opens an encrypted store with a <code>RawKey</code>, appends three
+events, folds them into a balance with <code>Replayer.Rebuild</code> and <code>RebuildEphemeral</code>, closes the store, then opens the
+file again with a new factory and reads the stream back with <code>ReadStream</code>. It checks that the balance is 120 now and
+100 after the first event, that the reopened file returns the three events in order, and that an event of a kind the
+projection does not know leaves the balance at 120 and still moves <code>Position</code> past it.
+<a href="https://github.com/Architekt909/Metatron/blob/main/samples/00-getting-started/Program.cs">Program.cs</a></p>
+<h3 id="the-quickstart">The Quickstart</h3>
+<p><strong>In plain words.</strong> A guided tour that narrates as it runs: two accounts, their balances, the balances in the past,
+a saved state, a view that updates itself, and a recording of the run.</p>
+<p><strong>Technically.</strong> One program in
+<a href="https://github.com/Architekt909/Metatron/blob/main/samples/Quickstart/Program.cs"><code>samples/Quickstart</code></a>. It
+appends four events (one with an expected version), folds them, rebuilds the state as of sequence 2, saves and
+restores a snapshot, keeps a view current with an <code>EventNotifier</code> and a <code>CatchUpPump</code>, and writes the log as an NDJSON
+(newline-delimited JSON) trace that it reads back line for line. It checks each step and exits with 1 if one fails,
+or 2 if it cannot use the database path you gave. It keeps its database, trace and chain key on disk, and prints the
+commands that open them with the <code>metatron</code> inspector. It replaces only a database it wrote itself.</p>
+<h2 id="the-basics">The basics</h2>
+<h3 id="01-append-and-read-back">01: Append and read back</h3>
+<p><strong>In plain words.</strong> A ledger with numbered lines: you can only write on the next empty line, and you read it from
+the top.</p>
+<p><strong>Technically.</strong> Appends three events with <code>Append</code> and reads the whole log with <code>ReadFrom</code>. It checks that every
+event came back and that the sequences are 1, 2, 3.
+<a href="https://github.com/Architekt909/Metatron/blob/main/samples/01-append-read/Program.cs">Program.cs</a>,
+<a href="https://github.com/Architekt909/Metatron/blob/main/docs/adr/0024-adapter-clock-id-generators.md">ADR-0024</a>
+(the shipped clock and id generator)</p>
+<h3 id="02-encrypted-at-rest">02: Encrypted at rest</h3>
+<p><strong>In plain words.</strong> A safe for the database file. The right combination opens it. A wrong one keeps it shut and
+says so, instead of showing scrambled pages.</p>
+<p><strong>Technically.</strong> Writes two events under <code>SqliteDatabaseOptions.Password</code>, closes the store, and reopens it with the
+right key and then a wrong one. It checks that the events come back under the right key, and that the wrong key
+throws <code>StoreOpenException</code> with <code>Failure</code> set to <code>NotADatabaseOrWrongKey</code> and a message that names the password,
+not SQLite's raw &quot;file is not a database&quot;.
+<a href="https://github.com/Architekt909/Metatron/blob/main/samples/02-encrypted-at-rest/Program.cs">Program.cs</a></p>
+<h3 id="03-state-is-a-fold">03: State is a fold</h3>
+<p><strong>In plain words.</strong> Your balance is the sum of your statement. Lose the summary and you can always add it up again.</p>
+<p><strong>Technically.</strong> Appends deposits and withdrawals for two accounts and folds them with <code>Replayer.Rebuild</code> into a
+projection that implements <code>IProjection</code>. It checks the balances against the sums worked out by hand, and that the
+projection's <code>Position</code> is the last sequence.
+<a href="https://github.com/Architekt909/Metatron/blob/main/samples/03-projection-fold/Program.cs">Program.cs</a>,
+<a href="https://github.com/Architekt909/Metatron/blob/main/docs/adr/0001-metatron-scope.md">ADR-0001</a></p>
+<h2 id="state-and-time">State and time</h2>
+<h3 id="04-time-travel">04: Time travel</h3>
+<p><strong>In plain words.</strong> Scroll a document's history back to any earlier save, and get exactly what it said then.</p>
+<p><strong>Technically.</strong> Appends five increments, then rebuilds a counter as of every sequence from 0 to 5 with
+<code>RebuildEphemeral</code>, rewinds a long-lived counter with <code>RebuildTo</code>, and moves it back to the head with <code>Rebuild</code>. It
+checks every state against the running totals worked out by hand.
+<a href="https://github.com/Architekt909/Metatron/blob/main/samples/04-time-travel/Program.cs">Program.cs</a>,
+<a href="https://github.com/Architekt909/Metatron/blob/main/docs/adr/0009-replay-to-sequence-time-travel.md">ADR-0009</a></p>
+<h3 id="06-resume-after-a-restart">06: Resume after a restart</h3>
+<p><strong>In plain words.</strong> A bookmark: after a restart, the reader goes on from the marked page instead of reading the
+whole book again.</p>
+<p><strong>Technically.</strong> A <code>CatchUpPump</code> folds a view to the head and saves its checkpoint in a <code>SqliteCheckpointStore</code>.
+After a simulated restart, it rebuilds the empty view to the checkpoint with <code>RebuildTo</code>, appends two events, and
+pumps again. It checks that the checkpoint survived the restart and that the second pump folded only the two new
+events.
+<a href="https://github.com/Architekt909/Metatron/blob/main/samples/06-catch-up-pump/Program.cs">Program.cs</a>,
+<a href="https://github.com/Architekt909/Metatron/blob/main/docs/adr/0008-catch-up-pump-and-checkpoints.md">ADR-0008</a></p>
+<h3 id="07-snapshots">07: Snapshots</h3>
+<p><strong>In plain words.</strong> A save point in a game: load it and play only what came after, with the same result as playing
+from the start.</p>
+<p><strong>Technically.</strong> Saves a projection's state at sequence 4 in a <code>SqliteSnapshotStore</code>, through the <code>ISnapshotable</code>
+interface, then rebuilds a new projection with <code>RebuildFromSnapshot</code>. It checks that the result equals a full fold
+and that only the two events after the snapshot were folded.
+<a href="https://github.com/Architekt909/Metatron/blob/main/samples/07-snapshots/Program.cs">Program.cs</a>,
+<a href="https://github.com/Architekt909/Metatron/blob/main/docs/adr/0007-substrate-lifecycle.md">ADR-0007</a></p>
+<h3 id="08-a-view-that-updates-itself">08: A view that updates itself</h3>
+<p><strong>In plain words.</strong> A scoreboard that changes when a point is scored, instead of someone checking the score every
+second.</p>
+<p><strong>Technically.</strong> Subscribes a <code>CatchUpPump</code> to an <code>EventNotifier</code>, appends five events, and shuts down in the safe
+order: the notifier, then the store. It checks that the notifier delivered at least once and that the view reached
+the head. The notifier may merge several appends into one delivery, so the check is on the view, not on a count.
+<a href="https://github.com/Architekt909/Metatron/blob/main/samples/08-notifier/Program.cs">Program.cs</a>,
+<a href="https://github.com/Architekt909/Metatron/blob/main/docs/adr/0015-in-process-event-notification.md">ADR-0015</a></p>
+<h2 id="change-and-safety">Change and safety</h2>
+<h3 id="05-two-writers-one-stream">05: Two writers, one stream</h3>
+<p><strong>In plain words.</strong> Two clerks fill in the same order form. The second to hand it in is told that the form changed
+since they read it, instead of overwriting the first clerk's work.</p>
+<p><strong>Technically.</strong> Two writers read the stream version (0). The first appends with that expected version and wins;
+the second gets a <code>ConcurrencyException</code>, reloads the version and retries. It checks that the exception reported
+the actual version 1, and that the stream ends with both events in order.
+<a href="https://github.com/Architekt909/Metatron/blob/main/samples/05-optimistic-concurrency/Program.cs">Program.cs</a>,
+<a href="https://github.com/Architekt909/Metatron/blob/main/docs/adr/0013-expected-version-append.md">ADR-0013</a></p>
+<h3 id="09-an-unknown-kind-is-kept">09: An unknown kind is kept</h3>
+<p><strong>In plain words.</strong> An older app opens a file from a newer version and keeps the parts it does not understand,
+instead of throwing them away.</p>
+<p><strong>Technically.</strong> Registers one kind in an <code>EventKindRegistry</code>, then reads a payload of a kind it never registered
+through an <code>EventSerializer</code>. It checks that the known kind comes back as its record type, and that the unknown one
+comes back as a <code>RawUnknownEvent</code> with the kind and the exact JSON kept.
+<a href="https://github.com/Architekt909/Metatron/blob/main/samples/09-unknown-kind/Program.cs">Program.cs</a>,
+<a href="https://github.com/Architekt909/Metatron/blob/main/docs/adr/0002-flight-recorder.md">ADR-0002</a></p>
+<h3 id="10-changing-an-events-shape">10: Changing an event's shape</h3>
+<p><strong>In plain words.</strong> A form gains a new field. Old forms are still accepted, and the new field gets a sensible value
+when you read one.</p>
+<p><strong>Technically.</strong> Registers the new shape with <code>RegisterCurrent</code>, the old one with <code>RegisterRevision</code>, and a
+converter with <code>RegisterUpcaster</code>. It reads an old payload and gets the new shape, then runs a committed set of old
+payloads through <code>UpcastingFixture.AssertAll</code> from <code>Metatron.Testing</code>. It checks both.
+<a href="https://github.com/Architekt909/Metatron/blob/main/samples/10-upcasting/Program.cs">Program.cs</a>,
+<a href="https://github.com/Architekt909/Metatron/blob/main/docs/adr/0010-upcasting-event-revisions.md">ADR-0010</a></p>
+<h3 id="11-record-a-run-replay-it-as-a-test">11: Record a run, replay it as a test</h3>
+<p><strong>In plain words.</strong> A recording of a test run. Play it back after a code change; if the result differs, the test
+fails. The parts that may differ honestly, such as an AI model's wording, are marked and left out of the
+comparison.</p>
+<p><strong>Technically.</strong> Writes two events as an NDJSON trace with <code>ReplayOracle.ToTrace</code>, reads it back with <code>FromTrace</code>,
+and compares runs with <code>AssertEquivalent</code>. A <code>TraceMask</code> marks one kind's payload as varying. It checks that the
+trace reads back exactly, that a run with a different model reply passes with the mask, and that the same run fails
+without it.
+<a href="https://github.com/Architekt909/Metatron/blob/main/samples/11-replay-oracle/Program.cs">Program.cs</a>,
+<a href="https://github.com/Architekt909/Metatron/blob/main/docs/adr/0019-public-replay-oracle-api.md">ADR-0019</a></p>
+<h3 id="12-catch-an-edit-made-behind-the-stores-back">12: Catch an edit made behind the store's back</h3>
+<p><strong>In plain words.</strong> A seal across every page of a ledger. Change one page with a pen and the seal breaks from that
+page on.</p>
+<p><strong>Technically.</strong> Appends four events with a keyed hash chain (<code>chainKeyProvider</code>) and copies the file after the
+second. It records the head from <code>VerifyHead</code> as a watermark and checks the live file and the older copy against it.
+Then it edits one row with a raw SQL <code>UPDATE</code> that goes around the store, and runs <code>VerifyIntegrity</code> before and
+after. It checks that the log verifies clean first, that <code>VerifyHead</code> alone passes on the older copy but the watermark
+check refuses it, and that after the edit the report names sequence 3, the row that was edited.
+<a href="https://github.com/Architekt909/Metatron/blob/main/samples/12-hash-chain-verify/Program.cs">Program.cs</a>,
+<a href="https://github.com/Architekt909/Metatron/blob/main/docs/adr/0017-tamper-evident-hash-chain.md">ADR-0017</a></p>
+<h2 id="data-over-time">Data over time</h2>
+<h3 id="13-forget-one-stream">13: Forget one stream</h3>
+<p><strong>In plain words.</strong> Each customer's records sit in their own locked box. Destroy the key to one box and its
+contents can never be read again, while the list of boxes stays complete.</p>
+<p><strong>Technically.</strong> Encrypts payloads per stream (<code>payloadKeyProvider</code>) and destroys one stream's key with
+<code>Maintenance.ShredStreamKey</code>. It checks that the stream's payloads now read as a fixed &quot;shredded&quot; marker, that
+another stream is untouched, that a new append to the shredded stream is refused, and that <code>VerifyIntegrity</code> still
+passes. This is a cryptographic mechanism, not a legal guarantee of erasure.
+<a href="https://github.com/Architekt909/Metatron/blob/main/samples/13-crypto-shredding/Program.cs">Program.cs</a>,
+<a href="https://github.com/Architekt909/Metatron/blob/main/docs/adr/0018-crypto-shredding-per-stream-keys.md">ADR-0018</a></p>
+<h3 id="14-compression">14: Compression</h3>
+<p><strong>In plain words.</strong> Large records are vacuum-packed on the shelf, and come out the same when you open them.</p>
+<p><strong>Technically.</strong> Stores with a <code>ZstdPayloadCodec</code> and a 256-byte threshold, appends one large payload, and reads it
+back. It checks that the payload comes back byte for byte, and that the stored size that <code>GetStreamSizes</code> reports
+is less than half the raw size.
+<a href="https://github.com/Architekt909/Metatron/blob/main/samples/14-compression/Program.cs">Program.cs</a>,
+<a href="https://github.com/Architekt909/Metatron/blob/main/docs/adr/0007-substrate-lifecycle.md">ADR-0007</a></p>
+<h3 id="15-keep-the-log-bounded">15: Keep the log bounded</h3>
+<p><strong>In plain words.</strong> Clearing an old binder: record where things stand, box up the old pages, take them out of the
+binder, and still be able to rebuild everything exactly.</p>
+<p><strong>Technically.</strong> Runs the maintenance recipe: snapshot at sequence 5, <code>ArchiveSegment</code> for events 1 to 5,
+<code>TruncateBelow</code> to remove them, and <code>Reclaim</code> to give the space back. It checks that five events were removed, that
+a rebuild through the snapshot still reaches the full total, and that <code>SegmentArchive.Read</code> reads the five archived
+events back.
+<a href="https://github.com/Architekt909/Metatron/blob/main/samples/15-maintenance/Program.cs">Program.cs</a>,
+<a href="https://github.com/Architekt909/Metatron/blob/main/docs/adr/0007-substrate-lifecycle.md">ADR-0007</a></p>
+<h3 id="16-an-ai-agents-run-the-capstone">16: An AI agent's run (the capstone)</h3>
+<p><strong>In plain words.</strong> A flight recorder for an AI agent: every step it took, in order. Resume it after a crash, see
+what it knew at step 3, and test that it still behaves the same.</p>
+<p><strong>Technically.</strong> Records a six-step agent run as one stream, with <code>CorrelationId</code> set to the run and <code>CausationId</code>
+set to the step before. A second store reopens the file and folds the run back from <code>ReadStream</code>; the run's state at
+step 3 comes from folding its first three events and from <code>RebuildEphemeral</code>; the run goes through the replay oracle
+with the model's &quot;thought&quot; payloads masked. It checks every one of these.
+<a href="https://github.com/Architekt909/Metatron/blob/main/samples/16-agent-run/Program.cs">Program.cs</a>,
+<a href="https://github.com/Architekt909/Metatron/blob/main/docs/adr/0011-envelope-correlation-causation-metadata.md">ADR-0011</a></p>
+<h2 id="the-extras">The extras</h2>
+<h3 id="17-verify-without-reading">17: Verify without reading</h3>
+<p><strong>In plain words.</strong> An auditor checks every seal in the ledger without being able to read a single entry.</p>
+<p><strong>Technically.</strong> The owner writes payloads encrypted under a content key, in a file that is not encrypted as a
+whole. A verifier opens it with the chain key only. It checks that <code>VerifyIntegrity</code> passes for the verifier, that a
+read without the content key throws instead of returning data, and that an edit made with raw SQL is still caught,
+at the edited sequence. Stream ids, kinds and times stay readable to the verifier, so secrets belong in the payload.
+<a href="https://github.com/Architekt909/Metatron/blob/main/samples/17-verify-without-reading/Program.cs">Program.cs</a>,
+<a href="https://github.com/Architekt909/Metatron/blob/main/docs/adr/0026-verify-without-reading.md">ADR-0026</a></p>
+<h3 id="18-a-database-on-a-network-share">18: A database on a network share</h3>
+<p><strong>In plain words.</strong> A shared network drive is not a safe place for SQLite's usual write-ahead log. This sample shows
+the settings that are safe there, and the guard that refuses the unsafe one.</p>
+<p><strong>Technically.</strong> Opens a store with <code>JournalMode = Truncate</code> and <code>LockingMode = Exclusive</code>, appends, reads and
+verifies. On Windows it also opens a factory with the write-ahead log on a UNC path and checks that it throws
+<code>StoreOpenException</code> with <code>Failure</code> set to <code>NetworkFilesystem</code>. On other systems that part is skipped, because
+detecting a network share there needs a real mount.
+<a href="https://github.com/Architekt909/Metatron/blob/main/samples/18-network-filesystem/Program.cs">Program.cs</a>,
+<a href="https://github.com/Architekt909/Metatron/blob/main/docs/adr/0028-configurable-journaling-network-fs-guard.md">ADR-0028</a></p>
+<h3 id="19-bring-your-own-keys">19: Bring your own keys</h3>
+<p><strong>In plain words.</strong> The machine has no key store, but your deployment already holds a secret. A function you write
+turns that one secret into every key the store asks for.</p>
+<p><strong>Technically.</strong> A <code>DelegateKeyProvider</code> wraps a function that reads one master secret from an environment variable
+and derives a separate key per name with HKDF (an HMAC-based key derivation function). It throws when the secret
+is missing, is not base64, or is shorter than 32 bytes. The same provider serves the chain key and the payload key.
+It checks that the events read back, that <code>VerifyIntegrity</code> passes, and that a secret of only spaces and a 16-byte
+secret are both refused.
+<a href="https://github.com/Architekt909/Metatron/blob/main/samples/19-delegate-key-provider/Program.cs">Program.cs</a>,
+<a href="https://github.com/Architekt909/Metatron/blob/main/docs/adr/0031-delegate-key-provider.md">ADR-0031</a></p>
+<h3 id="20-replicate-and-restore">20: Replicate and restore</h3>
+<p><strong>In plain words.</strong> An off-site copy that keeps itself current. When the local disk is wiped, the database comes
+back from the copy.</p>
+<p><strong>Technically.</strong> Runs an encrypted store with a <code>FileSystemReplicationSink</code>, appends 100 events, and closes it. It
+checks with <code>GetReplicationStatus</code> on the closed store that the pump has no fault and that every event is in the sink.
+Then it deletes the database and its <code>-wal</code> and <code>-shm</code> files, and calls <code>RestoreFromArchiveAsync</code>. It checks that all
+100 events come back, that <code>VerifyIntegrity</code> passes, and that an encrypted payload decrypts.
+<a href="https://github.com/Architekt909/Metatron/blob/main/samples/20-durable-replication/Program.cs">Program.cs</a>,
+<a href="https://github.com/Architekt909/Metatron/blob/main/docs/adr/0029-durable-physical-replication.md">ADR-0029</a></p>
+<h3 id="21-exactly-once-even-through-a-crash">21: Exactly once, even through a crash</h3>
+<p><strong>In plain words.</strong> You update the summary and the &quot;processed up to here&quot; bookmark in one move, so a crash can never
+leave one done without the other.</p>
+<p><strong>Technically.</strong> A <code>SqliteTransactionalProjectionPump</code> writes an account-balance table in the same database and
+advances the checkpoint in the same transaction. A simulated crash throws halfway through a page. It checks that
+the table and the checkpoint both rolled back, and that the next run applied each event exactly once.
+<a href="https://github.com/Architekt909/Metatron/blob/main/samples/21-transactional-checkpoint/Program.cs">Program.cs</a>,
+<a href="https://github.com/Architekt909/Metatron/blob/main/docs/adr/0065-transactional-checkpoint.md">ADR-0065</a></p>
+<h3 id="22-updates-on-your-main-thread">22: Updates on your main thread</h3>
+<p><strong>In plain words.</strong> A bell rings in the kitchen when new orders arrive. Only the cook goes to the order board and
+cooks them, a few at a time, so nobody else ever touches the stove.</p>
+<p><strong>Technically.</strong> An <code>EventNotifier</code> callback only raises a <code>HeadWatermark</code>, and a game loop folds at most one bounded
+page per frame with <code>ReadFrom</code>, on the main thread. Then a UI-style callback posts a catch-up request to a stand-in
+dispatcher; the request folds one page and posts itself again while the view is below the watermark. A second
+subscriber throws on every delivery. It checks that the frame-loop view reached the head, that one batch of 40 events
+was folded to its end with no frame loop, that no fold ran off the main thread, and that each throw was reported as a
+<code>DegradationOccurred</code>.
+<a href="https://github.com/Architekt909/Metatron/blob/main/samples/22-main-thread-updates/Program.cs">Program.cs</a>,
+<a href="https://github.com/Architekt909/Metatron/blob/main/docs/adr/0015-in-process-event-notification.md">ADR-0015</a>,
+<a href="https://github.com/Architekt909/Metatron/blob/main/docs/adr/0049-store-drains-notifier-on-dispose.md">ADR-0049</a></p>
+<h2 id="the-games">The games</h2>
+<h3 id="dragonslime-slime--sequence">DragonSlime (&quot;Slime &amp; Sequence&quot;)</h3>
+<p><strong>In plain words.</strong> A text-mode battle game in which the save file is also a recording of every move, so a fight can
+be replayed, stepped through and rewound.</p>
+<p><strong>Technically.</strong> The log is the game's state machine and its save file: every turn is an event in an encrypted
+store, and the game state is a fold over those events. It has commands to play, to replay a saved game, to show the state as of any event,
+and a <code>selfcheck</code> that plays seeded games and checks that each one replays to the same result. It keeps its own
+copies of the plumbing, so the folder can be read and copied on its own.
+<a href="https://github.com/Architekt909/Metatron/blob/main/samples/DragonSlime/README.md">README</a>,
+<a href="https://github.com/Architekt909/Metatron/blob/main/samples/DragonSlime/TOUR.md">code tour</a>,
+<a href="https://github.com/Architekt909/Metatron/blob/main/docs/adr/0023-dragon-slime-sample.md">ADR-0023</a></p>
+<h3 id="ink--echo">Ink &amp; Echo</h3>
+<p><strong>In plain words.</strong> A chase through a book in which the pursuer is your own past: your moves, replayed twelve
+turns behind you.</p>
+<p><strong>Technically.</strong> The pursuer is a fold of your own event stream, run behind the present. The game turns library
+features into rules: a concurrency conflict is a paradox, crypto-shredding a chapter blinds the pursuer, the hash
+chain refuses a tampered save, and replication keeps a copy of the book. Quitting and starting again resumes the
+exact turn, because the log is the save file.
+<a href="https://github.com/Architekt909/Metatron/blob/main/samples/InkAndEcho/README.md">README</a>,
+<a href="https://github.com/Architekt909/Metatron/blob/main/samples/InkAndEcho/TOUR.md">code tour</a>,
+<a href="https://github.com/Architekt909/Metatron/blob/main/docs/adr/0080-ink-and-echo-sample.md">ADR-0080</a></p>
+<h3 id="metatrongamekit-a-library-not-a-program">MetatronGameKit (a library, not a program)</h3>
+<p><strong>In plain words.</strong> The shared toolbox behind Ink &amp; Echo: the parts any game built on Metatron needs, whatever the
+game is about.</p>
+<p><strong>Technically.</strong> A class library with no entry point. It opens an encrypted save, chooses where its keys live,
+checks a save before the game trusts it, provides a seeded random generator, and draws to the terminal. Read it
+from Ink &amp; Echo, which uses every folder of it. DragonSlime does not use it.
+<a href="https://github.com/Architekt909/Metatron/blob/main/samples/MetatronGameKit/README.md">README</a></p>
+
+</article>
+
+        <div class="contribution d-print-none">
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Metatron · <a href="https://opensource.org/license/mit">MIT License</a> · <a href="https://github.com/Architekt909/Metatron">GitHub</a> · made by <a href="https://jeffweinstein.net">Jeff Weinstein</a> · <a href="https://lockgroove.dev">lockgroove.dev</a> · <a href="https://imaginationcompiler.com">imaginationcompiler.com</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>Namespace Metatron.Security | Metatron </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Namespace Metatron.Security | Metatron ">
+      
+      
+      <link rel="icon" href="../favicon.ico">
+      <link rel="stylesheet" href="../public/docfx.min.css">
+      <link rel="stylesheet" href="../public/main.css">
+      <meta name="docfx:navrel" content="../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../">
+      
+      
+      
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="ManagedReference">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../index.html">
+            <img id="logo" class="svg" src="../logo.svg" alt="Metatron">
+            Metatron
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="Metatron.Security">
+
+  <h1 id="Metatron_Security" data-uid="Metatron.Security" class="text-break">Namespace Metatron.Security</h1>
+  <div class="markdown level0 summary"></div>
+  <div class="markdown level0 conceptual"></div>
+  <div class="markdown level0 remarks"></div>
+
+    <h3 id="classes">
+Classes
+</h3>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.Security.ChainFrame.html">ChainFrame</a></dt>
+      <dd><p>The canonical per-event input to the tamper-evident chain (Metatron ADR-0017): exactly the fields a
+stored event row carries, with the payload as its <b>stored</b> bytes (post-codec — compressed and/or
+encrypted), not the logical string. Hashing stored bytes is what keeps the chain verifiable even
+after ADR-0018 crypto-shredding destroys a payload's plaintext forever: the ciphertext row is still
+there and still hashes. Built by the writer at append time and by verifiers from raw rows.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.Security.ChainHash.html">ChainHash</a></dt>
+      <dd><p>The tamper-evident chain computation (Metatron ADR-0017): each event's chain hash is a digest over
+(the previous event's chain hash + the canonical encoding of this event's stored row). Keyed mode
+uses HMAC-SHA256 under an <a class="xref" href="Metatron.IKeyProvider.html">IKeyProvider</a>-held key — tampering is detectable by anyone
+holding the key and unforgeable by anyone without it. Unkeyed mode uses plain SHA-256 — still
+tamper-evident against corruption and any alteration that doesn't recompute the chain, but an
+attacker who can write rows can also re-chain; the honest threat model lives in the spec. The chain is
+backward-linked, so it cannot by itself detect tail truncation (dropping the newest rows leaves a
+shorter, internally-consistent chain); <a class="xref" href="Metatron.Security.ChainHash.html#Metatron_Security_ChainHash_ComputeHeadAnchor_System_Byte___System_Int64_System_Byte___">ComputeHeadAnchor(byte[]?, long, byte[])</a> (ADR-0025) closes that gap with a
+committed head commitment. Pure and deterministic (no time, I/O, or randomness), so it is golden-testable
+and safe in the core.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.Security.HeadVerification.html">HeadVerification</a></dt>
+      <dd><p>The result of the O(1) head-anchor integrity check (Metatron ADR-0025): whether the committed head
+anchor still names the actual head of the log, plus the head's position and chain hash for use as an
+incremental-verification watermark. The cheap per-tick companion to a full chain walk
+(<a class="xref" href="Metatron.Security.IntegrityReport.html">IntegrityReport</a>) — it sees a truncated, rewritten, or regressed tail without reading the
+whole log, but is deliberately blind to a content rewrite of an interior row (that is the forward walk's
+job). Read-only to produce.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.Security.Hmac.html">Hmac</a></dt>
+      <dd><p>Deterministic HMAC-SHA256 helper for the foundation's key handling (Metatron ADR-0001) — e.g. deriving
+stable, unforgeable tags from a secret key. Pure and deterministic (no time, IO, or randomness), so it
+is safe in the core and under the replay oracle.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.Security.IntegrityReport.html">IntegrityReport</a></dt>
+      <dd><p>The result of walking the tamper-evident chain (Metatron ADR-0017): either the whole verified range
+recomputed cleanly, or the first divergence is named. On an unkeyed log, rows written before the chain
+existed (a contiguous null-hash prefix from before the migration) are counted in
+<a class="xref" href="Metatron.Security.IntegrityReport.html#Metatron_Security_IntegrityReport_PreChainCount">PreChainCount</a>, not failed. On a keyed log every row carries a chain hash, so the walk
+fails at the first row without one.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.Security.KeyNameScope.html">KeyNameScope</a></dt>
+      <dd><p>The frozen, collision-proof mapping from a caller-supplied <code>scope</code> plus a logical key
+<code>name</code> to a single namespaced key name (Metatron ADR-0076). This is the mechanism behind
+project isolation: a consumer that wraps an <a class="xref" href="Metatron.IKeyProvider.html">IKeyProvider</a> in a scope (e.g.
+<code>Metatron.Sqlite.ScopedKeyProvider</code>) routes every name through <a class="xref" href="Metatron.Security.KeyNameScope.html#Metatron_Security_KeyNameScope_Resolve_System_String_System_String_">Resolve(string, string)</a>
+first, so two scopes land on two disjoint sets of OS-keystore entries and one scope's keys are
+unreachable from another — closing the cross-project key-name overlap that lets one project read
+another's keys on a shared keystore.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.Security.ShreddedPayload.html">ShreddedPayload</a></dt>
+      <dd><p>The defined result of reading a crypto-shredded payload (Metatron ADR-0018): a single, documented,
+greppable JSON constant — never garbage bytes, never a silent empty string. The envelope around it
+(sequence, stream, kind, timestamps, causality metadata) stays fully readable; only the payload's
+meaning is gone. Projections over logs that use shredding must tolerate this value (the replay
+oracle's shredded-stream case proves replay stays deterministic when they do).</p>
+</dd>
+    </dl>
+    <h3 id="enums">
+Enums
+</h3>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Metatron.Security.HeadIntegrityStatus.html">HeadIntegrityStatus</a></dt>
+      <dd><p>The precise outcome surfaced by <a class="xref" href="Metatron.Security.HeadVerification.html#Metatron_Security_HeadVerification_Status">Status</a>. A caller can collapse it to the
+<a class="xref" href="Metatron.Security.HeadVerification.html#Metatron_Security_HeadVerification_IsIntact">IsIntact</a> boolean, or map the individual fault states to its own UI
+(e.g. a sticky &quot;broken&quot; vs an &quot;unknown, never green&quot; for <a class="xref" href="Metatron.Security.HeadIntegrityStatus.html#Metatron_Security_HeadIntegrityStatus_NoAnchor">NoAnchor</a>).</p>
+</dd>
+    </dl>
+
+
+</article>
+
+        <div class="contribution d-print-none">
+        </div>
+
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Metatron · <a href="https://opensource.org/license/mit">MIT License</a> · <a href="https://github.com/Architekt909/Metatron">GitHub</a> · made by <a href="https://jeffweinstein.net">Jeff Weinstein</a> · <a href="https://lockgroove.dev">lockgroove.dev</a> · <a href="https://imaginationcompiler.com">imaginationcompiler.com</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

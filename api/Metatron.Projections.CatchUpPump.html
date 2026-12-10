@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>Class CatchUpPump | Metatron </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Class CatchUpPump | Metatron ">
+      
+      <meta name="description" content="The generic catch-up loop every projection needs (Metatron ADR-0008): page forward from the stored checkpoint via bounded reads (), fold each page into the projection, persist the checkpoint after each fully-applied page, and stop at the head. Memory is bounded by the page size; a crash never costs more than the page in flight. The pump never calls  — restoring projection state (from empty, from a snapshot) before pumping is consumer policy, not pump mechanism.">
+      <link rel="icon" href="../favicon.ico">
+      <link rel="stylesheet" href="../public/docfx.min.css">
+      <link rel="stylesheet" href="../public/main.css">
+      <meta name="docfx:navrel" content="../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../">
+      
+      
+      
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="ManagedReference">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../index.html">
+            <img id="logo" class="svg" src="../logo.svg" alt="Metatron">
+            Metatron
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="Metatron.Projections.CatchUpPump">
+
+
+
+  <h1 id="Metatron_Projections_CatchUpPump" data-uid="Metatron.Projections.CatchUpPump" class="text-break">
+    <span dir="auto">Class CatchUpPump</span>
+  
+  </h1>
+
+  <div class="facts text-secondary">
+    <dl><dt>Namespace</dt><dd><a class="xref" href="Metatron.html">Metatron</a>.<a class="xref" href="Metatron.Projections.html">Projections</a></dd></dl>
+  <dl><dt>Assembly</dt><dd>Metatron.dll</dd></dl>
+  </div>
+
+  <div class="markdown summary"><p>The generic catch-up loop every projection needs (Metatron ADR-0008): page forward from the stored
+checkpoint via bounded reads (<a class="xref" href="Metatron.IEventLog.html#Metatron_IEventLog_ReadFrom_System_Int64_System_Int32_">ReadFrom(long, int)</a>), fold each page into the
+projection, persist the checkpoint after each fully-applied page, and stop at the head. Memory is
+bounded by the page size; a crash never costs more than the page in flight. The pump never calls
+<a class="xref" href="Metatron.Projections.IProjection.html#Metatron_Projections_IProjection_Reset">Reset()</a> — restoring projection state (from empty, from a snapshot) before
+pumping is consumer policy, not pump mechanism.</p>
+</div>
+  <div class="markdown conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public sealed class CatchUpPump</code></pre>
+  </div>
+
+
+
+
+  <dl class="typelist inheritance">
+    <dt>Inheritance</dt>
+    <dd>
+      <div><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object">object</a></div>
+      <div><span class="xref">CatchUpPump</span></div>
+    </dd>
+  </dl>
+
+
+
+  <dl class="typelist inheritedMembers">
+    <dt>Inherited Members</dt>
+    <dd>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.equals#system-object-equals(system-object)">object.Equals(object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.equals#system-object-equals(system-object-system-object)">object.Equals(object, object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.gethashcode">object.GetHashCode()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.gettype">object.GetType()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.referenceequals">object.ReferenceEquals(object, object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.tostring">object.ToString()</a>
+    </div>
+  </dd></dl>
+
+
+
+
+  <h2 id="Metatron_Projections_CatchUpPump_remarks">Remarks</h2>
+  <div class="markdown level0 remarks"><p>Crash contract: the checkpoint advances only after a page is fully applied, so it never points past
+events the projection has not folded. The resume cursor is the projection's own
+<a class="xref" href="Metatron.Projections.IProjection.html#Metatron_Projections_IProjection_Position">Position</a>, which is never behind the checkpoint: when a crash lands between &quot;page
+applied&quot; and &quot;checkpoint persisted&quot;, a projection with durable state reports the higher position and the
+gap is not applied twice. The inverse — a checkpoint ahead of the projection's actual state (a volatile
+projection restarted empty, or restored before its checkpoint) — is detected: <a class="xref" href="Metatron.Projections.CatchUpPump.html#Metatron_Projections_CatchUpPump_RunToHead_Metatron_Projections_IProjection_System_Threading_CancellationToken_">RunToHead(IProjection, CancellationToken)</a>
+throws rather than silently skip events; rebuild or restore such a projection (to at least its checkpoint)
+before pumping.</p>
+<p>
+The pump folds forward from its resume cursor and does not probe for a truncated prefix (unlike
+<code>Replayer.Rebuild</code> / <code>RebuildTo</code>, which refuse one): pumping a volatile projection from position 0
+over a log whose prefix was scavenged (ADR-0007 truncation) would fold from the lowest surviving event into
+prefix-missing state. That is a caller error the restore-before-pump contract above prevents — restore from
+a covering snapshot (<code>Replayer.RebuildFromSnapshot</code>) first.
+</p>
+</div>
+
+
+  <h2 class="section" id="constructors">Constructors
+</h2>
+
+
+  <a id="Metatron_Projections_CatchUpPump__ctor_" data-uid="Metatron.Projections.CatchUpPump.#ctor*" data-overload></a>
+
+  <h3 id="Metatron_Projections_CatchUpPump__ctor_Metatron_IEventLog_Metatron_Projections_ICheckpointStore_System_Int32_" data-uid="Metatron.Projections.CatchUpPump.#ctor(Metatron.IEventLog,Metatron.Projections.ICheckpointStore,System.Int32)">
+    <span dir="auto">CatchUpPump(IEventLog, ICheckpointStore, int)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Creates a pump over <code class="paramref">log</code> persisting progress to <code class="paramref">checkpoints</code>.
+<code class="paramref">pageSize</code> bounds both memory (events materialized at once) and the worst-case
+re-apply window after a crash; see <a class="xref" href="Metatron.Projections.CatchUpPump.html#Metatron_Projections_CatchUpPump_DefaultPageSize">DefaultPageSize</a>.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public CatchUpPump(IEventLog log, ICheckpointStore checkpoints, int pageSize = 512)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>log</code> <a class="xref" href="Metatron.IEventLog.html">IEventLog</a></dt>
+    <dd></dd>
+    <dt><code>checkpoints</code> <a class="xref" href="Metatron.Projections.ICheckpointStore.html">ICheckpointStore</a></dt>
+    <dd></dd>
+    <dt><code>pageSize</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+
+  <h2 class="section" id="fields">Fields
+</h2>
+
+
+
+  <h3 id="Metatron_Projections_CatchUpPump_DefaultPageSize" data-uid="Metatron.Projections.CatchUpPump.DefaultPageSize">
+    <span dir="auto">DefaultPageSize</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>The default page size: events read and applied per page, and so the most a crash can make the pump re-apply.
+512 trades read round-trips against the memory one page holds.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public const int DefaultPageSize = 512</code></pre>
+  </div>
+
+
+
+
+  <h4 class="section">Field Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+  <h2 class="section" id="methods">Methods
+</h2>
+
+
+  <a id="Metatron_Projections_CatchUpPump_RunToHead_" data-uid="Metatron.Projections.CatchUpPump.RunToHead*" data-overload></a>
+
+  <h3 id="Metatron_Projections_CatchUpPump_RunToHead_Metatron_Projections_IProjection_System_Threading_CancellationToken_" data-uid="Metatron.Projections.CatchUpPump.RunToHead(Metatron.Projections.IProjection,System.Threading.CancellationToken)">
+    <span dir="auto">RunToHead(IProjection, CancellationToken)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Pumps <code class="paramref">projection</code> from its resume cursor (see remarks on the class) to the
+current head of the log, persisting the checkpoint after each fully-applied page, and returns the
+final position. Catching up an already-current projection reads one empty page and writes nothing.
+If <a class="xref" href="Metatron.Projections.IProjection.html#Metatron_Projections_IProjection_Apply_Metatron_EventEnvelope_">Apply(EventEnvelope)</a> throws, the exception propagates and the checkpoint stays at the
+last fully-applied page — resuming later re-reads only from there.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public long RunToHead(IProjection projection, CancellationToken cancellationToken = default)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>projection</code> <a class="xref" href="Metatron.Projections.IProjection.html">IProjection</a></dt>
+    <dd></dd>
+    <dt><code>cancellationToken</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken">CancellationToken</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.invalidoperationexception">InvalidOperationException</a></dt>
+    <dd><p>The persisted checkpoint is ahead of
+<code class="paramref">projection</code>'s <a class="xref" href="Metatron.Projections.IProjection.html#Metatron_Projections_IProjection_Position">Position</a>: catching up would silently skip
+events. Rebuild or restore the projection to at least the checkpoint first.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.operationcanceledexception">OperationCanceledException</a></dt>
+    <dd><p><code class="paramref">cancellationToken</code> was cancelled; it is
+checked before each page, and the checkpoint stays at the last fully-applied page.</p>
+</dd>
+  </dl>
+
+
+
+
+</article>
+
+        <div class="contribution d-print-none">
+        </div>
+
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Metatron · <a href="https://opensource.org/license/mit">MIT License</a> · <a href="https://github.com/Architekt909/Metatron">GitHub</a> · made by <a href="https://jeffweinstein.net">Jeff Weinstein</a> · <a href="https://lockgroove.dev">lockgroove.dev</a> · <a href="https://imaginationcompiler.com">imaginationcompiler.com</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

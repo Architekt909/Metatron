@@ -1,0 +1,1919 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>Class SqliteEventStore | Metatron </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Class SqliteEventStore | Metatron ">
+      
+      <meta name="description" content="The append-only WAL SQLite event store (Metatron ADR-0001). Implements the durable write port () and the read port () with an explicit thread-safety contract (ADR-0012):  assigns the globally monotonic  via INSERT … RETURNING on one internally-serialized writer connection, stamps the id from  and the time from , and never updates or deletes a row; reads run on per-operation pooled connections so WAL readers proceed concurrently with the writer. The schema is applied as tracked migrations ().">
+      <link rel="icon" href="../favicon.ico">
+      <link rel="stylesheet" href="../public/docfx.min.css">
+      <link rel="stylesheet" href="../public/main.css">
+      <meta name="docfx:navrel" content="../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../">
+      
+      
+      
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="ManagedReference">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../index.html">
+            <img id="logo" class="svg" src="../logo.svg" alt="Metatron">
+            Metatron
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="Metatron.Sqlite.SqliteEventStore">
+
+
+
+  <h1 id="Metatron_Sqlite_SqliteEventStore" data-uid="Metatron.Sqlite.SqliteEventStore" class="text-break">
+    <span dir="auto">Class SqliteEventStore</span>
+  
+  </h1>
+
+  <div class="facts text-secondary">
+    <dl><dt>Namespace</dt><dd><a class="xref" href="Metatron.html">Metatron</a>.<a class="xref" href="Metatron.Sqlite.html">Sqlite</a></dd></dl>
+  <dl><dt>Assembly</dt><dd>Metatron.Sqlite.dll</dd></dl>
+  </div>
+
+  <div class="markdown summary"><p>The append-only WAL SQLite event store (Metatron ADR-0001). Implements the durable write port
+(<a class="xref" href="Metatron.IEventWriter.html">IEventWriter</a>) and the read port (<a class="xref" href="Metatron.IEventLog.html">IEventLog</a>) with an explicit
+thread-safety contract (ADR-0012): <a class="xref" href="Metatron.Sqlite.SqliteEventStore.html#Metatron_Sqlite_SqliteEventStore_Append_Metatron_EventData_">Append(EventData)</a> assigns the globally monotonic
+<a class="xref" href="Metatron.EventEnvelope.html#Metatron_EventEnvelope_Sequence">Sequence</a> via <code>INSERT … RETURNING</code> on one internally-serialized writer
+connection, stamps the id from <a class="xref" href="Metatron.IIdGenerator.html">IIdGenerator</a> and the time from <a class="xref" href="Metatron.IClock.html">IClock</a>, and
+never updates or deletes a row; reads run on per-operation pooled connections so WAL readers proceed
+concurrently with the writer. The schema is applied as tracked migrations (<a class="xref" href="Metatron.Sqlite.SqliteMigrator.html">SqliteMigrator</a>).</p>
+</div>
+  <div class="markdown conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public sealed class SqliteEventStore : IEventWriter, IAsyncEventWriter, IEventLog, IAsyncEventLog, IDisposable, IAsyncDisposable</code></pre>
+  </div>
+
+
+
+
+  <dl class="typelist inheritance">
+    <dt>Inheritance</dt>
+    <dd>
+      <div><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object">object</a></div>
+      <div><span class="xref">SqliteEventStore</span></div>
+    </dd>
+  </dl>
+
+  <dl class="typelist implements">
+    <dt>Implements</dt>
+    <dd>
+      <div><a class="xref" href="Metatron.IEventWriter.html">IEventWriter</a></div>
+      <div><a class="xref" href="Metatron.IAsyncEventWriter.html">IAsyncEventWriter</a></div>
+      <div><a class="xref" href="Metatron.IEventLog.html">IEventLog</a></div>
+      <div><a class="xref" href="Metatron.IAsyncEventLog.html">IAsyncEventLog</a></div>
+      <div><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.idisposable">IDisposable</a></div>
+      <div><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.iasyncdisposable">IAsyncDisposable</a></div>
+    </dd>
+  </dl>
+
+
+  <dl class="typelist inheritedMembers">
+    <dt>Inherited Members</dt>
+    <dd>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.equals#system-object-equals(system-object)">object.Equals(object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.equals#system-object-equals(system-object-system-object)">object.Equals(object, object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.gethashcode">object.GetHashCode()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.gettype">object.GetType()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.referenceequals">object.ReferenceEquals(object, object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.tostring">object.ToString()</a>
+    </div>
+  </dd></dl>
+
+
+
+
+  <h2 id="Metatron_Sqlite_SqliteEventStore_remarks">Remarks</h2>
+  <div class="markdown level0 remarks"><p><b>Thread-safety contract (ADR-0012):</b> every member is safe for concurrent use. Concurrent
+appends are serialized on a private gate over the long-lived writer connection (the
+<code>Microsoft.Data.Sqlite</code> connection object is not thread-safe); each read executes on its own
+connection from the factory (a pool hit when pooling is on) and observes a consistent committed
+snapshot — WAL readers never block the writer, nor vice versa. The maintenance door and the
+snapshot/checkpoint stores that share this store's database synchronize through the same gate.</p>
+<p><b>In-memory databases</b> (<code>:memory:</code>, or the URI form <code>file::memory:</code>): every new
+connection to a private in-memory database is a separate empty database (and shared cache + WAL is a
+discouraged combination per the Microsoft.Data.Sqlite docs), so for an in-memory <code>DataSource</code> reads run
+on the writer connection under the same gate — correct, just serialized.</p>
+<p>The consumer extension-load hook (<a class="xref" href="Metatron.Sqlite.SqliteDatabaseOptions.html#Metatron_Sqlite_SqliteDatabaseOptions_OnConnectionOpened">OnConnectionOpened</a>) runs
+for every read connection too, including pooled re-opens — it must stay idempotent per connection.</p>
+<p><b>A refused file access (ADR-0096, ADR-0098):</b> when the operating system refuses to read or write the
+database file (another process has locked part of it, the process lacks permission, or the disk or network share
+failed) while an append or a read reads or writes the open file, the operation throws a
+<a class="xref" href="Metatron.Sqlite.StoreFileAccessException.html">StoreFileAccessException</a> (an <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.io.ioexception">IOException</a>) whose message names the file and the cause,
+with the SQLite error as its inner exception. When the file cannot be opened at all (the most common form of a
+missing permission), the failure is a <a class="xref" href="Metatron.Sqlite.StoreOpenException.html">StoreOpenException</a> with <a class="xref" href="Metatron.Sqlite.StoreOpenFailure.html#Metatron_Sqlite_StoreOpenFailure_CannotOpen">CannotOpen</a>:
+while the store opens, and also from a read, because a read opens its own connection. A rollback journal that cannot
+be created during an append is not classified yet and surfaces as the SQLite error. Both types carry the cause as
+a <a class="xref" href="Metatron.Sqlite.StoreFileAccessCause.html">StoreFileAccessCause</a> (<a class="xref" href="Metatron.Sqlite.StoreFileAccessException.html#Metatron_Sqlite_StoreFileAccessException_Cause">Cause</a>,
+<a class="xref" href="Metatron.Sqlite.StoreOpenException.html#Metatron_Sqlite_StoreOpenException_FileAccessCause">FileAccessCause</a>): <a class="xref" href="Metatron.Sqlite.StoreFileAccessCause.html#Metatron_Sqlite_StoreFileAccessCause_Locked">Locked</a> or
+<a class="xref" href="Metatron.Sqlite.StoreFileAccessCause.html#Metatron_Sqlite_StoreFileAccessCause_PermissionDenied">PermissionDenied</a> only when the store's own read or open of the file got that error
+from Windows, and <a class="xref" href="Metatron.Sqlite.StoreFileAccessCause.html#Metatron_Sqlite_StoreFileAccessCause_NotDetermined">NotDetermined</a> otherwise, which is always the value on Linux and
+macOS. What the failure covers depends on the store and the system:</p>
+<ul><li>An unencrypted store reads through SQLite's own file layer, which reports every refused read, so on every
+system the failure is this <a class="xref" href="Metatron.Sqlite.StoreFileAccessException.html">StoreFileAccessException</a> and a read never returns data it did not
+receive.</li><li>An encrypted store must read through SQLite3MultipleCiphers' layer, which in the pinned bundle passes a refused
+read on as a success. The cipher's page authentication then rejects the page, which SQLite reports as corrupt
+(<code>SQLITE_CORRUPT</code>, or <code>SQLITE_NOTADB</code> for page 1). On Windows the store reads the file itself before that
+error stands, and a read the system still refuses becomes the <a class="xref" href="Metatron.Sqlite.StoreFileAccessException.html">StoreFileAccessException</a> above; a lock
+released before that check leaves SQLite's error, so retry before restoring from a backup. On Linux and macOS the store never
+reads the file itself (closing its own handle would release the locks its connections hold), so there a disk error
+on an encrypted store is reported as SQLite reports it until the bundle carries the upstream fix.</li><li>A <code>file:</code> URI data source is not read by the store: an encrypted store named by a URI reports a refused
+read as SQLite does.</li></ul>
+</div>
+
+
+  <h2 class="section" id="constructors">Constructors
+</h2>
+
+
+  <a id="Metatron_Sqlite_SqliteEventStore__ctor_" data-uid="Metatron.Sqlite.SqliteEventStore.#ctor*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_SqliteEventStore__ctor_Metatron_Sqlite_SqliteConnectionFactory_Metatron_IClock_Metatron_IIdGenerator_Metatron_IPayloadCodec_System_Int32_Metatron_IEventNotifier_Metatron_IKeyProvider_Metatron_IKeyProvider_" data-uid="Metatron.Sqlite.SqliteEventStore.#ctor(Metatron.Sqlite.SqliteConnectionFactory,Metatron.IClock,Metatron.IIdGenerator,Metatron.IPayloadCodec,System.Int32,Metatron.IEventNotifier,Metatron.IKeyProvider,Metatron.IKeyProvider)">
+    <span dir="auto">SqliteEventStore(SqliteConnectionFactory, IClock, IIdGenerator, IPayloadCodec?, int, IEventNotifier?, IKeyProvider?, IKeyProvider?)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Opens the writer connection via <code class="paramref">factory</code> and applies the event-log schema
+migrations. When a <code class="paramref">payloadCodec</code> is supplied, payloads of at least
+<code class="paramref">compressionMinBytes</code> UTF-8 bytes are transparently compressed at rest (ADR-0007);
+reads always return the original payload, so compression is invisible to fold/replay/serialization.
+Pass <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a> to store verbatim. When a <code class="paramref">notifier</code> is supplied, it is
+signalled with the new head sequence after every durable append (ADR-0015). The tamper-evident
+chain (ADR-0017) is always on: keyed (HMAC-SHA256, key minted via
+<code class="paramref">chainKeyProvider</code> under the name <code>metatron-chain</code>) when a provider is
+supplied — the recommended posture — otherwise unkeyed SHA-256 (see
+<a class="xref" href="Metatron.Security.ChainHash.html">ChainHash</a> for the honest threat-model difference). When a
+<code class="paramref">payloadKeyProvider</code> is supplied, crypto-shredding (ADR-0018) turns ON: every
+payload is AES-GCM-encrypted under a per-stream data key (wrapped by the provider's
+<code>metatron-payload-master</code> key), so destroying a stream's key via
+<code>Maintenance.ShredStreamKey</code> forgets that stream's payloads forever without touching the
+append-only log or the chain.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public SqliteEventStore(SqliteConnectionFactory factory, IClock clock, IIdGenerator ids, IPayloadCodec? payloadCodec = null, int compressionMinBytes = 256, IEventNotifier? notifier = null, IKeyProvider? chainKeyProvider = null, IKeyProvider? payloadKeyProvider = null)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>factory</code> <a class="xref" href="Metatron.Sqlite.SqliteConnectionFactory.html">SqliteConnectionFactory</a></dt>
+    <dd><p>Opens this store's connections; its options decide the file, the encryption, the
+journaling and durability pragmas, and whether durable replication runs.</p>
+</dd>
+    <dt><code>clock</code> <a class="xref" href="Metatron.IClock.html">IClock</a></dt>
+    <dd><p>Stamps each appended event's <a class="xref" href="Metatron.EventEnvelope.html#Metatron_EventEnvelope_OccurredAt">OccurredAt</a>.</p>
+</dd>
+    <dt><code>ids</code> <a class="xref" href="Metatron.IIdGenerator.html">IIdGenerator</a></dt>
+    <dd><p>Stamps each appended event's <a class="xref" href="Metatron.EventEnvelope.html#Metatron_EventEnvelope_Id">Id</a>.</p>
+</dd>
+    <dt><code>payloadCodec</code> <a class="xref" href="Metatron.IPayloadCodec.html">IPayloadCodec</a></dt>
+    <dd><p>Compresses payloads at rest, or <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a> to store them verbatim. Its
+<a class="xref" href="Metatron.IPayloadCodec.html#Metatron_IPayloadCodec_CodecId">CodecId</a> must be <code>1</code> or at least <code>6</code>; the others are reserved.</p>
+</dd>
+    <dt><code>compressionMinBytes</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></dt>
+    <dd><p>The smallest payload, in UTF-8 bytes, that is compressed; smaller payloads
+are stored verbatim. Defaults to 256 bytes. Ignored when <code class="paramref">payloadCodec</code> is null.</p>
+</dd>
+    <dt><code>notifier</code> <a class="xref" href="Metatron.IEventNotifier.html">IEventNotifier</a></dt>
+    <dd><p>Signalled with the new head sequence after every durable append; required when the
+factory configures durable replication, because it drives the replication pump.</p>
+</dd>
+    <dt><code>chainKeyProvider</code> <a class="xref" href="Metatron.IKeyProvider.html">IKeyProvider</a></dt>
+    <dd><p>Supplies the HMAC key of the tamper-evident chain, or <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a> for
+the unkeyed SHA-256 chain.</p>
+</dd>
+    <dt><code>payloadKeyProvider</code> <a class="xref" href="Metatron.IKeyProvider.html">IKeyProvider</a></dt>
+    <dd><p>Supplies the master key that turns on per-stream payload encryption and
+crypto-shredding, or <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a> to store payloads unencrypted inside the (optionally encrypted)
+database file.</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
+    <dd><p><code class="paramref">factory</code>, <code class="paramref">clock</code> or
+<code class="paramref">ids</code> is null.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentoutofrangeexception">ArgumentOutOfRangeException</a></dt>
+    <dd><p><code class="paramref">compressionMinBytes</code> is negative.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></dt>
+    <dd><p><code class="paramref">payloadCodec</code> claims a reserved
+<a class="xref" href="Metatron.IPayloadCodec.html#Metatron_IPayloadCodec_CodecId">CodecId</a> (0, 2, 3, 4 or 5).</p>
+</dd>
+    <dt><a class="xref" href="Metatron.Sqlite.StoreOpenException.html">StoreOpenException</a></dt>
+    <dd><p>The database could not be opened (a wrong password, a file that is not a
+Metatron database, a path that is missing or inaccessible, a file the operating system refused to read, for
+example because another process has locked it, or, for <a class="xref" href="Metatron.Sqlite.SqliteDatabaseOptions.html#Metatron_Sqlite_SqliteDatabaseOptions_ReadOnly">ReadOnly</a>, a log that
+needs crash recovery first); <a class="xref" href="Metatron.Sqlite.StoreOpenException.html#Metatron_Sqlite_StoreOpenException_Failure">Failure</a> says which.</p>
+</dd>
+    <dt><a class="xref" href="Metatron.Sqlite.StoreSchemaVersionException.html">StoreSchemaVersionException</a></dt>
+    <dd><p>The log's schema is newer than the one this release reads; the
+store stopped when it found that version, and wrote no event. Or a
+<a class="xref" href="Metatron.Sqlite.SqliteDatabaseOptions.html#Metatron_Sqlite_SqliteDatabaseOptions_ReadOnly">ReadOnly</a> store found a log whose schema is older (ADR-0101).</p>
+</dd>
+    <dt><a class="xref" href="Metatron.Sqlite.StoreKeyMissingException.html">StoreKeyMissingException</a></dt>
+    <dd><p>A key the log needs does not exist and the store may not create one
+(<a class="xref" href="Metatron.Sqlite.SqliteDatabaseOptions.html#Metatron_Sqlite_SqliteDatabaseOptions_NeverMintKeys">NeverMintKeys</a> or <a class="xref" href="Metatron.Sqlite.SqliteDatabaseOptions.html#Metatron_Sqlite_SqliteDatabaseOptions_ReadOnly">ReadOnly</a>).</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.invalidoperationexception">InvalidOperationException</a></dt>
+    <dd><p>A password was configured but encryption did not engage; or
+durable replication is configured on an in-memory database or without a
+<code class="paramref">notifier</code>.</p>
+</dd>
+  </dl>
+
+
+
+  <h2 class="section" id="fields">Fields
+</h2>
+
+
+
+  <h3 id="Metatron_Sqlite_SqliteEventStore_ChainKeyName" data-uid="Metatron.Sqlite.SqliteEventStore.ChainKeyName">
+    <span dir="auto">ChainKeyName</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>The name under which the store fetches or mints its chain HMAC key from the <code>chainKeyProvider</code>
+(ADR-0017). A consumer that verifies the chain outside the store (for example with the <code>metatron</code>
+inspector's <code>--chain-key-env</code>) reads the key under this name. The value is permanent: changing it would
+orphan every existing chain key.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public const string ChainKeyName = &quot;metatron-chain&quot;</code></pre>
+  </div>
+
+
+
+
+  <h4 class="section">Field Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+  <h2 class="section" id="properties">Properties
+</h2>
+
+
+  <a id="Metatron_Sqlite_SqliteEventStore_LastSequence_" data-uid="Metatron.Sqlite.SqliteEventStore.LastSequence*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_SqliteEventStore_LastSequence" data-uid="Metatron.Sqlite.SqliteEventStore.LastSequence">
+    <span dir="auto">LastSequence</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>The highest assigned sequence, or 0 when the log is empty.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public long LastSequence { get; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <a id="Metatron_Sqlite_SqliteEventStore_Maintenance_" data-uid="Metatron.Sqlite.SqliteEventStore.Maintenance*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_SqliteEventStore_Maintenance" data-uid="Metatron.Sqlite.SqliteEventStore.Maintenance">
+    <span dir="auto">Maintenance</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>The guarded maintenance &quot;door&quot; (ADR-0007): payload rewrite (compaction), truncation (scavenge),
+cold-archive export, size introspection, and space reclaim. Deliberately separate from the everyday
+append/read surface so the rare, powerful operations cannot be reached by accident.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public ICompactionMaintenance Maintenance { get; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Metatron.Maintenance.ICompactionMaintenance.html">ICompactionMaintenance</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <h2 class="section" id="methods">Methods
+</h2>
+
+
+  <a id="Metatron_Sqlite_SqliteEventStore_Append_" data-uid="Metatron.Sqlite.SqliteEventStore.Append*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_SqliteEventStore_Append_Metatron_EventData_" data-uid="Metatron.Sqlite.SqliteEventStore.Append(Metatron.EventData)">
+    <span dir="auto">Append(EventData)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Durably appends <code class="paramref">data</code> and returns the stamped, sequenced envelope.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public EventEnvelope Append(EventData data)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>data</code> <a class="xref" href="Metatron.EventData.html">EventData</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Metatron.EventEnvelope.html">EventEnvelope</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+  <h4 class="section" id="Metatron_Sqlite_SqliteEventStore_Append_Metatron_EventData__remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>When <a class="xref" href="Metatron.EventData.html#Metatron_EventData_IdempotencyKey">IdempotencyKey</a> is set and an event with the same (stream, key) is already
+stored, this is a defined no-op (Metatron ADR-0066): nothing is written and the already-stored event's
+envelope is returned, so a retry of an append that did commit stays write-once.</p>
+</div>
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
+    <dd><p><code class="paramref">data</code> is null.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></dt>
+    <dd><p><code class="paramref">data</code> fails <a class="xref" href="Metatron.EventData.html#Metatron_EventData_ValidateForAppend_Metatron_EventData_">ValidateForAppend(EventData)</a>:
+for example, its <a class="xref" href="Metatron.EventData.html#Metatron_EventData_StreamId">StreamId</a> or <a class="xref" href="Metatron.EventData.html#Metatron_EventData_Kind">Kind</a> is empty or
+whitespace-only, or its <a class="xref" href="Metatron.EventData.html#Metatron_EventData_StreamId">StreamId</a> fails
+<a class="xref" href="Metatron.EventData.html#Metatron_EventData_ValidateStreamId_System_String_System_String_">ValidateStreamId(string, string?)</a>.</p>
+</dd>
+  </dl>
+
+
+
+  <a id="Metatron_Sqlite_SqliteEventStore_Append_" data-uid="Metatron.Sqlite.SqliteEventStore.Append*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_SqliteEventStore_Append_Metatron_EventData_System_Int64_" data-uid="Metatron.Sqlite.SqliteEventStore.Append(Metatron.EventData,System.Int64)">
+    <span dir="auto">Append(EventData, long)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Optimistic-concurrency append (Metatron ADR-0013): durably appends <code class="paramref">data</code> only if
+its stream is still at <code class="paramref">expectedStreamVersion</code>. The stream version is the larger of the global
+<a class="xref" href="Metatron.EventEnvelope.html#Metatron_EventEnvelope_Sequence">Sequence</a> of the stream's last event and the floor a truncation recorded for it (see
+<a class="xref" href="Metatron.IEventLog.html#Metatron_IEventLog_StreamVersion_System_String_">StreamVersion(string)</a>); the version check passes expected version <code>0</code> only for a stream with
+no event and no recorded floor. The check runs after the idempotency dedup (Metatron ADR-0066): when
+<a class="xref" href="Metatron.EventData.html#Metatron_EventData_IdempotencyKey">IdempotencyKey</a> is set and the stream already holds an event with that key, nothing is
+written and that event's envelope is returned with no version check. A negative
+<code class="paramref">expectedStreamVersion</code> throws <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentoutofrangeexception">ArgumentOutOfRangeException</a> before both. Reading
+the version back from a
+freshly-appended envelope's <a class="xref" href="Metatron.EventEnvelope.html#Metatron_EventEnvelope_Sequence">Sequence</a>, or from
+<a class="xref" href="Metatron.IEventLog.html#Metatron_IEventLog_StreamVersion_System_String_">StreamVersion(string)</a>, is the supported way to obtain the next expected value — do not
+assume it counts up by one per stream (other streams' appends interleave the global sequence, and a
+prefix truncation leaves the surviving head's version unchanged rather than renumbering it; ADR-0033).
+The check and the append are atomic. Plain <a class="xref" href="Metatron.IEventWriter.html#Metatron_IEventWriter_Append_Metatron_EventData_">Append(EventData)</a> keeps last-write-wins
+semantics; expected-version is opt-in per call.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public EventEnvelope Append(EventData data, long expectedStreamVersion)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>data</code> <a class="xref" href="Metatron.EventData.html">EventData</a></dt>
+    <dd></dd>
+    <dt><code>expectedStreamVersion</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Metatron.EventEnvelope.html">EventEnvelope</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Metatron.ConcurrencyException.html">ConcurrencyException</a></dt>
+    <dd><p>The stream's actual version differs from
+<code class="paramref">expectedStreamVersion</code> — reload fresh state and retry (retry policy is the
+caller's).</p>
+</dd>
+  </dl>
+
+
+
+  <a id="Metatron_Sqlite_SqliteEventStore_Append_" data-uid="Metatron.Sqlite.SqliteEventStore.Append*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_SqliteEventStore_Append_System_Collections_Generic_IReadOnlyList_Metatron_EventData__" data-uid="Metatron.Sqlite.SqliteEventStore.Append(System.Collections.Generic.IReadOnlyList{Metatron.EventData})">
+    <span dir="auto">Append(IReadOnlyList&lt;EventData&gt;)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Durably appends every event in <code class="paramref">batch</code> as ONE atomic unit (Metatron ADR-0056) and
+returns the stamped, sequenced envelopes in the same order. The batch commits under a single
+transaction / chain-walk / head-anchor update / fsync, so a high-rate producer (a game loop, a
+multi-event agent turn) is not capped at the disk's per-event fsync rate. Sequencing within the
+batch is <b>contiguous</b> and assigned by the single writer, so replay determinism is identical to
+appending the same events one by one. The append is <b>all-or-nothing</b>: if any event fails (e.g. a
+crypto-shredded stream), the whole batch rolls back and the log is unchanged. An empty batch is a no-op
+and returns an empty list. This overload keeps last-write-wins semantics (no expected-version variant).</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public IReadOnlyList&lt;EventEnvelope&gt; Append(IReadOnlyList&lt;EventData&gt; batch)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>batch</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1">IReadOnlyList</a>&lt;<a class="xref" href="Metatron.EventData.html">EventData</a>&gt;</dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1">IReadOnlyList</a>&lt;<a class="xref" href="Metatron.EventEnvelope.html">EventEnvelope</a>&gt;</dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
+    <dd><p><code class="paramref">batch</code> — or any element — is null.</p>
+</dd>
+  </dl>
+
+
+
+  <a id="Metatron_Sqlite_SqliteEventStore_AppendAsync_" data-uid="Metatron.Sqlite.SqliteEventStore.AppendAsync*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_SqliteEventStore_AppendAsync_Metatron_EventData_System_Int64_System_Threading_CancellationToken_" data-uid="Metatron.Sqlite.SqliteEventStore.AppendAsync(Metatron.EventData,System.Int64,System.Threading.CancellationToken)">
+    <span dir="auto">AppendAsync(EventData, long, CancellationToken)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Optimistic-concurrency async append (Metatron ADR-0013): the async twin of
+<a class="xref" href="Metatron.IEventWriter.html#Metatron_IEventWriter_Append_Metatron_EventData_System_Int64_">Append(EventData, long)</a>. Completes with the stamped envelope only if the stream
+is still at <code class="paramref">expectedStreamVersion</code>; otherwise the task faults with a
+<a class="xref" href="Metatron.ConcurrencyException.html">ConcurrencyException</a>. <code class="paramref">cancellationToken</code> cancels only the enqueue wait.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public Task&lt;EventEnvelope&gt; AppendAsync(EventData data, long expectedStreamVersion, CancellationToken cancellationToken = default)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>data</code> <a class="xref" href="Metatron.EventData.html">EventData</a></dt>
+    <dd></dd>
+    <dt><code>expectedStreamVersion</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></dt>
+    <dd></dd>
+    <dt><code>cancellationToken</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken">CancellationToken</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1">Task</a>&lt;<a class="xref" href="Metatron.EventEnvelope.html">EventEnvelope</a>&gt;</dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Metatron_Sqlite_SqliteEventStore_AppendAsync_" data-uid="Metatron.Sqlite.SqliteEventStore.AppendAsync*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_SqliteEventStore_AppendAsync_Metatron_EventData_System_Threading_CancellationToken_" data-uid="Metatron.Sqlite.SqliteEventStore.AppendAsync(Metatron.EventData,System.Threading.CancellationToken)">
+    <span dir="auto">AppendAsync(EventData, CancellationToken)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Durably appends <code class="paramref">data</code> and completes with the stamped, sequenced envelope. The returned
+task faults if the append fails. <code class="paramref">cancellationToken</code> cancels only the wait to <b>enqueue</b>
+the append (under sustained backpressure); once the append is accepted for writing it runs to completion —
+a durable write cannot be un-done.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public Task&lt;EventEnvelope&gt; AppendAsync(EventData data, CancellationToken cancellationToken = default)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>data</code> <a class="xref" href="Metatron.EventData.html">EventData</a></dt>
+    <dd></dd>
+    <dt><code>cancellationToken</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken">CancellationToken</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1">Task</a>&lt;<a class="xref" href="Metatron.EventEnvelope.html">EventEnvelope</a>&gt;</dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Metatron_Sqlite_SqliteEventStore_AppendAsync_" data-uid="Metatron.Sqlite.SqliteEventStore.AppendAsync*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_SqliteEventStore_AppendAsync_System_Collections_Generic_IReadOnlyList_Metatron_EventData__System_Threading_CancellationToken_" data-uid="Metatron.Sqlite.SqliteEventStore.AppendAsync(System.Collections.Generic.IReadOnlyList{Metatron.EventData},System.Threading.CancellationToken)">
+    <span dir="auto">AppendAsync(IReadOnlyList&lt;EventData&gt;, CancellationToken)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Durably appends <code class="paramref">batch</code> as ONE atomic unit (Metatron ADR-0056) — the async twin of
+<a class="xref" href="Metatron.IEventWriter.html#Metatron_IEventWriter_Append_System_Collections_Generic_IReadOnlyList_Metatron_EventData__">Append(IReadOnlyList&lt;EventData&gt;)</a>. Completes with the
+stamped envelopes in order; faults (and writes nothing) if any event fails. An empty batch completes with
+an empty list. <code class="paramref">cancellationToken</code> cancels only the enqueue wait.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public Task&lt;IReadOnlyList&lt;EventEnvelope&gt;&gt; AppendAsync(IReadOnlyList&lt;EventData&gt; batch, CancellationToken cancellationToken = default)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>batch</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1">IReadOnlyList</a>&lt;<a class="xref" href="Metatron.EventData.html">EventData</a>&gt;</dt>
+    <dd></dd>
+    <dt><code>cancellationToken</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken">CancellationToken</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1">Task</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1">IReadOnlyList</a>&lt;<a class="xref" href="Metatron.EventEnvelope.html">EventEnvelope</a>&gt;&gt;</dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Metatron_Sqlite_SqliteEventStore_ChainHashAt_" data-uid="Metatron.Sqlite.SqliteEventStore.ChainHashAt*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_SqliteEventStore_ChainHashAt_System_Int64_" data-uid="Metatron.Sqlite.SqliteEventStore.ChainHashAt(System.Int64)">
+    <span dir="auto">ChainHashAt(long)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>The stored chain hash (Metatron ADR-0017) of the row at <code class="paramref">sequence</code>, or null when no
+such row exists or it predates the chain. O(1) point lookup on the sequence primary key, read-only.
+The 32-byte value is a consumer's verification-watermark currency: pair (sequence, hash) and, after a
+clean verify, use it to cheaply detect a changed head or to drive an incremental
+<a class="xref" href="Metatron.Sqlite.SqliteEventStore.html#Metatron_Sqlite_SqliteEventStore_VerifyIntegrity_System_Int64_System_Int64_">VerifyIntegrity(long, long)</a> forward from that sequence. A defensive copy is returned, never the
+store's buffer.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public byte[]? ChainHashAt(long sequence)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>sequence</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></dt>
+    <dd><p>The 1-based log position to read the chain hash of.</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.byte">byte</a>[]</dt>
+    <dd><p>The 32-byte stored chain hash, or null when the row is absent or predates the chain.</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Metatron_Sqlite_SqliteEventStore_Dispose_" data-uid="Metatron.Sqlite.SqliteEventStore.Dispose*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_SqliteEventStore_Dispose" data-uid="Metatron.Sqlite.SqliteEventStore.Dispose">
+    <span dir="auto">Dispose()</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Closes the writer connection and releases this store's idle pooled read connections, so the database
+file unlocks deterministically on dispose.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public void Dispose()</code></pre>
+  </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Metatron_Sqlite_SqliteEventStore_DisposeAsync_" data-uid="Metatron.Sqlite.SqliteEventStore.DisposeAsync*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_SqliteEventStore_DisposeAsync" data-uid="Metatron.Sqlite.SqliteEventStore.DisposeAsync">
+    <span dir="auto">DisposeAsync()</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Asynchronously closes the store (the async twin of <a class="xref" href="Metatron.Sqlite.SqliteEventStore.html#Metatron_Sqlite_SqliteEventStore_Dispose">Dispose()</a>): it awaits the replication pump's
+final flush instead of blocking on it, so an <code>await using</code> host does not park a pool thread on the
+flush — the sync-over-async block that, under a saturated pool, feeds ThreadPool starvation. The teardown
+ORDER and every guarantee are identical to <a class="xref" href="Metatron.Sqlite.SqliteEventStore.html#Metatron_Sqlite_SqliteEventStore_Dispose">Dispose()</a> (stop appends, final-flush replication
+durably, drain the notifier, close the connection, zero key material); see there for the rationale. ADR-0082.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public ValueTask DisposeAsync()</code></pre>
+  </div>
+
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.valuetask">ValueTask</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Metatron_Sqlite_SqliteEventStore_GetReplicationStatus_" data-uid="Metatron.Sqlite.SqliteEventStore.GetReplicationStatus*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_SqliteEventStore_GetReplicationStatus" data-uid="Metatron.Sqlite.SqliteEventStore.GetReplicationStatus">
+    <span dir="auto">GetReplicationStatus()</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>A read-only snapshot of durable-replication health (Metatron ADR-0030): the durable vs local sequence,
+the lag, and any pump fault. Returns <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a> when no
+<a class="xref" href="Metatron.Sqlite.SqliteDatabaseOptions.html#Metatron_Sqlite_SqliteDatabaseOptions_ReplicationSink">ReplicationSink</a> is configured (replication is off), so a caller never
+mistakes &quot;not replicating&quot; for &quot;caught up&quot;. It also answers once the store has begun to close and after it is
+closed, from what the store recorded, with <a class="xref" href="Metatron.Sqlite.ReplicationStatus.html#Metatron_Sqlite_ReplicationStatus_LastSequence">LastSequence</a> the highest head the store
+read.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public ReplicationStatus? GetReplicationStatus()</code></pre>
+  </div>
+
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Metatron.Sqlite.ReplicationStatus.html">ReplicationStatus</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Metatron_Sqlite_SqliteEventStore_MigrateToRawKeyAsync_" data-uid="Metatron.Sqlite.SqliteEventStore.MigrateToRawKeyAsync*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_SqliteEventStore_MigrateToRawKeyAsync_Metatron_Sqlite_SqliteDatabaseOptions_System_ReadOnlyMemory_System_Byte__System_Threading_CancellationToken_" data-uid="Metatron.Sqlite.SqliteEventStore.MigrateToRawKeyAsync(Metatron.Sqlite.SqliteDatabaseOptions,System.ReadOnlyMemory{System.Byte},System.Threading.CancellationToken)">
+    <span dir="auto">MigrateToRawKeyAsync(SqliteDatabaseOptions, ReadOnlyMemory&lt;byte&gt;, CancellationToken)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Changes the key of an existing encrypted event store, in place, to the raw 256-bit <code class="paramref">rawKey</code> (Metatron
+ADR-0102). Use it once to move a passphrase-keyed log to <a class="xref" href="Metatron.Sqlite.SqliteDatabaseOptions.html#Metatron_Sqlite_SqliteDatabaseOptions_RawKey">RawKey</a>, and again to
+rotate a raw key (set <a class="xref" href="Metatron.Sqlite.SqliteDatabaseOptions.html#Metatron_Sqlite_SqliteDatabaseOptions_RawKey">RawKey</a> on <code class="paramref">source</code>). Only the file
+encryption changes: no row, chain hash, wrapped key or idempotency key is rewritten, so the chain and a replay are
+byte-identical before and after, and no payload or chain key provider is needed.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static Task&lt;SqliteRekeyResult&gt; MigrateToRawKeyAsync(SqliteDatabaseOptions source, ReadOnlyMemory&lt;byte&gt; rawKey, CancellationToken cancellationToken = default)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>source</code> <a class="xref" href="Metatron.Sqlite.SqliteDatabaseOptions.html">SqliteDatabaseOptions</a></dt>
+    <dd><p>How to open the log today: its data source and its current <a class="xref" href="Metatron.Sqlite.SqliteDatabaseOptions.html#Metatron_Sqlite_SqliteDatabaseOptions_Password">Password</a>
+(or <a class="xref" href="Metatron.Sqlite.SqliteDatabaseOptions.html#Metatron_Sqlite_SqliteDatabaseOptions_RawKey">RawKey</a>). Its other settings are not used, except <a class="xref" href="Metatron.Sqlite.SqliteDatabaseOptions.html#Metatron_Sqlite_SqliteDatabaseOptions_BusyTimeoutMs">BusyTimeoutMs</a>,
+the longest this waits for exclusive access.</p>
+</dd>
+    <dt><code>rawKey</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.readonlymemory-1">ReadOnlyMemory</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.byte">byte</a>&gt;</dt>
+    <dd><p>The new 256-bit key, exactly 32 bytes. Copied and zeroed by this call; it stays the caller's.</p>
+</dd>
+    <dt><code>cancellationToken</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken">CancellationToken</a></dt>
+    <dd><p>Cancels before the re-encryption starts; once it starts it cannot be cancelled.</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1">Task</a>&lt;<a class="xref" href="Metatron.Sqlite.SqliteRekeyResult.html">SqliteRekeyResult</a>&gt;</dt>
+    <dd><p>The result: <a class="xref" href="Metatron.Sqlite.SqliteRekeyResult.html#Metatron_Sqlite_SqliteRekeyResult_Performed">Performed</a> with the head and event count, which the
+migration does not change. <a class="xref" href="Metatron.Sqlite.SqliteRekeyResult.html#Metatron_Sqlite_SqliteRekeyResult_StreamKeysRewrapped">StreamKeysRewrapped</a> is always 0.</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+  <h4 class="section" id="Metatron_Sqlite_SqliteEventStore_MigrateToRawKeyAsync_Metatron_Sqlite_SqliteDatabaseOptions_System_ReadOnlyMemory_System_Byte__System_Threading_CancellationToken__remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>The migration runs under SQLite's exclusive lock on the file, so another writer's commit is never lost: one
+that arrives first is included, and one that arrives later fails to open the re-keyed file. If another connection
+holds the log, this fails with <a class="xref" href="Metatron.StoreBusyException.html">StoreBusyException</a> within the source's
+<a class="xref" href="Metatron.Sqlite.SqliteDatabaseOptions.html#Metatron_Sqlite_SqliteDatabaseOptions_BusyTimeoutMs">BusyTimeoutMs</a> (plus up to a second of driver retry) and changes nothing. Every step is crash-safe: an interrupted
+migration leaves a complete log that opens under exactly one of the two keys, and SQLite's rollback journal, or a
+re-run of this method, completes or undoes it. A re-run on a finished migration returns
+<a class="xref" href="Metatron.Sqlite.SqliteRekeyResult.html#Metatron_Sqlite_SqliteRekeyResult_Performed">Performed</a> = <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/bool">false</a>. So does a re-run with the same arguments on a
+store that an interrupted migration under Metatron 0.53.0 to 0.54.1 left under neither key: it proves the store
+under the new key on a copy, then removes the leftover rollback journal (ADR-0104).</p>
+<p>Close every store on the log first, including this process's other stores and any replication sink, and
+keep a backup: after this returns the old key no longer opens the file, and a log that only opens under a key you
+have lost cannot be read by anyone.</p>
+</div>
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
+    <dd><p><code class="paramref">source</code> is null.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></dt>
+    <dd><p><code class="paramref">rawKey</code> is not exactly 32 bytes, <code class="paramref">source</code> carries both
+a Password and a RawKey, or its data source is a SQLite <code>file:</code> URI. Nothing is touched.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.invalidoperationexception">InvalidOperationException</a></dt>
+    <dd><p>The file does not exist or its path does not resolve to a file, the source
+is in memory or has no current key, a <a class="xref" href="Metatron.Sqlite.SqliteDatabaseOptions.html#Metatron_Sqlite_SqliteDatabaseOptions_ReplicationSink">ReplicationSink</a> is configured, or a non-empty
+<code>-wal</code> or <code>-journal</code> named after the real file holds writes this open does not read (or its file entry
+cannot be read). Nothing is touched.</p>
+</dd>
+    <dt><a class="xref" href="Metatron.Sqlite.StoreReadOnlyException.html">StoreReadOnlyException</a></dt>
+    <dd><p><code class="paramref">source</code> has <a class="xref" href="Metatron.Sqlite.SqliteDatabaseOptions.html#Metatron_Sqlite_SqliteDatabaseOptions_ReadOnly">ReadOnly</a> set.</p>
+</dd>
+    <dt><a class="xref" href="Metatron.StoreBusyException.html">StoreBusyException</a></dt>
+    <dd><p>Another connection holds the log; nothing was changed. Close it and retry.</p>
+</dd>
+    <dt><a class="xref" href="Metatron.Sqlite.LedgerRekeyAbortedException.html">LedgerRekeyAbortedException</a></dt>
+    <dd><p>The current key does not open the file and the new one does not either, or a
+storage error or the post-migration check failed; the message states what the file's state is.</p>
+</dd>
+  </dl>
+
+
+
+  <a id="Metatron_Sqlite_SqliteEventStore_ReadByCorrelation_" data-uid="Metatron.Sqlite.SqliteEventStore.ReadByCorrelation*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_SqliteEventStore_ReadByCorrelation_System_String_" data-uid="Metatron.Sqlite.SqliteEventStore.ReadByCorrelation(System.String)">
+    <span dir="auto">ReadByCorrelation(string)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Reads every event carrying correlation id <code class="paramref">correlationId</code> — the events of one
+originating request/run/session (Metatron ADR-0011) — in ascending <a class="xref" href="Metatron.EventEnvelope.html#Metatron_EventEnvelope_Sequence">Sequence</a>
+order, across all streams. <code class="paramref">correlationId</code> is matched exactly (ordinal) and is opaque to
+Metatron; events whose correlation id is null are never returned. Index-served — a direct lookup, not a
+full scan (Metatron ADR-0057). A read port in the same category as <a class="xref" href="Metatron.IEventLog.html#Metatron_IEventLog_ReadStream_System_String_System_Int64_">ReadStream(string, long)</a>, deliberately
+NOT a query language: it answers exactly &quot;the events of this correlation&quot;, nothing richer.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public IReadOnlyList&lt;EventEnvelope&gt; ReadByCorrelation(string correlationId)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>correlationId</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1">IReadOnlyList</a>&lt;<a class="xref" href="Metatron.EventEnvelope.html">EventEnvelope</a>&gt;</dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
+    <dd><p><code class="paramref">correlationId</code> is null.</p>
+</dd>
+  </dl>
+
+
+
+  <a id="Metatron_Sqlite_SqliteEventStore_ReadByCorrelationAsync_" data-uid="Metatron.Sqlite.SqliteEventStore.ReadByCorrelationAsync*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_SqliteEventStore_ReadByCorrelationAsync_System_String_System_Threading_CancellationToken_" data-uid="Metatron.Sqlite.SqliteEventStore.ReadByCorrelationAsync(System.String,System.Threading.CancellationToken)">
+    <span dir="auto">ReadByCorrelationAsync(string, CancellationToken)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Asynchronously streams every event carrying correlation id <code class="paramref">correlationId</code>, in ascending
+order — the async, internally-paged twin of <a class="xref" href="Metatron.IEventLog.html#Metatron_IEventLog_ReadByCorrelation_System_String_">ReadByCorrelation(string)</a> (Metatron
+ADR-0057). A correlation can span many events, so this is the bounded-memory path: it pages internally
+(one page peak, ADR-0060) rather than materializing the whole set. <code class="paramref">correlationId</code> is
+matched exactly (ordinal) and is opaque to Metatron; the set is fixed at the head observed when
+enumeration starts. There is no async twin of <a class="xref" href="Metatron.IEventLog.html#Metatron_IEventLog_ReadById_System_String_">ReadById(string)</a> — a single-row
+point lookup has nothing to stream.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public IAsyncEnumerable&lt;EventEnvelope&gt; ReadByCorrelationAsync(string correlationId, CancellationToken cancellationToken = default)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>correlationId</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+    <dt><code>cancellationToken</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken">CancellationToken</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.iasyncenumerable-1">IAsyncEnumerable</a>&lt;<a class="xref" href="Metatron.EventEnvelope.html">EventEnvelope</a>&gt;</dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
+    <dd><p><code class="paramref">correlationId</code> is null.</p>
+</dd>
+  </dl>
+
+
+
+  <a id="Metatron_Sqlite_SqliteEventStore_ReadById_" data-uid="Metatron.Sqlite.SqliteEventStore.ReadById*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_SqliteEventStore_ReadById_System_String_" data-uid="Metatron.Sqlite.SqliteEventStore.ReadById(System.String)">
+    <span dir="auto">ReadById(string)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Reads the single event whose opaque <a class="xref" href="Metatron.EventEnvelope.html#Metatron_EventEnvelope_Id">Id</a> equals <code class="paramref">id</code>, or
+<a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a> when no such event exists — an O(1) point lookup on the unique id index. The
+primitive for following an <a class="xref" href="Metatron.EventEnvelope.html#Metatron_EventEnvelope_CausationId">CausationId</a> pointer back to the event that caused
+it (Metatron ADR-0057). <code class="paramref">id</code> is matched exactly (ordinal).</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public EventEnvelope? ReadById(string id)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>id</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Metatron.EventEnvelope.html">EventEnvelope</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
+    <dd><p><code class="paramref">id</code> is null.</p>
+</dd>
+  </dl>
+
+
+
+  <a id="Metatron_Sqlite_SqliteEventStore_ReadBySequence_" data-uid="Metatron.Sqlite.SqliteEventStore.ReadBySequence*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_SqliteEventStore_ReadBySequence_System_Int64_" data-uid="Metatron.Sqlite.SqliteEventStore.ReadBySequence(System.Int64)">
+    <span dir="auto">ReadBySequence(long)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Reads the single event whose <a class="xref" href="Metatron.EventEnvelope.html#Metatron_EventEnvelope_Sequence">Sequence</a> equals <code class="paramref">sequence</code>, or
+<a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a> when no such event exists — an O(1) point lookup on the sequence primary key. The
+by-sequence companion to <a class="xref" href="Metatron.IEventLog.html#Metatron_IEventLog_ReadById_System_String_">ReadById(string)</a> (which keys on the opaque <a class="xref" href="Metatron.EventEnvelope.html#Metatron_EventEnvelope_Id">Id</a>):
+the primitive for fetching one known event by position without materializing its stream. Sequences are
+1-based, so a <code class="paramref">sequence</code> of 0 or less can never exist and returns <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a>;
+a sequence past the head, or one removed by maintenance truncation, likewise returns <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a>
+(never throws). Metatron ADR-0077.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public EventEnvelope? ReadBySequence(long sequence)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>sequence</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Metatron.EventEnvelope.html">EventEnvelope</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Metatron_Sqlite_SqliteEventStore_ReadFrom_" data-uid="Metatron.Sqlite.SqliteEventStore.ReadFrom*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_SqliteEventStore_ReadFrom_System_Int64_" data-uid="Metatron.Sqlite.SqliteEventStore.ReadFrom(System.Int64)">
+    <span dir="auto">ReadFrom(long)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Reads every event whose sequence is strictly greater than <code class="paramref">afterSequence</code>, in order.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public IReadOnlyList&lt;EventEnvelope&gt; ReadFrom(long afterSequence = 0)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>afterSequence</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1">IReadOnlyList</a>&lt;<a class="xref" href="Metatron.EventEnvelope.html">EventEnvelope</a>&gt;</dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Metatron_Sqlite_SqliteEventStore_ReadFrom_" data-uid="Metatron.Sqlite.SqliteEventStore.ReadFrom*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_SqliteEventStore_ReadFrom_System_Int64_System_Int32_" data-uid="Metatron.Sqlite.SqliteEventStore.ReadFrom(System.Int64,System.Int32)">
+    <span dir="auto">ReadFrom(long, int)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Reads at most <code class="paramref">limit</code> events whose sequence is strictly greater than
+<code class="paramref">afterSequence</code>, in ascending order — a <b>bounded</b> forward page from a cursor.
+A <code class="paramref">limit</code> of 0 or less returns an empty list. Metatron ADR-0005.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public IReadOnlyList&lt;EventEnvelope&gt; ReadFrom(long afterSequence, int limit)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>afterSequence</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></dt>
+    <dd></dd>
+    <dt><code>limit</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1">IReadOnlyList</a>&lt;<a class="xref" href="Metatron.EventEnvelope.html">EventEnvelope</a>&gt;</dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Metatron_Sqlite_SqliteEventStore_ReadFromAsync_" data-uid="Metatron.Sqlite.SqliteEventStore.ReadFromAsync*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_SqliteEventStore_ReadFromAsync_System_Int64_System_Threading_CancellationToken_" data-uid="Metatron.Sqlite.SqliteEventStore.ReadFromAsync(System.Int64,System.Threading.CancellationToken)">
+    <span dir="auto">ReadFromAsync(long, CancellationToken)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Asynchronously streams every event whose sequence is strictly greater than
+<code class="paramref">afterSequence</code>, in ascending order — the async, internally-paged twin of
+<a class="xref" href="Metatron.IEventLog.html#Metatron_IEventLog_ReadFrom_System_Int64_">ReadFrom(long)</a>. The set is fixed at the head observed when enumeration starts.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public IAsyncEnumerable&lt;EventEnvelope&gt; ReadFromAsync(long afterSequence = 0, CancellationToken cancellationToken = default)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>afterSequence</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></dt>
+    <dd></dd>
+    <dt><code>cancellationToken</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken">CancellationToken</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.iasyncenumerable-1">IAsyncEnumerable</a>&lt;<a class="xref" href="Metatron.EventEnvelope.html">EventEnvelope</a>&gt;</dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Metatron_Sqlite_SqliteEventStore_ReadLatest_" data-uid="Metatron.Sqlite.SqliteEventStore.ReadLatest*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_SqliteEventStore_ReadLatest_System_Int32_" data-uid="Metatron.Sqlite.SqliteEventStore.ReadLatest(System.Int32)">
+    <span dir="auto">ReadLatest(int)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Reads the most recent <code class="paramref">count</code> events by sequence — a <b>bounded</b> tail read (never a
+full scan) — returned in ascending sequence order (oldest-first). Returns at most
+<code>min(count, total)</code> events; a <code class="paramref">count</code> of 0 or less returns an empty list.
+Metatron ADR-0005.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public IReadOnlyList&lt;EventEnvelope&gt; ReadLatest(int count)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>count</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1">IReadOnlyList</a>&lt;<a class="xref" href="Metatron.EventEnvelope.html">EventEnvelope</a>&gt;</dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Metatron_Sqlite_SqliteEventStore_ReadStream_" data-uid="Metatron.Sqlite.SqliteEventStore.ReadStream*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_SqliteEventStore_ReadStream_System_String_System_Int64_" data-uid="Metatron.Sqlite.SqliteEventStore.ReadStream(System.String,System.Int64)">
+    <span dir="auto">ReadStream(string, long)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Reads every event in stream <code class="paramref">streamId</code> whose sequence is strictly greater than
+<code class="paramref">afterSequence</code>, in ascending sequence order. <code class="paramref">streamId</code> is matched
+exactly (ordinal) and is opaque to Metatron. Metatron ADR-0005.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public IReadOnlyList&lt;EventEnvelope&gt; ReadStream(string streamId, long afterSequence = 0)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>streamId</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+    <dt><code>afterSequence</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1">IReadOnlyList</a>&lt;<a class="xref" href="Metatron.EventEnvelope.html">EventEnvelope</a>&gt;</dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
+    <dd><p><code class="paramref">streamId</code> is null.</p>
+</dd>
+  </dl>
+
+
+
+  <a id="Metatron_Sqlite_SqliteEventStore_ReadStreamAsync_" data-uid="Metatron.Sqlite.SqliteEventStore.ReadStreamAsync*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_SqliteEventStore_ReadStreamAsync_System_String_System_Int64_System_Threading_CancellationToken_" data-uid="Metatron.Sqlite.SqliteEventStore.ReadStreamAsync(System.String,System.Int64,System.Threading.CancellationToken)">
+    <span dir="auto">ReadStreamAsync(string, long, CancellationToken)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Asynchronously streams every event in stream <code class="paramref">streamId</code> whose sequence is strictly
+greater than <code class="paramref">afterSequence</code>, in ascending order — the async, internally-paged twin of
+<a class="xref" href="Metatron.IEventLog.html#Metatron_IEventLog_ReadStream_System_String_System_Int64_">ReadStream(string, long)</a>. <code class="paramref">streamId</code> is matched exactly (ordinal)
+and is opaque to Metatron.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public IAsyncEnumerable&lt;EventEnvelope&gt; ReadStreamAsync(string streamId, long afterSequence = 0, CancellationToken cancellationToken = default)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>streamId</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+    <dt><code>afterSequence</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></dt>
+    <dd></dd>
+    <dt><code>cancellationToken</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken">CancellationToken</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.iasyncenumerable-1">IAsyncEnumerable</a>&lt;<a class="xref" href="Metatron.EventEnvelope.html">EventEnvelope</a>&gt;</dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
+    <dd><p><code class="paramref">streamId</code> is null.</p>
+</dd>
+  </dl>
+
+
+
+  <a id="Metatron_Sqlite_SqliteEventStore_ReadStreamLatest_" data-uid="Metatron.Sqlite.SqliteEventStore.ReadStreamLatest*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_SqliteEventStore_ReadStreamLatest_System_String_System_Int32_" data-uid="Metatron.Sqlite.SqliteEventStore.ReadStreamLatest(System.String,System.Int32)">
+    <span dir="auto">ReadStreamLatest(string, int)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Reads up to the newest <code class="paramref">count</code> events in stream <code class="paramref">streamId</code> — a
+<b>bounded, stream-scoped tail read</b> (never a full-stream scan) — returned in ascending
+<a class="xref" href="Metatron.EventEnvelope.html#Metatron_EventEnvelope_Sequence">Sequence</a> order (oldest-first), the order every other read promises. This is
+<a class="xref" href="Metatron.IEventLog.html#Metatron_IEventLog_ReadLatest_System_Int32_">ReadLatest(int)</a> narrowed to one stream: cost is O(<code class="paramref">count</code>), not O(stream
+length), so it does NOT materialize the whole stream — the gap <a class="xref" href="Metatron.IEventLog.html#Metatron_IEventLog_ReadLatest_System_Int32_">ReadLatest(int)</a> (global) and
+<a class="xref" href="Metatron.IEventLog.html#Metatron_IEventLog_ReadStream_System_String_System_Int64_">ReadStream(string, long)</a> (unbounded) left open. Returns at most <code>min(count, stream length)</code> events;
+a <code class="paramref">count</code> of 0 or less, or an unknown/empty stream, returns an empty list.
+<code class="paramref">streamId</code> is matched exactly (ordinal) and is opaque to Metatron. Metatron ADR-0077.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public IReadOnlyList&lt;EventEnvelope&gt; ReadStreamLatest(string streamId, int count)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>streamId</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+    <dt><code>count</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1">IReadOnlyList</a>&lt;<a class="xref" href="Metatron.EventEnvelope.html">EventEnvelope</a>&gt;</dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
+    <dd><p><code class="paramref">streamId</code> is null.</p>
+</dd>
+  </dl>
+
+
+
+  <a id="Metatron_Sqlite_SqliteEventStore_RekeyAsync_" data-uid="Metatron.Sqlite.SqliteEventStore.RekeyAsync*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_SqliteEventStore_RekeyAsync_Metatron_Sqlite_SqliteRekeyRequest_Metatron_IClock_Metatron_IIdGenerator_System_Threading_CancellationToken_" data-uid="Metatron.Sqlite.SqliteEventStore.RekeyAsync(Metatron.Sqlite.SqliteRekeyRequest,Metatron.IClock,Metatron.IIdGenerator,System.Threading.CancellationToken)">
+    <span dir="auto">RekeyAsync(SqliteRekeyRequest, IClock, IIdGenerator, CancellationToken)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Re-keys a ledger faithfully and identity-preservingly (Metatron ADR-0075): given the current key material to
+open and verify the source and the NEW key material to seal the target, it produces a re-keyed ledger that
+opens under the new keys, passes full <a class="xref" href="Metatron.Sqlite.SqliteEventStore.html#Metatron_Sqlite_SqliteEventStore_VerifyIntegrity_System_Int64_System_Int64_">VerifyIntegrity(long, long)</a>, and <b>replays identically</b> — the same
+ordered events with the same id, sequence, timestamp, stream, correlation/causation, schema version and payload
+plaintext. Only the encryption changes: the whole-DB at-rest password (SQLite3MultipleCiphers <code>PRAGMA rekey</code>, keeping
+the pinned ChaCha20 cipher), the per-stream wrapped data keys (re-wrapped from the old payload master to the
+new — the data-key VALUES and thus every payload ciphertext byte are preserved), and the tamper-evident chain
+MACs (re-chained under the new chain key). <a class="xref" href="Metatron.Sqlite.SqliteRekeyRequest.html#Metatron_Sqlite_SqliteRekeyRequest_Target">Target</a>'s <code>DataSource</code> may lead to
+the source's file for an in-place re-key (atomic swap), or name another file to write a new one.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static Task&lt;SqliteRekeyResult&gt; RekeyAsync(SqliteRekeyRequest request, IClock clock, IIdGenerator ids, CancellationToken cancellationToken = default)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>request</code> <a class="xref" href="Metatron.Sqlite.SqliteRekeyRequest.html">SqliteRekeyRequest</a></dt>
+    <dd><p>The current + new key material and the source/target options.</p>
+</dd>
+    <dt><code>clock</code> <a class="xref" href="Metatron.IClock.html">IClock</a></dt>
+    <dd><p>Clock for the verify/re-chain stores (no wall-clock; ADR-0012).</p>
+</dd>
+    <dt><code>ids</code> <a class="xref" href="Metatron.IIdGenerator.html">IIdGenerator</a></dt>
+    <dd><p>Id generator for the verify/re-chain stores.</p>
+</dd>
+    <dt><code>cancellationToken</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken">CancellationToken</a></dt>
+    <dd><p>Cancels at stage boundaries.</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1">Task</a>&lt;<a class="xref" href="Metatron.Sqlite.SqliteRekeyResult.html">SqliteRekeyResult</a>&gt;</dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+  <h4 class="section" id="Metatron_Sqlite_SqliteEventStore_RekeyAsync_Metatron_Sqlite_SqliteRekeyRequest_Metatron_IClock_Metatron_IIdGenerator_System_Threading_CancellationToken__remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>Fail-closed and build-then-swap. The source is verified first: a tampered or broken ledger (failed
+integrity check) aborts with <a class="xref" href="Metatron.Sqlite.LedgerRekeyAbortedException.html">LedgerRekeyAbortedException</a> and produces NO target. The target is
+built in a sibling <code>.rekey.partial</code> file and is placed only after it re-verifies: a full integrity check, a
+full decode of every event under the new keys (which alone proves the re-wrap, since the integrity check hashes
+ciphertext), and an identity/replay equality check against the source. The partial is built beside the file the
+target leads to, and the swap renames it onto that file, so a symbolic link stays a link. On any failure before
+the swap the partial is discarded and the source is left intact. A wrong current password yields an actionable
+typed error, never a raw vendor "file is not a database".</p>
+<p>Idempotent (in-place): re-running a completed re-key — where the source no longer opens under the current
+keys but the file opens, verifies and decodes under the NEW keys — returns <a class="xref" href="Metatron.Sqlite.SqliteRekeyResult.html#Metatron_Sqlite_SqliteRekeyResult_Performed">Performed</a>
+= <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/bool">false</a> (a clean no-op). A no-op first syncs the target file's folder, so it makes durable a
+swap whose folder sync failed.</p>
+<p>Offline: the source must be quiesced. A source configured with a <code>ReplicationSink</code> is refused (re-key
+rebuilds the file; a running pump would ship frames for a file being replaced). A re-keyed file is a NEW
+replication generation — re-snapshot replication afterwards. Complexity is O(events) for the chain re-walk plus
+O(streams) for the key re-wrap, over a one-time physical copy of the database file.</p>
+</div>
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
+    <dd><p><code class="paramref">request</code>, its options, <code class="paramref">clock</code>, or
+<code class="paramref">ids</code> is null.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></dt>
+    <dd><p><code class="paramref">request</code>'s source or target options are missing, or either
+data source is a SQLite <code>file:</code> URI (re-key reaches the files by their plain path, so give that path).</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.invalidoperationexception">InvalidOperationException</a></dt>
+    <dd><p>A preflight refusal, such as an in-memory source/target, a data source
+that leads to no file, an unencrypted target without opt-in, a replication-configured source, a source or target
+that is the same file as one of the files the re-key deletes or creates beside the target (or whose file identity
+with one cannot be read), a distinct target that already exists and is not a completed re-key, or a non-empty
+<code>-wal</code> or <code>-journal</code> beside the ledger that the source open does not read (or whose file entry cannot
+be read); or a data source that led to another file just before the swap. Nothing is replaced.</p>
+</dd>
+    <dt><a class="xref" href="Metatron.Sqlite.StoreOpenException.html">StoreOpenException</a></dt>
+    <dd><p>The target's real file is on a network filesystem; nothing is
+written.</p>
+</dd>
+    <dt><a class="xref" href="Metatron.Sqlite.StoreReadOnlyException.html">StoreReadOnlyException</a></dt>
+    <dd><p>The source or target options have <a class="xref" href="Metatron.Sqlite.SqliteDatabaseOptions.html#Metatron_Sqlite_SqliteDatabaseOptions_ReadOnly">ReadOnly</a> set; no key is asked for and no file is touched.</p>
+</dd>
+    <dt><a class="xref" href="Metatron.Sqlite.LedgerRekeyAbortedException.html">LedgerRekeyAbortedException</a></dt>
+    <dd><p>The source could not be opened/verified, or the built
+target failed re-verification — fail-closed, source intact.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.io.ioexception">IOException</a></dt>
+    <dd><p>The re-keyed ledger is in place, but the sync of its folder failed, so the swap is
+not proven to survive a power loss.</p>
+</dd>
+  </dl>
+
+
+
+  <a id="Metatron_Sqlite_SqliteEventStore_RestoreFromArchiveAsync_" data-uid="Metatron.Sqlite.SqliteEventStore.RestoreFromArchiveAsync*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_SqliteEventStore_RestoreFromArchiveAsync_Metatron_Sqlite_SqliteDatabaseOptions_System_Threading_CancellationToken_" data-uid="Metatron.Sqlite.SqliteEventStore.RestoreFromArchiveAsync(Metatron.Sqlite.SqliteDatabaseOptions,System.Threading.CancellationToken)">
+    <span dir="auto">RestoreFromArchiveAsync(SqliteDatabaseOptions, CancellationToken)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Rebuilds the database at <code class="paramref">options</code>'s <code>DataSource</code> from the newest generation in its
+<a class="xref" href="Metatron.Sqlite.SqliteDatabaseOptions.html#Metatron_Sqlite_SqliteDatabaseOptions_ReplicationSink">ReplicationSink</a> that has a base and is complete (Metatron ADR-0029): a
+generation whose staged copy's highest assigned sequence falls below the highest head a newer generation's manifest
+records, or, when it has no manifest, below the head the nearest older manifest records, is passed over. The
+restore stages the
+generation beside the target under a fresh name, checks it against the generation's manifest, folds its replicated
+WAL frames into that one file, and publishes it with one rename: the restored database carries no <code>-wal</code>.
+Returns <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/bool">false</a> when the sink holds no generation with a base (nothing to restore: start fresh).</p>
+<p>
+If it throws before that rename, the target's database file is as it was, or still absent if it was absent; when
+the target's file is not empty and its <code>-wal</code> or <code>-journal</code> holds writes, those writes are first folded
+into it, and the restore refuses if they cannot be. Beside an absent or empty database file, a <code>-wal</code> or
+<code>-journal</code> is deleted. If the folder sync after the rename throws, the restored file is in place but its
+entry may not survive a power loss. It replaces an existing database, so call it on a wiped or absent target.
+</p>
+<p>
+A restore killed before its cleanup runs can leave its staged copy beside the target:
+<code>{DataSource}.{8 characters}.{3 characters}.tmp</code>, and that name with <code>-wal</code> and <code>-shm</code>. The copy holds
+the archive's database under the same keys, so it still decrypts what a later shred erases from the live file, and a
+later restore picks a fresh name and leaves it. Delete it while no restore of this target runs.
+</p>
+<p>
+After it returns, open the store with the same options and key providers and call
+<a class="xref" href="Metatron.Sqlite.SqliteEventStore.html#Metatron_Sqlite_SqliteEventStore_VerifyIntegrity_System_Int64_System_Int64_">VerifyIntegrity(long, long)</a>: a tampered committed row fails the chain there. An incomplete restore (a
+base whose WAL frames were lost) is physically consistent and would pass <a class="xref" href="Metatron.Sqlite.SqliteEventStore.html#Metatron_Sqlite_SqliteEventStore_VerifyIntegrity_System_Int64_System_Int64_">VerifyIntegrity(long, long)</a>,
+so this method fails closed on it through the generation's completeness watermark (ADR-0053): when the sink
+recorded one and the staged copy falls short of its head or of the frames it records, it throws
+<a class="xref" href="Metatron.Sqlite.IncompleteRestoreException.html">IncompleteRestoreException</a> rather than coming up at an older state.
+</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static Task&lt;bool&gt; RestoreFromArchiveAsync(SqliteDatabaseOptions options, CancellationToken cancellationToken = default)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>options</code> <a class="xref" href="Metatron.Sqlite.SqliteDatabaseOptions.html">SqliteDatabaseOptions</a></dt>
+    <dd></dd>
+    <dt><code>cancellationToken</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken">CancellationToken</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1">Task</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a>&gt;</dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
+    <dd><p><code class="paramref">options</code> is null.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.invalidoperationexception">InvalidOperationException</a></dt>
+    <dd><p>No <code>ReplicationSink</code> is set, or the data source is empty or an
+in-memory database; or the staged copy's frames could not be folded into one file because another connection was
+reading it; or the target's <code>-wal</code> or <code>-journal</code> holds writes that could not be folded into its file (the
+target is left holding them).</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></dt>
+    <dd><p>The data source is a SQLite <code>file:</code> URI: the restore writes the database's
+files by their plain path, so give that path. Nothing is written.</p>
+</dd>
+    <dt><a class="xref" href="Metatron.Sqlite.StoreReadOnlyException.html">StoreReadOnlyException</a></dt>
+    <dd><p><code class="paramref">options</code> has <a class="xref" href="Metatron.Sqlite.SqliteDatabaseOptions.html#Metatron_Sqlite_SqliteDatabaseOptions_ReadOnly">ReadOnly</a> set; nothing is read or written.</p>
+</dd>
+    <dt><a class="xref" href="Metatron.Sqlite.IncompleteRestoreException.html">IncompleteRestoreException</a></dt>
+    <dd><p>The chosen generation's base is empty, or its staged copy falls short
+of the generation's recorded completeness watermark: a highest assigned sequence below its head, frames shorter
+than it records, or a frame SQLite could not apply before the frames' last commit (ADR-0053); or a manifest records
+a head that no generation with a base reaches.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.io.invaliddataexception">InvalidDataException</a></dt>
+    <dd><p>The generation's manifest is damaged: the sink could not read its two fields,
+or its recorded write-ahead log bytes are a figure no log of the base's page size can hold.</p>
+</dd>
+    <dt><a class="xref" href="Metatron.Sqlite.StoreOpenException.html">StoreOpenException</a></dt>
+    <dd><p>The staged base does not open: a wrong key, options the store cannot open with,
+or a base shorter than one database page.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/microsoft.data.sqlite.sqliteexception">SqliteException</a></dt>
+    <dd><p>SQLite found the staged base damaged.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.io.ioexception">IOException</a></dt>
+    <dd><p>A file step failed; after the rename, the folder sync.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.unauthorizedaccessexception">UnauthorizedAccessException</a></dt>
+    <dd><p>The target's folder does not let this process create or replace a
+file there.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.operationcanceledexception">OperationCanceledException</a></dt>
+    <dd><p><code class="paramref">cancellationToken</code> was canceled while the archive was
+read or staged; nothing was written to the target.</p>
+</dd>
+  </dl>
+
+
+
+  <a id="Metatron_Sqlite_SqliteEventStore_StreamVersion_" data-uid="Metatron.Sqlite.SqliteEventStore.StreamVersion*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_SqliteEventStore_StreamVersion_System_String_" data-uid="Metatron.Sqlite.SqliteEventStore.StreamVersion(System.String)">
+    <span dir="auto">StreamVersion(string)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>The stream's current version, the cheap read backing optimistic-concurrency appends (Metatron ADR-0013, as
+amended by ADR-0033 for the last event's sequence and by ADR-0120 for the floor): the larger of the global <a class="xref" href="Metatron.EventEnvelope.html#Metatron_EventEnvelope_Sequence">Sequence</a> of the stream's last event
+and the floor that <a class="xref" href="Metatron.Maintenance.ICompactionMaintenance.html#Metatron_Maintenance_ICompactionMaintenance_TruncateBelow_System_Int64_System_Int64_">TruncateBelow(long, long)</a> records when it
+removes the stream's last event; 0 when the stream has neither. The value is a position, not a count: it does
+not increase by exactly one per stream, because the global sequence interleaves other streams' appends.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public long StreamVersion(string streamId)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>streamId</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
+    <dd><p><code class="paramref">streamId</code> is null.</p>
+</dd>
+  </dl>
+
+
+
+  <a id="Metatron_Sqlite_SqliteEventStore_VerifyHead_" data-uid="Metatron.Sqlite.SqliteEventStore.VerifyHead*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_SqliteEventStore_VerifyHead" data-uid="Metatron.Sqlite.SqliteEventStore.VerifyHead">
+    <span dir="auto">VerifyHead()</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>O(1) head-anchor integrity check (Metatron ADR-0025): reads only the committed head row and the head
+anchor — never walking the chain — and confirms the anchor still names the actual head (its sequence
+and a MAC a non-key-holder cannot forge). Catches a truncated or rewritten tail and a regressed head
+in constant time. Read-only — performs no writes.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public HeadVerification VerifyHead()</code></pre>
+  </div>
+
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Metatron.Security.HeadVerification.html">HeadVerification</a></dt>
+    <dd><p>The head's position and chain hash, and the fault when the head is not intact.</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+  <h4 class="section" id="Metatron_Sqlite_SqliteEventStore_VerifyHead_remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>The cheap per-tick companion to <a class="xref" href="Metatron.Sqlite.SqliteEventStore.html#Metatron_Sqlite_SqliteEventStore_VerifyIntegrity_System_Int64_System_Int64_">VerifyIntegrity(long, long)</a>: pair it with an incremental
+<code>VerifyIntegrity(watermark + 1)</code> forward walk from a last-known-good watermark to also catch a
+content rewrite of any row at or after that watermark, without a whole-log walk. The boundary: a
+retroactive edit to a row below the watermark is caught only by a full <a class="xref" href="Metatron.Sqlite.SqliteEventStore.html#Metatron_Sqlite_SqliteEventStore_VerifyIntegrity_System_Int64_System_Int64_">VerifyIntegrity(long, long)</a>.
+<a class="xref" href="Metatron.Security.HeadVerification.html#Metatron_Security_HeadVerification_HeadSequence">HeadSequence</a> + <a class="xref" href="Metatron.Security.HeadVerification.html#Metatron_Security_HeadVerification_HeadChainHash">HeadChainHash</a> are exactly
+that watermark, to record after a clean verify.</p>
+</div>
+
+
+
+
+  <a id="Metatron_Sqlite_SqliteEventStore_VerifyIntegrity_" data-uid="Metatron.Sqlite.SqliteEventStore.VerifyIntegrity*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_SqliteEventStore_VerifyIntegrity_System_Int64_System_Int64_" data-uid="Metatron.Sqlite.SqliteEventStore.VerifyIntegrity(System.Int64,System.Int64)">
+    <span dir="auto">VerifyIntegrity(long, long)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Walks the tamper-evident chain (ADR-0017) over <code class="paramref">fromSequence</code>..<code class="paramref">toSequence</code>
+(inclusive; defaults to the whole log), recomputing every row's hash from its predecessor and the
+canonical row encoding, and reports the first divergence. Verification runs with this store's
+chain configuration: a keyed chain needs the same key to verify. On an unkeyed log, rows from before the chain
+existed (a contiguous null-hash prefix) are counted as pre-chain, not failed; on a keyed log every row carries a
+chain hash, so a row without one is the first divergence.</p>
+<p><b>Keyed vs unkeyed result interpretation:</b> when this store was opened with a
+<code>chainKeyProvider</code> (HMAC-SHA256, the recommended posture), an <a class="xref" href="Metatron.Security.IntegrityReport.html#Metatron_Security_IntegrityReport_IsValid">IsValid</a>
+<a href="https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/bool">true</a> result means nobody without the key edited, deleted or cut off rows. A key holder
+can, so the result shows integrity, not authorship. When opened without a chain key (unkeyed SHA-256), a
+<a href="https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/bool">true</a> result means the log holds no corruption and no edit made without recomputing the
+chain; anyone who can edit rows can also recompute the unkeyed hashes and pass this check. Use
+<code>chainKeyProvider</code> when edits by someone with access to the file must be detected.</p>
+<p>A whole-log walk (the default range — from the start, reaching the head) additionally checks
+the committed head anchor (ADR-0025): if the anchor row is missing from a non-empty log, or the recorded
+head sequence or its anchor no longer matches the actual head, the log's tail was truncated or altered
+and the walk fails — closing the gap that a backward chain alone cannot see (a shorter,
+internally-consistent tail). A ranged sub-walk that does not reach the head skips the
+anchor check; it asserts only the range's internal consistency.</p>
+<p><b>Incremental use (consumer watermarking):</b> a <code class="paramref">fromSequence</code> above 1
+verifies only [<code class="paramref">fromSequence</code>, <code class="paramref">toSequence</code>], trusting the prefix
+below it and anchoring on that predecessor's stored hash — an O(delta) forward check from a
+last-known-good watermark that catches any content rewrite at or after the watermark. Pair it with the
+O(1) <a class="xref" href="Metatron.Sqlite.SqliteEventStore.html#Metatron_Sqlite_SqliteEventStore_VerifyHead">VerifyHead()</a> for a cheap per-tick check; a full walk (<code class="paramref">fromSequence</code>
+&lt;= 1) stays the whole-history backstop that also re-checks the prefix and the tail anchor.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public IntegrityReport VerifyIntegrity(long fromSequence = 1, long toSequence = 9223372036854775807)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>fromSequence</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></dt>
+    <dd></dd>
+    <dt><code>toSequence</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Metatron.Security.IntegrityReport.html">IntegrityReport</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Metatron_Sqlite_SqliteEventStore_VerifyIntegrity_" data-uid="Metatron.Sqlite.SqliteEventStore.VerifyIntegrity*" data-overload></a>
+
+  <h3 id="Metatron_Sqlite_SqliteEventStore_VerifyIntegrity_System_Int64_System_Int64_System_Threading_CancellationToken_" data-uid="Metatron.Sqlite.SqliteEventStore.VerifyIntegrity(System.Int64,System.Int64,System.Threading.CancellationToken)">
+    <span dir="auto">VerifyIntegrity(long, long, CancellationToken)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>The cancellable form of <a class="xref" href="Metatron.Sqlite.SqliteEventStore.html#Metatron_Sqlite_SqliteEventStore_VerifyIntegrity_System_Int64_System_Int64_">VerifyIntegrity(long, long)</a>: identical walk, report and single pinned read
+snapshot, but <code class="paramref">cancellationToken</code> is checked before every row and before the head-anchor check,
+so a long whole-log walk (for example a startup verification) can be abandoned promptly on shutdown.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public IntegrityReport VerifyIntegrity(long fromSequence, long toSequence, CancellationToken cancellationToken)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>fromSequence</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></dt>
+    <dd><p>The first sequence to verify; <code>1</code> or less walks from the start of the log.</p>
+</dd>
+    <dt><code>toSequence</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></dt>
+    <dd><p>The last sequence to verify, inclusive; <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64.maxvalue">MaxValue</a> walks to the head.</p>
+</dd>
+    <dt><code>cancellationToken</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken">CancellationToken</a></dt>
+    <dd><p>Cancels the walk between rows.</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Metatron.Security.IntegrityReport.html">IntegrityReport</a></dt>
+    <dd><p>The integrity report for the range. A cancelled or disposed walk returns no report at all.</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.operationcanceledexception">OperationCanceledException</a></dt>
+    <dd><p>The token was cancelled before the walk finished. No partial
+report is produced, so a cancelled walk can never be mistaken for a pass or a failure.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.objectdisposedexception">ObjectDisposedException</a></dt>
+    <dd><p>The store was disposed before or during the walk. Disposal waits for an
+in-progress walk to end, and the walk stops at its next row, so it never produces a verdict computed with key
+material that disposal has already zeroed.</p>
+</dd>
+  </dl>
+
+
+
+
+</article>
+
+        <div class="contribution d-print-none">
+        </div>
+
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Metatron · <a href="https://opensource.org/license/mit">MIT License</a> · <a href="https://github.com/Architekt909/Metatron">GitHub</a> · made by <a href="https://jeffweinstein.net">Jeff Weinstein</a> · <a href="https://lockgroove.dev">lockgroove.dev</a> · <a href="https://imaginationcompiler.com">imaginationcompiler.com</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

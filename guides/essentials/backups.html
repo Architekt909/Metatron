@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>Backups that restore | Metatron </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Backups that restore | Metatron ">
+      
+      
+      <link rel="icon" href="../../favicon.ico">
+      <link rel="stylesheet" href="../../public/docfx.min.css">
+      <link rel="stylesheet" href="../../public/main.css">
+      <meta name="docfx:navrel" content="../../toc.html">
+      <meta name="docfx:tocrel" content="../toc.html">
+      
+      <meta name="docfx:rel" content="../../">
+      
+      
+      
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../../index.html">
+            <img id="logo" class="svg" src="../../logo.svg" alt="Metatron">
+            Metatron
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+<h1 id="backups-that-restore">Backups that restore</h1>
+
+<p>A backup is worth what its restore gives back. Metatron's backup is durable replication: as events are appended,
+the store copies the encrypted database to storage you choose, and on a new or wiped machine it rebuilds the
+database from that copy. A restore also needs the keys, which the copy does not hold, so plan where the keys come
+from before you need them.</p>
+<h2 id="replicate-as-you-write">Replicate as you write</h2>
+<p>Set <code>ReplicationSink</code> in <a class="xref" href="../../api/Metatron.Sqlite.SqliteDatabaseOptions.html">SqliteDatabaseOptions</a>, and give the store an
+<a class="xref" href="../../api/Metatron.EventNotifier.html">EventNotifier</a>. Each append wakes a background pump, which copies the new bytes of SQLite's
+write-ahead log to the sink.
+<a href="https://github.com/Architekt909/Metatron/blob/main/samples/20-durable-replication/Program.cs">Sample 20</a> uses a
+folder as the sink:</p>
+<pre><code class="lang-csharp">// The durable archive (here a local directory; in the cloud a mounted share or an Azure Blob / S3 sink that
+// follows the same put-base / append-frames contract) and the key source (a plain-file provider for the demo:
+// use DpapiKeyProvider / MacKeychainKeyProvider / DelegateKeyProvider with a real secret in production).
+var sink = new FileSystemReplicationSink(archiveDir);
+var keys = new UnprotectedFileKeyProvider(keyDir);
+
+SqliteDatabaseOptions ReplicatingOptions() =&gt; new()
+{
+    DataSource = dbPath,
+    Password = PagePassword,
+    Pooling = false,
+    ReplicationSink = sink,
+};
+
+// The notifier drives the replication pump (its Subscribe wakes the pump on each append). Teardown order:
+// SqliteEventStore.Dispose drains the notifier before it closes its connection (ADR-0049), so disposing the
+// store first (as section 1 does) is safe: no in-flight notifier callback can touch a closed store; disposing
+// the notifier first is also safe. Only the replicating store uses it (the reopened store below has none),
+// and it lives to the end of the program.
+await using var notifier = new EventNotifier();
+</code></pre><pre><code class="lang-csharp">// 1) Run a replicating, encrypted store and append. The pump ships the WAL bytes in the background; Dispose
+//    tries one last flush (and drains the notifier). Dispose returns even when that flush fails, so check below.
+var store = new SqliteEventStore(new SqliteConnectionFactory(ReplicatingOptions()),
+    new SystemClock(), new GuidIdGenerator(), notifier: notifier, chainKeyProvider: keys, payloadKeyProvider: keys);
+using (store)
+{
+    for (var i = 1; i &lt;= 100; i++)
+        store.Append(new EventData { StreamId = &quot;orders&quot;, Kind = &quot;order.placed.v1&quot;, Payload = $$&quot;&quot;&quot;{&quot;id&quot;:{{i}}}&quot;&quot;&quot;, SchemaVersion = 1 });
+    Console.WriteLine($&quot;Appended {store.LastSequence} encrypted events; replicating to {archiveDir}.&quot;);
+}
+</code></pre>
+<p>What to know:</p>
+<ul>
+<li><strong>The copy is encrypted.</strong> The pump copies SQLite's own encrypted pages, never the decoded events. The copy is as
+unreadable as the database file, and the tamper-evident chain survives it unchanged.</li>
+<li><strong>Closing the store tries to make the copy current.</strong> <code>Dispose</code> sends the last changes before it closes the file,
+and appends made after <code>Dispose</code> begins are refused. But if the sink refuses that last send, for example because
+its volume is full, <code>Dispose</code> records the fault and returns anyway. So check the closed store before you let the
+local disk go (next section).</li>
+<li><strong>The sink is a port.</strong> <a class="xref" href="../../api/Metatron.Sqlite.FileSystemReplicationSink.html">FileSystemReplicationSink</a> writes to a folder, such as a mounted
+durable share. For cloud storage, implement <a class="xref" href="../../api/Metatron.Sqlite.IDurableReplicationSink.html">IDurableReplicationSink</a> over it.</li>
+<li><strong>Watch the lag.</strong> <code>store.GetReplicationStatus()</code> returns how far the copy is behind the log (<code>Lag</code>), and whether
+the pump has failed (<code>IsFaulted</code>, <code>FaultMessage</code>). It returns null when replication is off.</li>
+<li><strong>The requirements.</strong> Replication needs the write-ahead log (the default journal mode), a file path (not
+<code>:memory:</code> and not a <code>file:</code> URI), and a notifier on the store. The store checks each one when it opens and
+throws if one is missing.</li>
+</ul>
+<h2 id="check-the-copy-before-you-release-the-disk">Check the copy before you release the disk</h2>
+<p>On a machine whose disk is wiped at shutdown, the local file is the only full copy until the sink has it. After
+<code>Dispose</code>, the store still answers <code>GetReplicationStatus()</code> from what its close recorded:</p>
+<pre><code class="lang-csharp">// The closed store still reports how far its last flush got. Release the disk only when the pump has no fault and
+// every event the store holds is in the sink. Otherwise keep the disk, and fix the sink or copy the file by hand.
+var final = store.GetReplicationStatus()!;
+if (final.IsFaulted || final.DurableSequence &lt; final.LastSequence)
+{
+    Console.Error.WriteLine(
+        $&quot;SAMPLE 20 FAILED: the archive holds events up to {final.DurableSequence} of {final.LastSequence} &quot; +
+        $&quot;after the close ({final.FaultMessage ?? &quot;no fault reported&quot;}). Keep the local disk.&quot;);
+    return 1;
+}
+
+Console.WriteLine($&quot;Closed with the archive current: events up to {final.DurableSequence} of {final.LastSequence} are in the sink.&quot;);
+</code></pre>
+<p>Release the disk only when <code>IsFaulted</code> is false and <code>DurableSequence</code> equals <code>LastSequence</code>. Otherwise the events
+above <code>DurableSequence</code> exist only on this disk: keep it, fix the sink, and copy the file before the machine goes.</p>
+<h2 id="restore">Restore</h2>
+<p>On a machine whose database is gone, call <a class="xref" href="../../api/Metatron.Sqlite.SqliteEventStore.html#Metatron_Sqlite_SqliteEventStore_RestoreFromArchiveAsync_">RestoreFromArchiveAsync</a> with
+the same options, then open the store and check the chain:</p>
+<pre><code class="lang-csharp">// 3) Restore from the durable archive, reopen, and verify the tamper-evident chain (fail closed if broken).
+var restored = await SqliteEventStore.RestoreFromArchiveAsync(ReplicatingOptions());
+using (var reopened = new SqliteEventStore(
+           new SqliteConnectionFactory(new SqliteDatabaseOptions { DataSource = dbPath, Password = PagePassword, Pooling = false }),
+           new SystemClock(), new GuidIdGenerator(), chainKeyProvider: keys, payloadKeyProvider: keys))
+{
+    var count = reopened.ReadFrom(0).Count;
+    var valid = reopened.VerifyIntegrity().IsValid;
+
+    // VerifyIntegrity checks the stored ciphertext and needs no payload key. Decrypt a payload too: that proves this
+    // host can reach every key the payloads need, including a per-stream key held outside the file.
+    var firstPayload = reopened.ReadStream(&quot;orders&quot;)[0].Payload;
+    Console.WriteLine($&quot;Restored={restored}: {count} events recovered, integrity valid={valid}, first payload {firstPayload}.&quot;);
+    if (!restored || count != 100 || !valid || firstPayload != &quot;&quot;&quot;{&quot;id&quot;:1}&quot;&quot;&quot;)
+    {
+        Console.Error.WriteLine(&quot;SAMPLE 20 FAILED: the ledger did not survive the wipe + restore.&quot;);
+        return 1;
+    }
+}
+</code></pre>
+<ul>
+<li>It returns <code>false</code> when the sink holds nothing to restore. Start a new database then.</li>
+<li>It replaces the database at the path, so call it only where the database is missing or wiped, such as at boot on
+a machine whose disk was cleared.</li>
+<li>It refuses a copy that is shorter than the sink's own record of what was shipped, with
+<a class="xref" href="../../api/Metatron.Sqlite.IncompleteRestoreException.html">IncompleteRestoreException</a>, rather than come back at an older state without telling you.</li>
+<li>After it returns, open the store, call <code>VerifyIntegrity()</code>, and read a payload back. <code>VerifyIntegrity()</code> checks the
+stored ciphertext only, so a row changed in storage fails there, but it needs no payload key. Only a read that
+decrypts a payload proves that this machine can reach the payload keys.</li>
+</ul>
+<h2 id="the-keys-are-not-in-the-copy">The keys are not in the copy</h2>
+<p>The copy holds encrypted bytes only. To open and read the restored database you need, from the same sources:</p>
+<ul>
+<li>the file key (the <code>Password</code> or <code>RawKey</code>);</li>
+<li>the chain key, if you use one;</li>
+<li>the payload master key, if you encrypt payloads;</li>
+<li>with a payload key provider that can revoke keys, also the external key of each stream and of each labelled part
+of a stream. That provider holds one such key per stream (named <code>metatron-scope-kek:</code> and the stream id) and per
+label (named <code>metatron-label-kek:</code>, then the stream id's length, the stream id and the label). A stream whose external key is gone cannot be read,
+even with every other key in place.</li>
+</ul>
+<p>A key kept in one machine's operating system key store does not travel to a new machine. If you must restore on
+another machine, get the keys from a source you can reach from there, for example a vault through
+<code>DelegateKeyProvider</code> (<a href="keys.html">Keys and where they live</a>). Test a restore on a clean machine before you rely on
+it, and in that test read an encrypted payload back, not only <code>VerifyIntegrity()</code>.</p>
+<h2 id="what-is-not-a-backup">What is not a backup</h2>
+<ul>
+<li><strong>A cold archive</strong> (<code>Maintenance.ArchiveSegment</code>) writes a range of events to a separate file, compressed, as
+plain text. It is for keeping old events outside the live database. It does not restore a store, and on an
+encrypted store it refuses to run until you pass <code>allowPlaintextExport: true</code>, because the file holds your data in
+clear text.</li>
+<li><strong>A snapshot</strong> saves one projection's state. It speeds up a rebuild, but the events stay the source of truth.</li>
+</ul>
+<p>For an unencrypted database only, the external tool Litestream also works; Metatron's
+<a href="https://github.com/Architekt909/Metatron/blob/main/docs/backup-litestream.md">Litestream page</a> explains the limits.
+Litestream cannot read an encrypted database.</p>
+<p>The deeper reasons are in
+<a href="https://github.com/Architekt909/Metatron/blob/main/docs/adr/0029-durable-physical-replication.md">ADR-0029</a> (durable
+replication and restore).</p>
+
+</article>
+
+        <div class="contribution d-print-none">
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Metatron · <a href="https://opensource.org/license/mit">MIT License</a> · <a href="https://github.com/Architekt909/Metatron">GitHub</a> · made by <a href="https://jeffweinstein.net">Jeff Weinstein</a> · <a href="https://lockgroove.dev">lockgroove.dev</a> · <a href="https://imaginationcompiler.com">imaginationcompiler.com</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

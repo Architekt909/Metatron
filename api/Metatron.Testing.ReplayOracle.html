@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>Class ReplayOracle | Metatron </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Class ReplayOracle | Metatron ">
+      
+      <meta name="description" content="The replay oracle as a public API (Metatron ADR-0019): commit a recorded NDJSON trace as a golden; CI fails the moment replay behavior drifts. Record with , pin with , fold with , and pin the resulting state with . Honest scope: the oracle asserts deterministic fold state — events in, projection state out, under injected ports (, ). It cannot assert consumer I/O or the content of legitimately nondeterministic payloads (LLM output) — declare those with  instead of weakening assertions.">
+      <link rel="icon" href="../favicon.ico">
+      <link rel="stylesheet" href="../public/docfx.min.css">
+      <link rel="stylesheet" href="../public/main.css">
+      <meta name="docfx:navrel" content="../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../">
+      
+      
+      
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="ManagedReference">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../index.html">
+            <img id="logo" class="svg" src="../logo.svg" alt="Metatron">
+            Metatron
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="Metatron.Testing.ReplayOracle">
+
+
+
+  <h1 id="Metatron_Testing_ReplayOracle" data-uid="Metatron.Testing.ReplayOracle" class="text-break">
+    <span dir="auto">Class ReplayOracle</span>
+  
+  </h1>
+
+  <div class="facts text-secondary">
+    <dl><dt>Namespace</dt><dd><a class="xref" href="Metatron.html">Metatron</a>.<a class="xref" href="Metatron.Testing.html">Testing</a></dd></dl>
+  <dl><dt>Assembly</dt><dd>Metatron.Testing.dll</dd></dl>
+  </div>
+
+  <div class="markdown summary"><p>The replay oracle as a public API (Metatron ADR-0019): commit a recorded NDJSON trace as a golden;
+CI fails the moment replay behavior drifts. Record with <a class="xref" href="Metatron.Testing.ReplayOracle.html#Metatron_Testing_ReplayOracle_ToTrace_System_Collections_Generic_IEnumerable_Metatron_EventEnvelope__">ToTrace(IEnumerable&lt;EventEnvelope&gt;)</a>, pin with
+<a class="xref" href="Metatron.Testing.ReplayOracle.html#Metatron_Testing_ReplayOracle_VerifyTrace_System_String_System_Collections_Generic_IReadOnlyList_Metatron_EventEnvelope__Metatron_Testing_TraceMask_System_String_">VerifyTrace(string, IReadOnlyList&lt;EventEnvelope&gt;, TraceMask?, string)</a>, fold with <a class="xref" href="Metatron.Testing.ReplayOracle.html#Metatron_Testing_ReplayOracle_Fold__1_System_Collections_Generic_IEnumerable_Metatron_EventEnvelope__System_Func___0__">Fold&lt;TProjection&gt;(IEnumerable&lt;EventEnvelope&gt;, Func&lt;TProjection&gt;)</a>, and pin the resulting state with
+<a class="xref" href="Metatron.Testing.GoldenFile.html#Metatron_Testing_GoldenFile_VerifyText_System_String_System_String_System_String_">VerifyText(string, string, string)</a>. Honest scope: the oracle asserts <b>deterministic fold state</b> —
+events in, projection state out, under injected ports (<a class="xref" href="Metatron.Testing.ManualClock.html">ManualClock</a>,
+<a class="xref" href="Metatron.Testing.MonotonicIdGenerator.html">MonotonicIdGenerator</a>). It cannot assert consumer I/O or the content of
+legitimately nondeterministic payloads (LLM output) — declare those with <a class="xref" href="Metatron.Testing.TraceMask.html">TraceMask</a>
+instead of weakening assertions.</p>
+</div>
+  <div class="markdown conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static class ReplayOracle</code></pre>
+  </div>
+
+
+
+
+  <dl class="typelist inheritance">
+    <dt>Inheritance</dt>
+    <dd>
+      <div><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object">object</a></div>
+      <div><span class="xref">ReplayOracle</span></div>
+    </dd>
+  </dl>
+
+
+
+  <dl class="typelist inheritedMembers">
+    <dt>Inherited Members</dt>
+    <dd>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.equals#system-object-equals(system-object)">object.Equals(object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.equals#system-object-equals(system-object-system-object)">object.Equals(object, object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.gethashcode">object.GetHashCode()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.gettype">object.GetType()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.memberwiseclone">object.MemberwiseClone()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.referenceequals">object.ReferenceEquals(object, object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.tostring">object.ToString()</a>
+    </div>
+  </dd></dl>
+
+
+
+
+  <h2 id="Metatron_Testing_ReplayOracle_remarks">Remarks</h2>
+  <div class="markdown level0 remarks"><p>The trace format (one envelope per line, ADR-0002) is a compatibility contract with one frozen
+evolution rule: fields are only ever added, always optional, omitted when null — absent means null
+on read. A committed golden therefore stays byte-valid forever.</p>
+</div>
+
+
+  <h2 class="section" id="methods">Methods
+</h2>
+
+
+  <a id="Metatron_Testing_ReplayOracle_AssertEquivalent_" data-uid="Metatron.Testing.ReplayOracle.AssertEquivalent*" data-overload></a>
+
+  <h3 id="Metatron_Testing_ReplayOracle_AssertEquivalent_System_Collections_Generic_IReadOnlyList_Metatron_EventEnvelope__System_Collections_Generic_IReadOnlyList_Metatron_EventEnvelope__Metatron_Testing_TraceMask_" data-uid="Metatron.Testing.ReplayOracle.AssertEquivalent(System.Collections.Generic.IReadOnlyList{Metatron.EventEnvelope},System.Collections.Generic.IReadOnlyList{Metatron.EventEnvelope},Metatron.Testing.TraceMask)">
+    <span dir="auto">AssertEquivalent(IReadOnlyList&lt;EventEnvelope&gt;, IReadOnlyList&lt;EventEnvelope&gt;, TraceMask?)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Asserts two event sequences are equivalent under <code class="paramref">mask</code>, throwing a
+human-readable first-divergence diff (index, then each differing field with both values) —
+designed to be read straight from CI output.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static void AssertEquivalent(IReadOnlyList&lt;EventEnvelope&gt; expected, IReadOnlyList&lt;EventEnvelope&gt; actual, TraceMask? mask = null)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>expected</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1">IReadOnlyList</a>&lt;<a class="xref" href="Metatron.EventEnvelope.html">EventEnvelope</a>&gt;</dt>
+    <dd></dd>
+    <dt><code>actual</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1">IReadOnlyList</a>&lt;<a class="xref" href="Metatron.EventEnvelope.html">EventEnvelope</a>&gt;</dt>
+    <dd></dd>
+    <dt><code>mask</code> <a class="xref" href="Metatron.Testing.TraceMask.html">TraceMask</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Metatron_Testing_ReplayOracle_Fold_" data-uid="Metatron.Testing.ReplayOracle.Fold*" data-overload></a>
+
+  <h3 id="Metatron_Testing_ReplayOracle_Fold__1_System_Collections_Generic_IEnumerable_Metatron_EventEnvelope__System_Func___0__" data-uid="Metatron.Testing.ReplayOracle.Fold``1(System.Collections.Generic.IEnumerable{Metatron.EventEnvelope},System.Func{``0})">
+    <span dir="auto">Fold&lt;TProjection&gt;(IEnumerable&lt;EventEnvelope&gt;, Func&lt;TProjection&gt;)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Folds <code class="paramref">events</code> through a fresh projection from <code class="paramref">projectionFactory</code>
+(after <a class="xref" href="Metatron.Projections.IProjection.html#Metatron_Projections_IProjection_Reset">Reset()</a>) and returns it — assert its state, or pin a serialized
+snapshot of it with <a class="xref" href="Metatron.Testing.GoldenFile.html#Metatron_Testing_GoldenFile_VerifyText_System_String_System_String_System_String_">VerifyText(string, string, string)</a>.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static TProjection Fold&lt;TProjection&gt;(IEnumerable&lt;EventEnvelope&gt; events, Func&lt;TProjection&gt; projectionFactory) where TProjection : class, IProjection</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>events</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1">IEnumerable</a>&lt;<a class="xref" href="Metatron.EventEnvelope.html">EventEnvelope</a>&gt;</dt>
+    <dd></dd>
+    <dt><code>projectionFactory</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.func-1">Func</a>&lt;TProjection&gt;</dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><span class="xref">TProjection</span></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Type Parameters</h4>
+  <dl class="parameters">
+    <dt><code>TProjection</code></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+  <a id="Metatron_Testing_ReplayOracle_FromTrace_" data-uid="Metatron.Testing.ReplayOracle.FromTrace*" data-overload></a>
+
+  <h3 id="Metatron_Testing_ReplayOracle_FromTrace_System_String_" data-uid="Metatron.Testing.ReplayOracle.FromTrace(System.String)">
+    <span dir="auto">FromTrace(string)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Parses NDJSON trace text back into envelopes (empty lines skipped).</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static IReadOnlyList&lt;EventEnvelope&gt; FromTrace(string trace)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>trace</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1">IReadOnlyList</a>&lt;<a class="xref" href="Metatron.EventEnvelope.html">EventEnvelope</a>&gt;</dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Metatron_Testing_ReplayOracle_ToTrace_" data-uid="Metatron.Testing.ReplayOracle.ToTrace*" data-overload></a>
+
+  <h3 id="Metatron_Testing_ReplayOracle_ToTrace_System_Collections_Generic_IEnumerable_Metatron_EventEnvelope__" data-uid="Metatron.Testing.ReplayOracle.ToTrace(System.Collections.Generic.IEnumerable{Metatron.EventEnvelope})">
+    <span dir="auto">ToTrace(IEnumerable&lt;EventEnvelope&gt;)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Serializes <code class="paramref">events</code> to the committed-golden NDJSON trace text.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static string ToTrace(IEnumerable&lt;EventEnvelope&gt; events)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>events</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1">IEnumerable</a>&lt;<a class="xref" href="Metatron.EventEnvelope.html">EventEnvelope</a>&gt;</dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Metatron_Testing_ReplayOracle_VerifyTrace_" data-uid="Metatron.Testing.ReplayOracle.VerifyTrace*" data-overload></a>
+
+  <h3 id="Metatron_Testing_ReplayOracle_VerifyTrace_System_String_System_Collections_Generic_IReadOnlyList_Metatron_EventEnvelope__Metatron_Testing_TraceMask_System_String_" data-uid="Metatron.Testing.ReplayOracle.VerifyTrace(System.String,System.Collections.Generic.IReadOnlyList{Metatron.EventEnvelope},Metatron.Testing.TraceMask,System.String)">
+    <span dir="auto">VerifyTrace(string, IReadOnlyList&lt;EventEnvelope&gt;, TraceMask?, string)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>The golden-trace workflow in one call: under <a class="xref" href="Metatron.Testing.GoldenFile.html#Metatron_Testing_GoldenFile_ShouldRebaseline">ShouldRebaseline</a> commits
+<code class="paramref">events</code> as the new golden named <code class="paramref">name</code>; otherwise loads the
+committed golden, asserts it is equivalent to <code class="paramref">events</code> (first-divergence diff;
+<code class="paramref">mask</code> declares volatile fields) AND byte-stable per line (re-serializing each
+parsed line reproduces it exactly — the format contract). Returns the golden's events for folding.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static IReadOnlyList&lt;EventEnvelope&gt; VerifyTrace(string name, IReadOnlyList&lt;EventEnvelope&gt; events, TraceMask? mask = null, string callerFile = &quot;&quot;)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>name</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+    <dt><code>events</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1">IReadOnlyList</a>&lt;<a class="xref" href="Metatron.EventEnvelope.html">EventEnvelope</a>&gt;</dt>
+    <dd></dd>
+    <dt><code>mask</code> <a class="xref" href="Metatron.Testing.TraceMask.html">TraceMask</a></dt>
+    <dd></dd>
+    <dt><code>callerFile</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1">IReadOnlyList</a>&lt;<a class="xref" href="Metatron.EventEnvelope.html">EventEnvelope</a>&gt;</dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+
+</article>
+
+        <div class="contribution d-print-none">
+        </div>
+
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Metatron · <a href="https://opensource.org/license/mit">MIT License</a> · <a href="https://github.com/Architekt909/Metatron">GitHub</a> · made by <a href="https://jeffweinstein.net">Jeff Weinstein</a> · <a href="https://lockgroove.dev">lockgroove.dev</a> · <a href="https://imaginationcompiler.com">imaginationcompiler.com</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

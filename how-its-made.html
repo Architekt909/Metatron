@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>How it&#39;s made | Metatron </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="How it&#39;s made | Metatron ">
+      
+      
+      <link rel="icon" href="favicon.ico">
+      <link rel="stylesheet" href="public/docfx.min.css">
+      <link rel="stylesheet" href="public/main.css">
+      <meta name="docfx:navrel" content="toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="">
+      
+      
+      
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="index.html">
+            <img id="logo" class="svg" src="logo.svg" alt="Metatron">
+            Metatron
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+
+      <div class="content">
+        <div class="actionbar">
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+<h1 id="how-its-made">How it's made</h1>
+
+<p>Metatron is written entirely by AI agents, directed by one human. These pages show how that works, what went wrong
+along the way, and how the code was checked before release. They live in the repository and open on GitHub.</p>
+<h2 id="start-here">Start here</h2>
+<ul>
+<li><strong><a href="https://github.com/Architekt909/Metatron/blob/main/docs/how-metatron-is-made.md">How Metatron is made</a>.</strong> Who writes the code, how it is tested and reviewed,
+and what that means for trusting it.</li>
+<li><strong><a href="https://github.com/Architekt909/Metatron/blob/main/docs/audit-method.md">How Metatron was audited before release</a>.</strong> The method: many reviewer personas, run on
+models from different vendors, each finding checked against the code.</li>
+<li><strong><a href="https://github.com/Architekt909/Metatron/blob/main/docs/release-hardening/round-5.md">Round 5: thirty real faults, and the mistakes hiding in their fixes</a>.</strong> The
+last audit before release, told as a story by the session that led the fixes.</li>
+</ul>
+<h2 id="stories-from-the-build">Stories from the build</h2>
+<p>Each one is an excerpt from the build diary: a real fault, how it was found and what it taught.</p>
+<ul>
+<li><a href="https://github.com/Architekt909/Metatron/blob/main/docs/publication/03-the-crash-that-went-quiet.md">The crash that went quiet whenever I watched it</a></li>
+<li><a href="https://github.com/Architekt909/Metatron/blob/main/docs/publication/04-the-loudest-alarm-was-wrong.md">The second sweep landed (and the loudest alarm was wrong)</a></li>
+<li><a href="https://github.com/Architekt909/Metatron/blob/main/docs/publication/05-the-dogfood-that-bit-back.md">The dogfood that bit back (tamper-evidence, proven on a real edit)</a></li>
+<li><a href="https://github.com/Architekt909/Metatron/blob/main/docs/publication/06-the-chain-that-forked.md">The chain that forked (an in-process lock is not a cross-process lock)</a></li>
+<li><a href="https://github.com/Architekt909/Metatron/blob/main/docs/publication/07-cant-grade-its-own-homework.md">A model can't grade its own homework</a></li>
+</ul>
+<h2 id="more-stories">More stories</h2>
+<ul>
+<li><a href="https://github.com/Architekt909/Metatron/blob/main/docs/publication/archive/verify-without-reading.md">Verify without reading (the killer feature, proven then pinned)</a></li>
+<li><a href="https://github.com/Architekt909/Metatron/blob/main/docs/publication/archive/the-mistake-the-adr-warned-about.md">Forgetting that reaches the copies (three locks, one key handling)</a></li>
+<li><a href="https://github.com/Architekt909/Metatron/blob/main/docs/publication/archive/the-two-times-i-blamed-the-wrong-thing.md">The tail that almost vanished (and the two times I blamed the wrong thing)</a></li>
+<li><a href="https://github.com/Architekt909/Metatron/blob/main/docs/publication/archive/the-aot-blocker-that-wasnt.md">Trimmed and native, proven on three machines (the AOT blocker that wasn't)</a></li>
+<li><a href="https://github.com/Architekt909/Metatron/blob/main/docs/publication/archive/the-error-that-lied.md">The misuse battery (and the error that lied)</a></li>
+<li><a href="https://github.com/Architekt909/Metatron/blob/main/docs/publication/archive/the-council-grows.md">The council grows (before the second sweep)</a></li>
+<li><a href="https://github.com/Architekt909/Metatron/blob/main/docs/publication/archive/the-reasoning-trail.md">The reasoning trail: a self-audit from the build of a sample game</a></li>
+</ul>
+<h2 id="the-full-build-diary">The full build diary</h2>
+<p><a href="https://github.com/Architekt909/Metatron/blob/main/docs/release-hardening/DEVLOG.md">The release-hardening diary</a> holds every chapter, in order, for anyone who
+wants all of it.</p>
+
+</article>
+
+        <div class="contribution d-print-none">
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Metatron · <a href="https://opensource.org/license/mit">MIT License</a> · <a href="https://github.com/Architekt909/Metatron">GitHub</a> · made by <a href="https://jeffweinstein.net">Jeff Weinstein</a> · <a href="https://lockgroove.dev">lockgroove.dev</a> · <a href="https://imaginationcompiler.com">imaginationcompiler.com</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>Errors and what to do | Metatron </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Errors and what to do | Metatron ">
+      
+      
+      <link rel="icon" href="../../favicon.ico">
+      <link rel="stylesheet" href="../../public/docfx.min.css">
+      <link rel="stylesheet" href="../../public/main.css">
+      <meta name="docfx:navrel" content="../../toc.html">
+      <meta name="docfx:tocrel" content="../toc.html">
+      
+      <meta name="docfx:rel" content="../../">
+      
+      
+      
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../../index.html">
+            <img id="logo" class="svg" src="../../logo.svg" alt="Metatron">
+            Metatron
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+<h1 id="errors-and-what-to-do">Errors and what to do</h1>
+
+<p>Metatron fails closed: when something is wrong, it throws and changes nothing, rather than guess. Each error has its
+own type, a message that says what to do, and properties that say why. Branch on the type and its properties,
+never on the message text.</p>
+<h2 id="catch-the-precise-type">Catch the precise type</h2>
+<p>Most of these types derive from a common .NET exception, so an older <code>catch (InvalidOperationException)</code> still
+catches them. Catch the precise type first: a broad catch also swallows unrelated bugs. A <code>when</code> filter on a
+property picks one case:</p>
+<pre><code class="lang-csharp">try
+{
+    _ = new SqliteConnectionFactory(new SqliteDatabaseOptions
+    {
+        DataSource = @&quot;\\nonexistent-server\share\metatron.db&quot;,
+        JournalMode = SqliteJournalMode.Wal,
+        AllowUnencryptedAtRest = true,
+    });
+}
+catch (StoreOpenException ex) when (ex.Failure == StoreOpenFailure.NetworkFilesystem)
+{
+    guardFired = true;
+    Console.WriteLine(&quot;Guard refused WAL on a UNC network path with an actionable error:&quot;);
+    Console.WriteLine(&quot;  &quot; + ex.Message);
+}
+</code></pre><h2 id="when-you-open-a-store">When you open a store</h2>
+<table>
+<thead>
+<tr>
+<th>Exception</th>
+<th>What it means</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a class="xref" href="../../api/Metatron.Sqlite.StoreOpenException.html">StoreOpenException</a>, <code>Failure</code> = <code>NotADatabaseOrWrongKey</code></td>
+<td>The key is wrong, or the file is not a Metatron database. SQLite cannot tell these apart.</td>
+<td>Check that the key provider returns the key this file was written with, and that the path names the right file. See <a href="keys.html">Keys and where they live</a>.</td>
+</tr>
+<tr>
+<td><code>StoreOpenException</code>, <code>Failure</code> = <code>CannotOpen</code></td>
+<td>The folder is missing, a folder sits where the file should be, the process may not use the path, or another program has locked the file. On Windows, <code>FileAccessCause</code> says <code>Locked</code> or <code>PermissionDenied</code>.</td>
+<td>Create the folder or fix the permissions. For <code>Locked</code>, retry once the other program (often a backup, sync or antivirus tool) lets go.</td>
+</tr>
+<tr>
+<td><code>StoreOpenException</code>, <code>Failure</code> = <code>NetworkFilesystem</code></td>
+<td>The file is on a network share, where the write-ahead log can corrupt it.</td>
+<td>Use a local disk, or the settings for a network share in <a href="https://github.com/Architekt909/Metatron/blob/main/samples/18-network-filesystem/Program.cs">sample 18</a>.</td>
+</tr>
+<tr>
+<td><code>StoreOpenException</code>, <code>Failure</code> = <code>RecoveryRequired</code></td>
+<td>A read-only open found a log that an interrupted writer left behind.</td>
+<td>Open it once without <code>ReadOnly</code>, from the program that writes it.</td>
+</tr>
+<tr>
+<td><code>InvalidOperationException</code> from <code>SqliteConnectionFactory</code></td>
+<td>A file on disk has no <code>Password</code> or <code>RawKey</code>, and you did not allow an unencrypted file.</td>
+<td>Give it a key. Set <code>AllowUnencryptedAtRest = true</code> only for data that may sit on disk in clear text.</td>
+</tr>
+<tr>
+<td><a class="xref" href="../../api/Metatron.Sqlite.StoreSchemaVersionException.html">StoreSchemaVersionException</a></td>
+<td>A newer release of Metatron wrote this log.</td>
+<td>Update your Metatron packages. The open wrote no event.</td>
+</tr>
+<tr>
+<td><code>CryptographicException</code></td>
+<td>The key store is locked or cannot be reached, such as a Linux machine with no Secret Service.</td>
+<td>Unlock the key store, or use a key source that works there. See <a href="keys.html">Keys and where they live</a>.</td>
+</tr>
+<tr>
+<td><a class="xref" href="../../api/Metatron.Sqlite.StoreKeyMissingException.html">StoreKeyMissingException</a></td>
+<td>You opened with <code>NeverMintKeys</code> or <code>ReadOnly</code>, and a key the log needs does not exist. <code>KeyName</code> names it.</td>
+<td>Restore the key, or open as the user or on the machine that holds it. Nothing was created.</td>
+</tr>
+<tr>
+<td><code>PlatformNotSupportedException</code> from <code>KeyProviderSelector.Select</code></td>
+<td>This operating system has no supported key store.</td>
+<td>Use <code>DelegateKeyProvider</code>, or the <code>&quot;unprotected&quot;</code> posture where plain key files are acceptable.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="when-you-append">When you append</h2>
+<table>
+<thead>
+<tr>
+<th>Exception</th>
+<th>What it means</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a class="xref" href="../../api/Metatron.ConcurrencyException.html">ConcurrencyException</a></td>
+<td>Another writer appended to the stream after you read its version. Nothing was written.</td>
+<td>Reload, decide again, retry with the new version. See <a href="concurrency.html">Two writers, one stream</a>.</td>
+</tr>
+<tr>
+<td><a class="xref" href="../../api/Metatron.StoreBusyException.html">StoreBusyException</a></td>
+<td>Another connection, usually in another process, held the lock longer than <code>BusyTimeoutMs</code>. Nothing was written.</td>
+<td>Wait and retry the same call. Raise <code>BusyTimeoutMs</code> if long waits are normal for you.</td>
+</tr>
+<tr>
+<td><a class="xref" href="../../api/Metatron.Sqlite.StoreFileAccessException.html">StoreFileAccessException</a></td>
+<td>The operating system refused a read or write of the database files after the open. <code>Cause</code> says <code>Locked</code>, <code>PermissionDenied</code> or <code>NotDetermined</code>.</td>
+<td>Retry only for <code>Locked</code>. For <code>PermissionDenied</code>, fix the file or folder permissions.</td>
+</tr>
+<tr>
+<td><code>ArgumentException</code></td>
+<td>The <code>EventData</code> is not valid, for example an empty <code>StreamId</code> or <code>Kind</code>. The message names the field.</td>
+<td>Fix the code that builds the event.</td>
+</tr>
+<tr>
+<td><code>InvalidOperationException</code></td>
+<td>You appended to a stream whose key was destroyed (crypto-shredded). A forgotten stream takes no new events.</td>
+<td>Write to another stream.</td>
+</tr>
+<tr>
+<td><a class="xref" href="../../api/Metatron.Sqlite.StoreReadOnlyException.html">StoreReadOnlyException</a></td>
+<td>The store was opened with <code>ReadOnly</code>.</td>
+<td>Write from the program that owns the log.</td>
+</tr>
+<tr>
+<td><a class="xref" href="../../api/Metatron.Sqlite.StoreChainMismatchException.html">StoreChainMismatchException</a></td>
+<td>The newest events do not match this store's chain key: the file was changed outside the store, or it was written under another chain key. Nothing was written.</td>
+<td>Copy the file aside and check it with <code>VerifyIntegrity</code> under the chain key that wrote it. Re-chain it only when you changed the key on purpose.</td>
+</tr>
+<tr>
+<td><code>ObjectDisposedException</code></td>
+<td>The store is closed.</td>
+<td>Keep the store open for as long as anything uses it. See <a href="open-and-close.html">Opening and closing a store</a>.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="when-you-read-or-rebuild">When you read or rebuild</h2>
+<table>
+<thead>
+<tr>
+<th>Exception</th>
+<th>What it means</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a class="xref" href="../../api/Metatron.Projections.TruncatedHistoryException.html">TruncatedHistoryException</a></td>
+<td>A rebuild needs events that maintenance removed, and no snapshot covers them.</td>
+<td>Rebuild from a snapshot: pass the snapshot store to <code>RebuildTo</code>, or use <code>RebuildFromSnapshot</code>.</td>
+</tr>
+<tr>
+<td><a class="xref" href="../../api/Metatron.Snapshots.SnapshotStateVersionMismatchException.html">SnapshotStateVersionMismatchException</a></td>
+<td>A snapshot was saved by an older shape of the projection.</td>
+<td>Rebuild the projection from the events, then save a new snapshot.</td>
+</tr>
+<tr>
+<td><code>InvalidOperationException</code> from <code>CatchUpPump.RunToHead</code></td>
+<td>The saved checkpoint is ahead of the projection, so pumping would skip events.</td>
+<td>Restore or rebuild the projection to the checkpoint first. See <a href="projections.html">Folding state with projections</a>.</td>
+</tr>
+<tr>
+<td><code>InvalidOperationException</code> on a read</td>
+<td>A payload is encrypted per stream, and the store was opened without the <code>payloadKeyProvider</code>.</td>
+<td>Open the store with the same payload key provider that wrote the log.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="when-you-restore-a-backup">When you restore a backup</h2>
+<table>
+<thead>
+<tr>
+<th>Exception</th>
+<th>What it means</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a class="xref" href="../../api/Metatron.Sqlite.IncompleteRestoreException.html">IncompleteRestoreException</a></td>
+<td>The newest copy in the replication sink falls short of what its manifest says was shipped. The restore refused it, rather than bring back an older state.</td>
+<td>Check the sink's storage for missing or damaged files. See <a href="backups.html">Backups that restore</a>.</td>
+</tr>
+<tr>
+<td><code>StoreOpenException</code></td>
+<td>The restored copy does not open with these options, for example a wrong key.</td>
+<td>Restore with the same key as the database that was replicated.</td>
+</tr>
+</tbody>
+</table>
+<p>Every member's own list of exceptions is in the API reference, for example on <a class="xref" href="../../api/Metatron.Sqlite.SqliteEventStore.html">SqliteEventStore</a>.</p>
+
+</article>
+
+        <div class="contribution d-print-none">
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Metatron · <a href="https://opensource.org/license/mit">MIT License</a> · <a href="https://github.com/Architekt909/Metatron">GitHub</a> · made by <a href="https://jeffweinstein.net">Jeff Weinstein</a> · <a href="https://lockgroove.dev">lockgroove.dev</a> · <a href="https://imaginationcompiler.com">imaginationcompiler.com</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
