@@ -124,6 +124,10 @@ var factory = new SqliteConnectionFactory(new SqliteDatabaseOptions
 return new SqliteEventStore(factory, clock, ids);
 </code></pre>
 <p>The first run creates a random key and keeps it. Every later run gets the same key back, so the same file opens.</p>
+<p>The game passes its key as a password, which works. A new program should pass the 32 bytes as <code>RawKey</code> instead: it
+skips the key derivation a password costs on every connection (<a href="../essentials/keys.html">Keys</a> explains both). A save
+made with a password opens only with that password, so a game that has shipped converts its saves once with
+<a class="xref" href="../../api/Metatron.Sqlite.SqliteEventStore.html#Metatron_Sqlite_SqliteEventStore_MigrateToRawKeyAsync_">MigrateToRawKeyAsync</a>.</p>
 <p><code>UnprotectedFileKeyProvider</code> keeps the key in a plain file beside the save, which suits a sample. A shipped game
 should keep the key in the operating system's key store: <a class="xref" href="../../api/Metatron.Sqlite.KeyProviderSelector.html">KeyProviderSelector</a> picks the one
 for the machine it runs on.</p>
