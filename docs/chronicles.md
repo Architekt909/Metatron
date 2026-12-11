@@ -3780,3 +3780,16 @@ the public repository: a private package's link, or a landing's release.
 the private name.
 
 **NOW POSSIBLE.** Once every clone's remote names the private repository, the public repository can be created under the old name.
+
+## A docs-only change may refresh the docs site between releases: ADR-0132 (no version)
+
+**WHAT.** Between releases, the docs site may be rebuilt from the public repository's `main` when `main` differs from
+the latest release tag only in Markdown files and the docs build. Anything else still waits for the next release.
+
+**WHY.** The site was built only at the release tag, so a fix to a guide's words waited for the next version even
+when nothing else had changed.
+
+**WHAT IT ACHIEVES.** Readers get corrected guides at once, while the API pages and sample snippets still match the
+packages they can install.
+
+**NOW POSSIBLE.** A wording fix reaches the docs site the day it lands publicly.

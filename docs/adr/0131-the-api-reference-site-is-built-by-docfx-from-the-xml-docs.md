@@ -1,6 +1,6 @@
 # ADR-0131: the API reference site is built by DocFX from the XML docs
 
-**Status:** Accepted
+**Status:** Accepted (decision 5 is **superseded in part by ADR-0132**: a docs-only change may refresh the site between releases)
 **Date:** 2026-12-10
 
 ## Context
