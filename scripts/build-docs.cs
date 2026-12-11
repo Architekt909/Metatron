@@ -8,7 +8,8 @@ using Metatron.Scripts;
 const string Usage = """
     usage: build-docs
       Restores the pinned docfx tool, generates the API metadata of the four packages from their XML docs, and
-      builds the site into artifacts/api-docs/site. Any docfx warning, such as a broken cross-reference, fails the
+      builds the site into artifacts/api-docs/site with no file that names the build folder. Publish only a site
+      built from the public release tag (ADR-0131). Any docfx warning, such as a broken cross-reference, fails the
       run. Takes no arguments.
     Exit code: 0 when the site is built; dotnet tool restore's own if the restore failed; 1 for a docfx warning or error.
     """;
@@ -70,6 +71,11 @@ return await Job.RunAsync("build-docs", Usage, args, async () =>
     {
         throw new ScriptFailedException($"docfx reported success but wrote no {index}; check the build.output setting in {config}.");
     }
+
+    // The site is what GitHub Pages serves. DocFX's manifest.json is a build record the site never serves, and it
+    // names the absolute folder the site was built from; .nojekyll stops Pages from running Jekyll over the files.
+    File.Delete(Path.Combine(site, "manifest.json"));
+    await File.WriteAllTextAsync(Path.Combine(site, ".nojekyll"), string.Empty);
 
     var fileCount = Directory.EnumerateFiles(site, "*", SearchOption.AllDirectories).Count();
     Job.Say($"done: the site is in {site} ({fileCount} files). Browse it with: dotnet docfx serve \"{site}\" (opening index.html as a file loses the menu and search)");

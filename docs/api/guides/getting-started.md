@@ -171,7 +171,7 @@ keys but keep `ledger.db`, the next run creates new keys, and the old file no lo
   [event kinds](essentials/event-kinds.md), [projections](essentials/projections.md),
   [concurrent writers](essentials/concurrency.md), [errors](essentials/errors.md) and
   [backups](essentials/backups.md).
-- **The samples.** Twenty-two small programs, each showing one feature, and two games.
+- **The samples.** Twenty-three small programs, each showing one feature, and two games.
   [A guide to the samples](samples.md) says what each one teaches.
 - **The API reference.** Every public type, from its XML documentation: start at
   <xref:Metatron.Sqlite.SqliteEventStore>.

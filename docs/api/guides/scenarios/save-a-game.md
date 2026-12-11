@@ -19,6 +19,11 @@ The sample asks a key provider for a 32-byte key under a fixed name, then turns 
 
 The first run creates a random key and keeps it. Every later run gets the same key back, so the same file opens.
 
+The game passes its key as a password, which works. A new program should pass the 32 bytes as `RawKey` instead: it
+skips the key derivation a password costs on every connection ([Keys](../essentials/keys.md) explains both). A save
+made with a password opens only with that password, so a game that has shipped converts its saves once with
+<xref:Metatron.Sqlite.SqliteEventStore.MigrateToRawKeyAsync*>.
+
 `UnprotectedFileKeyProvider` keeps the key in a plain file beside the save, which suits a sample. A shipped game
 should keep the key in the operating system's key store: <xref:Metatron.Sqlite.KeyProviderSelector> picks the one
 for the machine it runs on.
