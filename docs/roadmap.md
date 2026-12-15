@@ -19,7 +19,7 @@ and is built only after that.
 | --- | --- | --- |
 | **A signature over the head of the log** | Today a holder of the chain key can check that a log is intact, but anyone with that key could also write a different log that checks out. A private-key signature over the head anchor would let anyone prove that a log is the author's own, without being able to forge one. It would stay a library feature: no server and no witness service. | [ADR-0017](adr/0017-tamper-evident-hash-chain.md), [ADR-0025](adr/0025-tamper-evident-head-anchor.md), [ADR-0026](adr/0026-verify-without-reading.md) |
 | **Truncation that does not block the writer** | `TruncateBelow` and `RechainLog` re-chain the retained log in one transaction, which blocks appends on a large log while it runs. Payload rewrites already re-chain in bounded steps ([ADR-0086](adr/0086-batched-payload-rewrite.md)); truncation and a full re-chain could use the same walk. | [`specs/metatron-hash-chain.md`](specs/metatron-hash-chain.md) |
-| **Tide & Tender** | A third sample game. Its design is finished and no code exists. | [ADR-0080](adr/0080-ink-and-echo-sample.md) |
+| **Tide & Tender** | A proposed third sample game. Replay a trading voyage and see how rival merchants learn about the market. | [Trading and replay](adr/0133-tide-and-tender-trading-and-replay.md), [merchant knowledge](adr/0134-tide-and-tender-merchant-knowledge.md) |
 
 ## What Metatron will never do
 
