@@ -23,7 +23,7 @@
   <!-- NuGet package metadata (Metatron ADR-0003/ADR-0016). Versions bump in lockstep with the other packages. -->
   <PropertyGroup>
     <PackageId>Metatron.Tool</PackageId>
-    <Version>0.63.3</Version>
+    <Version>0.63.4</Version>
     <Authors>Jeff Weinstein</Authors>
     <Company>Jeff Weinstein</Company>
     <Description>The metatron command: a read-only inspector for Metatron databases, encrypted ones included. List events, show storage stats, export to NDJSON, and verify the hash chain.</Description>

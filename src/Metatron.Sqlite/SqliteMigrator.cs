@@ -15,8 +15,19 @@ public static class SqliteMigrator
     /// Applies any of <paramref name="migrations"/> not yet recorded in <c>user_version</c>, in order, on an
     /// already-open <paramref name="connection"/>. Each migration runs in its own <c>IMMEDIATE</c> transaction,
     /// re-reading <c>user_version</c> under the write lock, so this is safe to call from several processes
-    /// opening the same fresh database concurrently — see the remarks on the internal overload for why.
+    /// opening the same fresh database concurrently.
     /// </summary>
+    /// <remarks>
+    /// A connection keyed by a password reads the key's salt from the file when it is keyed, so one keyed while the file
+    /// was still empty holds a salt of its own (ADR-0136). A connection opened in a rollback journal mode reads no page of
+    /// an empty file, so when another process creates the database first, this method throws a
+    /// <see cref="SqliteException"/> whose <see cref="SqliteException.SqliteErrorCode"/> is 26 (<c>SQLITE_NOTADB</c>). The
+    /// connection must then be keyed again, on a new native handle: call
+    /// <see cref="SqliteConnection.ClearPool(SqliteConnection)"/> on it before you dispose it, so a pooled connection string
+    /// does not hand the same connection back with its old salt, then open a new connection with the same password and
+    /// call this method again. The new connection reads the salt in the file, and a second failure with the same code has
+    /// another cause, such as a wrong password.
+    /// </remarks>
     public static void Migrate(SqliteConnection connection, IReadOnlyList<string> migrations) =>
         Migrate(connection, migrations, requireKnownVersion: static _ => { }, onMigrationApplied: null);
 

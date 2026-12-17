@@ -43,6 +43,10 @@ public sealed class SqliteConnectionFactory
     // neverCheckpointOnClose); otherwise it is in the connection string, and this is null.
     private readonly string? _password;
 
+    // True when a password keys a file: only then does SQLite3MultipleCiphers read the key's salt from the file, once,
+    // when the connection is keyed (ADR-0136). A raw key needs no salt, and an in-memory database has no file.
+    private readonly bool _saltReadFromFile;
+
     /// <summary>
     /// The data source this factory opens, as the options give it: a path, a <c>file:</c> URI or an in-memory form.
     /// </summary>
@@ -244,6 +248,7 @@ public sealed class SqliteConnectionFactory
         _connectionString = builder.ToString();
         _onOpened = options.OnConnectionOpened;
         _encryptionConfigured = keyed;
+        _saltReadFromFile = !string.IsNullOrEmpty(options.Password) && !IsInMemory(options.DataSource);
         _synchronousPragma = SynchronousPragma(options.Synchronous);
         _fullFsync = options.FullFsync;
         _journalModePragma = JournalModePragma(options.JournalMode);
@@ -283,18 +288,54 @@ public sealed class SqliteConnectionFactory
     /// Opens a new connection. Microsoft.Data.Sqlite issues <c>PRAGMA key</c> during <c>Open</c> when a
     /// password is set; a raw key is applied through the native keying call instead, so it never enters SQL text (ADR-0102).
     /// This then applies the configured pragmas (busy timeout, locking and journal mode, durability,
-    /// secure delete and memory scrubbing) and runs the extension-load hook. The caller owns disposal.
+    /// secure delete and memory scrubbing) and runs the extension-load hook. A password-keyed open that fails as a wrong key
+    /// opens once more, because the file may have been created by another opener after this connection was keyed
+    /// (ADR-0136). The caller owns disposal.
     /// </summary>
     /// <exception cref="StoreOpenException">The database could not be opened: <see cref="StoreOpenException.Failure"/> says
     /// whether the file is not a database or the key is wrong, or the path itself could not be opened or read (for example,
     /// another process has locked the file; the message says which).</exception>
-    public SqliteConnection Open() => Open(static (_, _) => { });
+    public SqliteConnection Open()
+    {
+        var mayReopen = true;
+        return Open(static (_, _) => { }, ref mayReopen);
+    }
 
     // Open, with the connection and its schema version (PRAGMA user_version) handed to `onSchemaVersion` as soon as the
     // version is read: on a writable connection after the locking mode and before the journal mode, so a callback that
     // throws leaves the file's journal mode as it was; on a read-only one at the first page access. The callback may read
-    // through the connection. An exception from the callback disposes the connection and propagates unchanged.
-    internal SqliteConnection Open(Action<SqliteConnection, int> onSchemaVersion)
+    // through the connection, and runs again on a re-open. An exception from the callback disposes the connection and
+    // propagates unchanged.
+    //
+    // While `mayReopen` is true, a failure that MayHoldAnotherCreatorsSalt accepts opens once more and sets it false. A
+    // caller that may re-open for the same reason later passes the same variable to share the one re-open.
+    internal SqliteConnection Open(Action<SqliteConnection, int> onSchemaVersion, ref bool mayReopen)
+    {
+        try
+        {
+            return OpenOnce(onSchemaVersion);
+        }
+        catch (StoreOpenException failure) when (mayReopen && MayHoldAnotherCreatorsSalt(failure))
+        {
+            mayReopen = false;
+            return OpenOnce(onSchemaVersion);
+        }
+    }
+
+    // Whether `failure` can be this factory's password meeting a salt another opener wrote (ADR-0136). A connection keyed
+    // while the file was still empty holds a random salt of its own; once another opener writes page 1 with its salt,
+    // the first page this connection reads fails as SQLITE_NOTADB, the answer a wrong password gets. The failure is that
+    // SqliteException, or the NotADatabaseOrWrongKey refusal wrapping it. A refusal with no SQLite error inside, such as
+    // a file without the events table, is not this.
+    internal bool MayHoldAnotherCreatorsSalt(Exception failure)
+    {
+        var sqliteFailure = failure is StoreOpenException { Failure: StoreOpenFailure.NotADatabaseOrWrongKey } refusal
+            ? refusal.InnerException
+            : failure;
+        return _saltReadFromFile && sqliteFailure is SqliteException { SqliteErrorCode: SqliteResultCodes.NotADatabase };
+    }
+
+    private SqliteConnection OpenOnce(Action<SqliteConnection, int> onSchemaVersion)
     {
         SqliteProvider.EnsureInitialized();
 

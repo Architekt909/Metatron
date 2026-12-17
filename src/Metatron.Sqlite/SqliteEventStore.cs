@@ -236,28 +236,30 @@ public sealed partial class SqliteEventStore : IEventWriter, IAsyncEventWriter, 
         // release the hold it took; a failure inside factory.Open would otherwise leave the key alive with no owner.
         factory.RetainRawKey();
         // The schema version the factory read at open, before the journal-mode pragma, once RequireKnownSchemaVersion
-        // and RequireEventsTable accepted it.
+        // and RequireEventsTable accepted it. Each open sets it, so after a re-open it is the version of the store as that
+        // open found it, which another opener may already have migrated.
         var versionAtOpen = 0;
+        void CheckVersionAtOpen(SqliteConnection connection, int found)
+        {
+            RequireKnownSchemaVersion(found);
+            RequireEventsTable(connection, found);
+            versionAtOpen = found;
+        }
+
+        void MigrateWriter() =>
+            SqliteMigrator.Migrate(_writeConnection, Migrations, RequireKnownSchemaVersion, SeedHeadAnchorForMigration, batchFreshSchema: true);
+
+        // One re-open for another opener's salt (ADR-0136), shared by the factory's open and the migrations below.
+        var mayReopen = true;
         try
         {
-            _writeConnection = factory.Open((connection, found) =>
-            {
-                RequireKnownSchemaVersion(found);
-                RequireEventsTable(connection, found);
-                versionAtOpen = found;
-            });
+            _writeConnection = factory.Open(CheckVersionAtOpen, ref mayReopen);
         }
         catch
         {
             factory.ReleaseRawKey();
             throw;
         }
-
-        // An open connection's DataSource is SQLite's own name for the file it opened (sqlite3_db_filename), the name it
-        // gives the -wal and -shm. For a database with no file SQLite reports an empty name or none, and for none the
-        // client returns the connection string's in-memory data source instead.
-        var openedFile = _writeConnection.DataSource;
-        DatabaseFile = string.IsNullOrEmpty(openedFile) || SqliteConnectionFactory.IsInMemory(openedFile) ? null : openedFile;
 
         // Everything after the open can throw (migrations, the encryption-engaged guard, key minting, anchor
         // adoption, replication validation); on any of those the constructor never completes, so dispose the
@@ -287,7 +289,34 @@ public sealed partial class SqliteEventStore : IEventWriter, IAsyncEventWriter, 
             // applies every migration in one transaction (ADR-0102): one commit instead of one per migration. A read-only
             // store writes nothing here (ADR-0101).
             if (!factory.ReadOnly)
-                SqliteMigrator.Migrate(_writeConnection, Migrations, RequireKnownSchemaVersion, SeedHeadAnchorForMigration, batchFreshSchema: true);
+            {
+                try
+                {
+                    MigrateWriter();
+                }
+                catch (SqliteException failure) when (mayReopen && factory.MayHoldAnotherCreatorsSalt(failure))
+                {
+                    // In a rollback journal mode the open reads and writes no page of an empty file, so this connection
+                    // can be keyed with its own salt while another opener creates the store. The re-open reads that
+                    // opener's salt; the pool is cleared so it is not handed this connection back. A read Windows
+                    // refuses also ends as SQLITE_NOTADB, so the file is checked first, after the handle is released: a
+                    // locked file is reported as locked and not opened again.
+                    mayReopen = false;
+                    _writeConnection.Dispose();
+                    _factory.ClearPool();
+                    if (FileAccessFailure.ForOpen(failure, DataSource) is { } refused)
+                        throw refused;
+                    _writeConnection = factory.Open(CheckVersionAtOpen, ref mayReopen);
+                    MigrateWriter();
+                }
+            }
+
+            // An open connection's DataSource is SQLite's own name for the file it opened (sqlite3_db_filename), the name
+            // it gives the -wal and -shm. For a database with no file SQLite reports an empty name or none, and for none
+            // the client returns the connection string's in-memory data source instead.
+            var openedFile = _writeConnection.DataSource;
+            DatabaseFile = string.IsNullOrEmpty(openedFile) || SqliteConnectionFactory.IsInMemory(openedFile) ? null : openedFile;
+
             // Fail-closed proof that encryption actually engaged (ADR-0035): migrations have now materialized page 1,
             // so if a Password was configured yet the file's on-disk header is the cleartext SQLite magic, the loaded
             // provider silently ignored the key (a non-mc bundle) and is writing plaintext — refuse rather than let

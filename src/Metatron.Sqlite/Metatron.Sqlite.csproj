@@ -39,7 +39,7 @@
   -->
   <PropertyGroup>
     <PackageId>Metatron.Sqlite</PackageId>
-    <Version>0.63.3</Version>
+    <Version>0.63.4</Version>
     <Authors>Jeff Weinstein</Authors>
     <Company>Jeff Weinstein</Company>
     <Description>The encrypted event store for Metatron: one encrypted SQLite file inside your process, no server. Keys come from the operating system's key store (Windows DPAPI, macOS Keychain, Linux Secret Service). A tamper-evident hash chain, crypto-shredding, snapshots, compression and replication.</Description>

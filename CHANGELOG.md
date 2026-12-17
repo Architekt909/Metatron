@@ -5,6 +5,20 @@ All notable changes to Metatron (the four packages: `Metatron`, `Metatron.Sqlite
 this project is on the `0.x` line, so a minor bump may carry a breaking change (no stability promise yet).
 The *why* behind each decision lives in `docs/adr/`.
 
+## [0.63.4]
+
+### Fixed
+- **Several processes can open one new password-encrypted store at the same moment.** The first one created the file,
+  and the others failed with a `StoreOpenException` that called a correct password wrong. An open that meets this now
+  opens once more and reads the salt the first one wrote (ADR-0136). Stores with a `RawKey`, and unencrypted stores, did
+  not have the fault. No stored event was lost; a process whose open failed did not record its event.
+
+### Samples (not packaged)
+- **The agent flight recorder, a companion to sample 16.** A small program that Claude Code or Codex starts from a hook
+  once per event. It records which tools ran, in which session and when, in an encrypted log, and never the prompts, the
+  tools' input and output, or the messages. `show` reads a session back and `verify` checks the log. The guide "Record an
+  AI agent's run" shows how to set it up on Windows and macOS.
+
 ## [0.63.3]
 ### Changed
 - **Each package's page reads plainly.** The four descriptions and package readmes say what Metatron is and what each

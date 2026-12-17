@@ -1,9 +1,9 @@
 <Project>
 
   <!--
-    Build settings for every project under samples/: the tour samples 01-22, the Quickstart, the two games and
-    the game kit. MSBuild imports only the nearest Directory.Build.props, so this file imports the root one
-    itself.
+    Build settings for every project under samples/: the tour samples 01-22, the Quickstart, the agent flight
+    recorder, the two games and the game kit. MSBuild imports only the nearest Directory.Build.props, so this file
+    imports the root one itself.
 
     MetatronStrict is set BEFORE that import on purpose. The root props turns the strict profile
     (warnings-as-errors and the analyzers) on during the property pass, which runs before any csproj body, so a

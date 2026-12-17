@@ -3793,3 +3793,17 @@ when nothing else had changed.
 packages they can install.
 
 **NOW POSSIBLE.** A wording fix reaches the docs site the day it lands publicly.
+
+## Several processes can create one password store together: ADR-0136 (0.63.4)
+
+**WHAT.** When several processes open the same new password-encrypted store at the same moment, each of them gets a
+working store. A password open that fails as a wrong key now closes and opens once more.
+
+**WHY.** The key comes from the password and a random salt kept in the file. On an empty file every process made up
+its own salt, the first one's was written, and the rest were told that their correct password was wrong.
+
+**WHAT IT ACHIEVES.** The first moments of a store are as safe to share as the rest of its life. A wrong password is
+still refused, about 18 ms later than before on the PC that measured it.
+
+**NOW POSSIBLE.** Short-lived processes, such as an agent's hooks running side by side, can record into a store none
+of them created beforehand.

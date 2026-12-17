@@ -66,6 +66,14 @@ dotnet run --project samples/04-time-travel
 pwsh -File scripts/run-samples.ps1        # or: bash scripts/run-samples.sh
 ```
 
+## The agent flight recorder
+
+[`AgentFlightRecorder`](AgentFlightRecorder/Program.cs) is the companion to sample 16: a hook program that Claude Code
+or Codex starts once per event. It records each event's names, ids and timing, never its content, in an encrypted log
+that it keeps in its home folder. The script above runs only the numbered samples and the Quickstart, not the
+recorder. The [guide](../docs/api/guides/scenarios/record-an-agent-run.md#record-a-real-claude-code-or-codex-session)
+shows how to publish it, add the hooks and read a session back.
+
 ## The games
 
 Two larger samples show the same features working together in a program with real state:

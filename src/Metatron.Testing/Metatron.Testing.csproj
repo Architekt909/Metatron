@@ -21,7 +21,7 @@
   -->
   <PropertyGroup>
     <PackageId>Metatron.Testing</PackageId>
-    <Version>0.63.3</Version>
+    <Version>0.63.4</Version>
     <Authors>Jeff Weinstein</Authors>
     <Company>Jeff Weinstein</Company>
     <Description>Test helpers for Metatron: in-memory fakes for the clock, ids, event log and key store, and a replay check that fails your test when replay stops matching a recorded run.</Description>

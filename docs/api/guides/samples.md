@@ -1,6 +1,6 @@
 # A guide to the samples
 
-The repository holds 23 small sample programs, a Quickstart tour and two games. Each sample is a real program that
+The repository holds 23 small sample programs, a Quickstart tour, an agent flight recorder and two games. Each sample is a real program that
 uses Metatron through its public packages, and each one teaches one feature. This page says what each one teaches,
 first in plain words and then technically, so that you can pick the one you need.
 
@@ -11,7 +11,8 @@ first in plain words and then technically, so that you can pick the one you need
 - **They check themselves.** Each numbered sample verifies its own result at the end. It prints `OK` and exits with
   code 0 when the library behaved as the sample says, and exits with a non-zero code when it did not.
 - **They clean up.** A sample that needs a database creates it in a temporary folder and deletes the folder before
-  it exits. The Quickstart is the exception: it leaves its database for you to inspect.
+  it exits. The Quickstart and the agent flight recorder are the exceptions: they keep their database for you to
+  inspect.
 
 The samples live in the [`samples` folder](https://github.com/Architekt909/Metatron/tree/main/samples) of the
 repository, not in the NuGet packages. Clone the repository and you need only the .NET 10 SDK. Run one sample from
@@ -256,6 +257,20 @@ step 3 comes from folding its first three events and from `RebuildEphemeral`; th
 with the model's "thought" payloads masked. It checks every one of these.
 [Program.cs](https://github.com/Architekt909/Metatron/blob/main/samples/16-agent-run/Program.cs),
 [ADR-0011](https://github.com/Architekt909/Metatron/blob/main/docs/adr/0011-envelope-correlation-causation-metadata.md)
+
+### The agent flight recorder (a companion to 16)
+
+**In plain words.** A flight recorder for a coding agent you already use. Claude Code or Codex calls it at every step,
+and it writes down what happened (which tool, in which session, how long it took), never what was said.
+
+**Technically.** A hook program with three commands. `record` reads one hook JSON object from standard input and
+appends one `agent.hook.v1` event, with the session id as its stream and correlation id and a payload of allow-listed
+metadata; it prints nothing, and every failure is one line on standard error and exit code 1. `show` lists the
+sessions or one session's events, and `verify` runs `VerifyIntegrity` over the whole log. Its keys come from
+`KeyProviderSelector`; a log that already exists opens with `NeverMintKeys`, and `show` and `verify` open it with
+`ReadOnly`. It does not check itself: [Record an AI agent's run](scenarios/record-an-agent-run.md) shows how to wire
+it to each tool.
+[Program.cs](https://github.com/Architekt909/Metatron/blob/main/samples/AgentFlightRecorder/Program.cs)
 
 ## The extras
 

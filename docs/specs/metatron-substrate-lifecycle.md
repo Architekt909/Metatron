@@ -152,6 +152,14 @@ is covered depends on the store and the system:
 A file checked once is not read again for the same failure. The check runs only after a failure, outside the write
 gate and after the read connection is released.
 
+### Several openers of one new password store ([ADR-0136](../adr/0136-a-password-open-that-meets-another-creators-salt-opens-once-more.md))
+
+A password store keeps the salt of its key in the first 16 bytes of the file. An open that was keyed while the file was
+still empty holds another salt than the one the file's creator wrote, and meets `SQLITE_NOTADB`. A password-keyed open
+that fails as a wrong key or a foreign file releases its connection and opens once more, and reports a second such
+failure. A file that another program has locked on Windows is reported as locked and is not opened again. A store with a
+raw key, or with none, opens once.
+
 ## The maintenance door: `ICompactionMaintenance`
 
 Reached only through `SqliteEventStore.Maintenance`, and kept off the everyday append and read ports on purpose.

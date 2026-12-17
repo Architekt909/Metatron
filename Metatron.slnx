@@ -29,6 +29,7 @@
     <Project Path="samples/20-durable-replication/20-durable-replication.csproj" />
     <Project Path="samples/21-transactional-checkpoint/21-transactional-checkpoint.csproj" />
     <Project Path="samples/22-main-thread-updates/22-main-thread-updates.csproj" />
+    <Project Path="samples/AgentFlightRecorder/AgentFlightRecorder.csproj" />
     <Project Path="samples/Quickstart/Quickstart.csproj" />
     <Project Path="samples/DragonSlime/DragonSlime.csproj" />
     <Project Path="samples/MetatronGameKit/MetatronGameKit.csproj" />

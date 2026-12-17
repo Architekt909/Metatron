@@ -12,7 +12,8 @@ New to event sourcing? Read [Concepts](../concepts.md) first. It explains the wo
   event lands, safely, including from a game loop or a UI thread.
 - [Save a game (or any app state)](save-a-game.md): the log is the save file, and loading is a fold.
 - [Look at the past: time travel](time-travel.md): the exact state at any earlier point.
-- [Record an AI agent's run](record-an-agent-run.md): resume, inspect and regression-test an agent.
+- [Record an AI agent's run](record-an-agent-run.md): resume, inspect and regression-test an agent, and record a
+  real Claude Code or Codex session from its hooks.
 - [Change an event's shape later](change-an-event-shape.md): new fields without rewriting history.
 
 ## Trust and privacy
