@@ -280,7 +280,9 @@ or <a class="xref" href="Metatron.Sqlite.SqliteDatabaseOptions.html#Metatron_Sql
   <div class="markdown level1 summary"><p>Opens a new connection. Microsoft.Data.Sqlite issues <code>PRAGMA key</code> during <code>Open</code> when a
 password is set; a raw key is applied through the native keying call instead, so it never enters SQL text (ADR-0102).
 This then applies the configured pragmas (busy timeout, locking and journal mode, durability,
-secure delete and memory scrubbing) and runs the extension-load hook. The caller owns disposal.</p>
+secure delete and memory scrubbing) and runs the extension-load hook. A password-keyed open that fails as a wrong key
+opens once more, because the file may have been created by another opener after this connection was keyed
+(ADR-0136). The caller owns disposal.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 

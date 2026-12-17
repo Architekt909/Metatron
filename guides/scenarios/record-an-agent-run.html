@@ -160,6 +160,116 @@ results should match exactly.</li>
 <li><strong>One run per stream.</strong> A stream per run keeps a resume and a time travel cheap: they read one stream, not the
 whole log.</li>
 </ul>
+<h2 id="record-a-real-claude-code-or-codex-session">Record a real Claude Code or Codex session</h2>
+<p>Sample 16 records an agent you write. The
+<a href="https://github.com/Architekt909/Metatron/tree/main/samples/AgentFlightRecorder">agent flight recorder</a> records an
+agent you already use. Claude Code or Codex starts it from a hook, once for each event, and it appends one event of
+the kind <code>agent.hook.v1</code> to an encrypted log. The stream id and the correlation id are the agent's session id. The
+causation id stays empty, because a hook does not say what caused its event.</p>
+<h3 id="what-it-records-and-what-it-does-not">What it records, and what it does not</h3>
+<p>The payload keeps only these fields of the hook's input: <code>hook_event_name</code>, <code>tool_name</code>, <code>tool_use_id</code>, <code>prompt_id</code>,
+<code>turn_id</code>, <code>agent_id</code>, <code>agent_type</code>, <code>model</code>, <code>source</code>, <code>reason</code> and <code>duration_ms</code>. It copies no other field, by name
+or by value. So the prompt, the tool's input and output, an error, the assistant's message, an attachment, the
+transcript path and the working folder never reach the log.</p>
+<p>Every field but <code>duration_ms</code> is kept only as a string of at most 256 characters with no control character, and
+<code>duration_ms</code> only as a whole number of 0 or more. A field the hook sent in another form is left out, and its name
+goes in the payload's <code>omitted</code> list. An input that is not a JSON object, or that has no usable <code>session_id</code> or
+<code>hook_event_name</code>, records nothing.</p>
+<h3 id="1-publish-the-program">1. Publish the program</h3>
+<p>From the repository's root folder, on macOS:</p>
+<pre><code class="lang-sh">dotnet publish samples/AgentFlightRecorder -c Release -o ~/Tools/AgentFlightRecorder
+</code></pre>
+<p>On Windows:</p>
+<pre><code class="lang-sh">dotnet publish samples/AgentFlightRecorder -c Release -o C:\Tools\AgentFlightRecorder
+</code></pre>
+<p>The program is <code>AgentFlightRecorder</code> in that folder (<code>AgentFlightRecorder.exe</code> on Windows). It keeps its log in a
+home folder: <code>AgentFlightRecorder</code> in your local application data folder (<code>%LOCALAPPDATA%</code> on Windows,
+<code>~/Library/Application Support</code> on macOS), or the folder you give with <code>--home &lt;folder&gt;</code>. On macOS and Linux, a home
+that the program creates is open to its owner only.</p>
+<p>The log's keys come from the operating system's key store. On a machine with no key store, add <code>--unprotected-key</code>
+to every call: the keys are then unencrypted files in the home's <code>keys</code> folder. A <code>record</code> puts a <code>.gitignore</code> of <code>*</code> in
+that folder when it has none, so that Git does not stage the key files.</p>
+<p>On macOS, the Keychain gives a key only to the program file that created it. When you publish the recorder again and the
+program file has changed, for example after a .NET update, macOS asks for your password before it gives out the key.
+<code>record</code> stops after 5 seconds, so a hook that meets that window loses its event. After you publish again, run
+<code>AgentFlightRecorder show</code> once in Terminal, with the same <code>--home</code> if you use one. If a window asks for access to the
+key, enter your login password and choose <strong>Always Allow</strong>.</p>
+<h3 id="2-add-the-hooks">2. Add the hooks</h3>
+<p><code>record</code> reads the hook's JSON from standard input and prints nothing. A failure is one line on standard error and
+exit code 1, never exit code 2, which tells Claude Code to block the action the hook is about. A record that has not finished
+after 5 seconds stops, so a log that another writer holds, or a key store that does not answer, cannot hold the agent
+for long.</p>
+<p>Change the program's path in the examples to your own. The examples use folders whose paths have no spaces.</p>
+<p><strong>Claude Code</strong>, in a settings file such as the project's <code>.claude/settings.json</code>. With <code>args</code>, Claude Code starts the
+program itself, without a shell, so <code>command</code> is the full path of the program file. On macOS:</p>
+<pre><code class="lang-json">{
+  &quot;hooks&quot;: {
+    &quot;SessionStart&quot;:       [{ &quot;hooks&quot;: [{ &quot;type&quot;: &quot;command&quot;, &quot;command&quot;: &quot;/Users/you/Tools/AgentFlightRecorder/AgentFlightRecorder&quot;, &quot;args&quot;: [&quot;record&quot;], &quot;timeout&quot;: 10 }] }],
+    &quot;UserPromptSubmit&quot;:   [{ &quot;hooks&quot;: [{ &quot;type&quot;: &quot;command&quot;, &quot;command&quot;: &quot;/Users/you/Tools/AgentFlightRecorder/AgentFlightRecorder&quot;, &quot;args&quot;: [&quot;record&quot;], &quot;timeout&quot;: 10 }] }],
+    &quot;PreToolUse&quot;:         [{ &quot;hooks&quot;: [{ &quot;type&quot;: &quot;command&quot;, &quot;command&quot;: &quot;/Users/you/Tools/AgentFlightRecorder/AgentFlightRecorder&quot;, &quot;args&quot;: [&quot;record&quot;], &quot;timeout&quot;: 10 }] }],
+    &quot;PostToolUse&quot;:        [{ &quot;hooks&quot;: [{ &quot;type&quot;: &quot;command&quot;, &quot;command&quot;: &quot;/Users/you/Tools/AgentFlightRecorder/AgentFlightRecorder&quot;, &quot;args&quot;: [&quot;record&quot;], &quot;timeout&quot;: 10 }] }],
+    &quot;PostToolUseFailure&quot;: [{ &quot;hooks&quot;: [{ &quot;type&quot;: &quot;command&quot;, &quot;command&quot;: &quot;/Users/you/Tools/AgentFlightRecorder/AgentFlightRecorder&quot;, &quot;args&quot;: [&quot;record&quot;], &quot;timeout&quot;: 10 }] }],
+    &quot;SubagentStart&quot;:      [{ &quot;hooks&quot;: [{ &quot;type&quot;: &quot;command&quot;, &quot;command&quot;: &quot;/Users/you/Tools/AgentFlightRecorder/AgentFlightRecorder&quot;, &quot;args&quot;: [&quot;record&quot;], &quot;timeout&quot;: 10 }] }],
+    &quot;SubagentStop&quot;:       [{ &quot;hooks&quot;: [{ &quot;type&quot;: &quot;command&quot;, &quot;command&quot;: &quot;/Users/you/Tools/AgentFlightRecorder/AgentFlightRecorder&quot;, &quot;args&quot;: [&quot;record&quot;], &quot;timeout&quot;: 10 }] }],
+    &quot;Stop&quot;:               [{ &quot;hooks&quot;: [{ &quot;type&quot;: &quot;command&quot;, &quot;command&quot;: &quot;/Users/you/Tools/AgentFlightRecorder/AgentFlightRecorder&quot;, &quot;args&quot;: [&quot;record&quot;], &quot;timeout&quot;: 10 }] }],
+    &quot;SessionEnd&quot;:         [{ &quot;hooks&quot;: [{ &quot;type&quot;: &quot;command&quot;, &quot;command&quot;: &quot;/Users/you/Tools/AgentFlightRecorder/AgentFlightRecorder&quot;, &quot;args&quot;: [&quot;record&quot;], &quot;timeout&quot;: 10 }] }]
+  }
+}
+</code></pre>
+<p>On Windows, each <code>command</code> is the <code>.exe</code>:</p>
+<pre><code class="lang-json">&quot;command&quot;: &quot;C:/Tools/AgentFlightRecorder/AgentFlightRecorder.exe&quot;, &quot;args&quot;: [&quot;record&quot;]
+</code></pre>
+<p><strong>Codex</strong>, in <code>hooks.json</code> in the Codex home folder, or in a project's <code>.codex/hooks.json</code>, which Codex loads only for
+a trusted project. A Codex <code>command</code> is one string: the program's path, then <code>record</code>. On macOS:</p>
+<pre><code class="lang-json">{
+  &quot;hooks&quot;: {
+    &quot;SessionStart&quot;:     [{ &quot;hooks&quot;: [{ &quot;type&quot;: &quot;command&quot;, &quot;command&quot;: &quot;/Users/you/Tools/AgentFlightRecorder/AgentFlightRecorder record&quot;, &quot;timeout&quot;: 10 }] }],
+    &quot;UserPromptSubmit&quot;: [{ &quot;hooks&quot;: [{ &quot;type&quot;: &quot;command&quot;, &quot;command&quot;: &quot;/Users/you/Tools/AgentFlightRecorder/AgentFlightRecorder record&quot;, &quot;timeout&quot;: 10 }] }],
+    &quot;PreToolUse&quot;:       [{ &quot;hooks&quot;: [{ &quot;type&quot;: &quot;command&quot;, &quot;command&quot;: &quot;/Users/you/Tools/AgentFlightRecorder/AgentFlightRecorder record&quot;, &quot;timeout&quot;: 10 }] }],
+    &quot;PostToolUse&quot;:      [{ &quot;hooks&quot;: [{ &quot;type&quot;: &quot;command&quot;, &quot;command&quot;: &quot;/Users/you/Tools/AgentFlightRecorder/AgentFlightRecorder record&quot;, &quot;timeout&quot;: 10 }] }],
+    &quot;Stop&quot;:             [{ &quot;hooks&quot;: [{ &quot;type&quot;: &quot;command&quot;, &quot;command&quot;: &quot;/Users/you/Tools/AgentFlightRecorder/AgentFlightRecorder record&quot;, &quot;timeout&quot;: 10 }] }],
+    &quot;SessionEnd&quot;:       [{ &quot;hooks&quot;: [{ &quot;type&quot;: &quot;command&quot;, &quot;command&quot;: &quot;/Users/you/Tools/AgentFlightRecorder/AgentFlightRecorder record&quot;, &quot;timeout&quot;: 3 }] }]
+  }
+}
+</code></pre>
+<p>On Windows, each <code>command</code> is the <code>.exe</code>, then <code>record</code>:</p>
+<pre><code class="lang-json">&quot;command&quot;: &quot;C:/Tools/AgentFlightRecorder/AgentFlightRecorder.exe record&quot;
+</code></pre>
+<p>Codex runs a new or changed hook only after you review and trust it: open <code>/hooks</code> in the Codex CLI, or <strong>Review
+hooks</strong> in the desktop app. Until then Codex skips the hook, and nothing is recorded.</p>
+<p>With <code>--home</code> or <code>--unprotected-key</code>, add them after <code>record</code>, in <code>args</code> for Claude Code and in the command string for
+Codex.</p>
+<h3 id="3-look-at-a-session">3. Look at a session</h3>
+<p><code>show</code> lists the sessions, and <code>show &lt;session&gt;</code> lists one session's events:</p>
+<pre><code class="lang-text">$ AgentFlightRecorder show
+5f0c2a9e-8d1b-4c7e-9a43-2b6f1e0d7c55  2026-12-17 09:31:03Z to 2026-12-17 09:31:03Z  5 events
+
+$ AgentFlightRecorder show 5f0c2a9e-8d1b-4c7e-9a43-2b6f1e0d7c55
+#1  2026-12-17 09:31:03Z  {&quot;hook_event_name&quot;:&quot;SessionStart&quot;,&quot;source&quot;:&quot;startup&quot;}
+#2  2026-12-17 09:31:03Z  {&quot;hook_event_name&quot;:&quot;UserPromptSubmit&quot;,&quot;prompt_id&quot;:&quot;p-1&quot;}
+#3  2026-12-17 09:31:03Z  {&quot;hook_event_name&quot;:&quot;PreToolUse&quot;,&quot;tool_name&quot;:&quot;Read&quot;,&quot;tool_use_id&quot;:&quot;toolu_01A&quot;,&quot;prompt_id&quot;:&quot;p-1&quot;,&quot;model&quot;:&quot;claude-opus-5-5&quot;}
+#4  2026-12-17 09:31:03Z  {&quot;hook_event_name&quot;:&quot;PostToolUse&quot;,&quot;tool_name&quot;:&quot;Read&quot;,&quot;tool_use_id&quot;:&quot;toolu_01A&quot;,&quot;prompt_id&quot;:&quot;p-1&quot;,&quot;model&quot;:&quot;claude-opus-5-5&quot;,&quot;duration_ms&quot;:41}
+#5  2026-12-17 09:31:03Z  {&quot;hook_event_name&quot;:&quot;Stop&quot;,&quot;prompt_id&quot;:&quot;p-1&quot;,&quot;model&quot;:&quot;claude-opus-5-5&quot;}
+</code></pre>
+<p>The log's order is the order in which the appends committed, not the order in which the hooks started. When an agent
+runs tool calls in parallel, their events interleave: pair a call's <code>PreToolUse</code> and <code>PostToolUse</code> events by their
+<code>tool_use_id</code>.</p>
+<p>Claude Code reports a failed call as <code>PostToolUseFailure</code>. Codex has no such event: a command that failed arrives as an
+ordinary <code>PostToolUse</code>, so a Codex session's log does not show which commands failed.</p>
+<h3 id="4-verify-it">4. Verify it</h3>
+<pre><code class="lang-text">$ AgentFlightRecorder verify
+OK: 5 events checked; the hash chain and its head are intact.
+</code></pre>
+<p><code>verify</code> walks the keyed hash chain and checks its head, and exits with code 1 when the log fails. <code>show</code> and <code>verify</code>
+open the log read-only, and on a home with no log they create nothing.</p>
+<h3 id="what-the-log-cannot-tell-you">What the log cannot tell you</h3>
+<ul>
+<li><strong>Why.</strong> A hook shows that an event happened, not why the model chose it.</li>
+<li><strong>What it missed.</strong> A hook that failed, timed out or was killed leaves no event, and the log does not show the gap.
+The log is a record of what it received, not proof that nothing else happened.</li>
+<li><strong>Who.</strong> An agent that runs as the same user can reach the key store and the log file. <code>verify</code> finds damage, and
+edits made without the key. It does not stop a local user, or an agent, who can use the key.</li>
+</ul>
 <h2 id="read-next">Read next</h2>
 <ul>
 <li><a href="audit-log.html">An audit log someone can trust</a>: prove that nobody changed the run afterwards.</li>

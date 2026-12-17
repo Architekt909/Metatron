@@ -172,7 +172,7 @@ run, so it is idempotent. Each migration runs in its own transaction (Metatron A
   <div class="markdown level1 summary"><p>Applies any of <code class="paramref">migrations</code> not yet recorded in <code>user_version</code>, in order, on an
 already-open <code class="paramref">connection</code>. Each migration runs in its own <code>IMMEDIATE</code> transaction,
 re-reading <code>user_version</code> under the write lock, so this is safe to call from several processes
-opening the same fresh database concurrently — see the remarks on the internal overload for why.</p>
+opening the same fresh database concurrently.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
@@ -195,6 +195,17 @@ opening the same fresh database concurrently — see the remarks on the internal
 
 
 
+  <h4 class="section" id="Metatron_Sqlite_SqliteMigrator_Migrate_Microsoft_Data_Sqlite_SqliteConnection_System_Collections_Generic_IReadOnlyList_System_String___remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>A connection keyed by a password reads the key's salt from the file when it is keyed, so one keyed while the file
+was still empty holds a salt of its own (ADR-0136). A connection opened in a rollback journal mode reads no page of
+an empty file, so when another process creates the database first, this method throws a
+<a class="xref" href="https://learn.microsoft.com/dotnet/api/microsoft.data.sqlite.sqliteexception">SqliteException</a> whose <a class="xref" href="https://learn.microsoft.com/dotnet/api/microsoft.data.sqlite.sqliteexception.sqliteerrorcode">SqliteErrorCode</a> is 26 (<code>SQLITE_NOTADB</code>). The
+connection must then be keyed again, on a new native handle: call
+<a class="xref" href="https://learn.microsoft.com/dotnet/api/microsoft.data.sqlite.sqliteconnection.clearpool">ClearPool(SqliteConnection)</a> on it before you dispose it, so a pooled connection string
+does not hand the same connection back with its old salt, then open a new connection with the same password and
+call this method again. The new connection reads the salt in the file, and a second failure with the same code has
+another cause, such as a wrong password.</p>
+</div>
 
 
 

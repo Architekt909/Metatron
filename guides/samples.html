@@ -93,7 +93,7 @@
         <article data-uid="">
 <h1 id="a-guide-to-the-samples">A guide to the samples</h1>
 
-<p>The repository holds 23 small sample programs, a Quickstart tour and two games. Each sample is a real program that
+<p>The repository holds 23 small sample programs, a Quickstart tour, an agent flight recorder and two games. Each sample is a real program that
 uses Metatron through its public packages, and each one teaches one feature. This page says what each one teaches,
 first in plain words and then technically, so that you can pick the one you need.</p>
 <h2 id="what-the-samples-are">What the samples are</h2>
@@ -103,7 +103,8 @@ warning as an error. Code shown from them cannot quietly go out of date.</li>
 <li><strong>They check themselves.</strong> Each numbered sample verifies its own result at the end. It prints <code>OK</code> and exits with
 code 0 when the library behaved as the sample says, and exits with a non-zero code when it did not.</li>
 <li><strong>They clean up.</strong> A sample that needs a database creates it in a temporary folder and deletes the folder before
-it exits. The Quickstart is the exception: it leaves its database for you to inspect.</li>
+it exits. The Quickstart and the agent flight recorder are the exceptions: they keep their database for you to
+inspect.</li>
 </ul>
 <p>The samples live in the <a href="https://github.com/Architekt909/Metatron/tree/main/samples"><code>samples</code> folder</a> of the
 repository, not in the NuGet packages. Clone the repository and you need only the .NET 10 SDK. Run one sample from
@@ -283,6 +284,17 @@ step 3 comes from folding its first three events and from <code>RebuildEphemeral
 with the model's &quot;thought&quot; payloads masked. It checks every one of these.
 <a href="https://github.com/Architekt909/Metatron/blob/main/samples/16-agent-run/Program.cs">Program.cs</a>,
 <a href="https://github.com/Architekt909/Metatron/blob/main/docs/adr/0011-envelope-correlation-causation-metadata.md">ADR-0011</a></p>
+<h3 id="the-agent-flight-recorder-a-companion-to-16">The agent flight recorder (a companion to 16)</h3>
+<p><strong>In plain words.</strong> A flight recorder for a coding agent you already use. Claude Code or Codex calls it at every step,
+and it writes down what happened (which tool, in which session, how long it took), never what was said.</p>
+<p><strong>Technically.</strong> A hook program with three commands. <code>record</code> reads one hook JSON object from standard input and
+appends one <code>agent.hook.v1</code> event, with the session id as its stream and correlation id and a payload of allow-listed
+metadata; it prints nothing, and every failure is one line on standard error and exit code 1. <code>show</code> lists the
+sessions or one session's events, and <code>verify</code> runs <code>VerifyIntegrity</code> over the whole log. Its keys come from
+<code>KeyProviderSelector</code>; a log that already exists opens with <code>NeverMintKeys</code>, and <code>show</code> and <code>verify</code> open it with
+<code>ReadOnly</code>. It does not check itself: <a href="scenarios/record-an-agent-run.html">Record an AI agent's run</a> shows how to wire
+it to each tool.
+<a href="https://github.com/Architekt909/Metatron/blob/main/samples/AgentFlightRecorder/Program.cs">Program.cs</a></p>
 <h2 id="the-extras">The extras</h2>
 <h3 id="17-verify-without-reading">17: Verify without reading</h3>
 <p><strong>In plain words.</strong> An auditor checks every seal in the ledger without being able to read a single entry.</p>
